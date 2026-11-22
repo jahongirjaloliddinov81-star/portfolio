@@ -248,6 +248,79 @@ export const projects: Project[] = [
       { src: '/projects/spetion-mobile-login.jpg', alt: 'Spetion School portal sign-in on a phone', label: 'Mobile portal' },
     ],
   },
+  {
+    id: 'soliha-telegram',
+    index: '03',
+    title: 'Soliha Telegram Bot',
+    categories: ['DIGITAL PRODUCTS', 'FULL-STACK DEVELOPMENT'],
+    year: '2026',
+    status: 'Live',
+    featured: true,
+    accent: '#2aabee',
+    shortDescription: 'A Telegram bot and Mini App that lets customers order from Soliha Cooking without leaving Telegram.',
+    longDescription: [
+      'Most customers in Uzbekistan already live in Telegram, so Soliha Cooking meets them there. @SolihaCookingBot shows the menu, takes custom cake orders step by step, tracks orders and opens the full shop as a Mini App, signed in automatically.',
+      'The same bot is the back office for staff: new orders, kitchen tickets and courier deliveries arrive in Telegram with buttons that update the real order in the database.',
+    ],
+    concept:
+      'One account across the website and Telegram: everything the bot does goes through the same database functions as the website, so prices, stock and order statuses always match.',
+    design:
+      'Native Telegram menus and buttons in Uzbek and Russian, with the Mini App reusing the website design inside Telegram, including Telegram’s own back button and main button.',
+    development:
+      'A webhook on the Soliha Cooking Next.js app with a secret header, update de-duplication and rate limiting, a notification outbox with retries, server-verified Mini App sign-in, and integration tests for the bot and the Mini App.',
+    features: [
+      'Menu, orders, promotions and profile inside Telegram',
+      'Mini App opens the real shop already signed in',
+      'Custom cake orders step by step in the chat, with photos',
+      'Staff, kitchen and courier notifications with action buttons',
+    ],
+    featureGroups: [
+      { title: 'For customers', items: [
+        'Welcome flow with Uzbek or Russian, remembered for next time',
+        'Main menu: catalogue, my orders with real statuses, promotions, address with map pin, contacts and profile',
+        'Commands: /start, /menu, /orders, /customcake, /reservation, /profile, /language, /contact, /help',
+        'Order a custom cake step by step: type, flavour, date, time, size, inscription, up to 6 photos, phone, pickup or delivery',
+        'Automatic messages when an order is preparing, ready, on the way or delivered',
+        'Notification switches in the profile, and a marketing opt-out',
+      ] },
+      { title: 'Mini App', items: [
+        'Opens the real website pages inside Telegram, already signed in',
+        'Sign-in verified on the server from Telegram’s signed data',
+        'Telegram back button and a main "Checkout" button on the cart',
+      ] },
+      { title: 'Account linking', items: [
+        'Link by sharing your own phone contact (verified)',
+        'Website login codes delivered in the chat',
+        '"Connect Telegram" button on the website, one Telegram account per profile',
+      ] },
+      { title: 'For staff', items: [
+        'New orders, cake requests, reservations and messages with Accept / Preparing / Ready buttons',
+        'Buttons check the sender’s staff role before changing anything',
+        '/admin, /dashboard and /neworders for linked staff',
+        'Kitchen tickets without customer phone, address or prices',
+        'Couriers get their own delivery card: Picked up, On the way, Delivered, Problem',
+        'Staff and group chats connected with one-time links, no chat IDs typed by hand',
+      ] },
+      { title: 'Reliability & security', items: [
+        'Webhook protected by a secret header, with update de-duplication and rate limiting',
+        'Notification outbox with retries and blocked-bot handling',
+        'Same database functions as the website, so the database stays the final guard',
+        'Integration tests for the chat cake order, the bot and the Mini App signature',
+      ] },
+    ],
+    technologies: ['Telegram Bot API', 'Telegram Mini Apps', 'Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vitest', 'Vercel'],
+    url: 'https://t.me/SolihaCookingBot',
+    urlLabel: 't.me/SolihaCookingBot',
+    liveLabel: 'Open in Telegram',
+    embeddable: false,
+    githubUrl: '',
+    preview: { src: '/projects/soliha-tg-bot.jpg', alt: 'SolihaCooking bot page on Telegram', label: 'Bot' },
+    gallery: [
+      { src: '/projects/soliha-tg-bot.jpg', alt: 'SolihaCooking bot page on Telegram', label: 'Bot' },
+      { src: '/projects/soliha-tg-bot-mobile.jpg', alt: 'SolihaCooking bot on a phone', label: 'Mobile' },
+      { src: '/projects/soliha-home-5.jpg', alt: 'Order in Telegram section with QR code on the Soliha Cooking website', label: 'On the website' },
+    ],
+  },
 ]
 
 /** Every gallery image becomes a card on the globe, linked back to its project. */

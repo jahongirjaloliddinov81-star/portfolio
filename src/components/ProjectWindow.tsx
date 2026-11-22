@@ -166,6 +166,17 @@ function WindowInner({ closingSignal }: { closingSignal: number }) {
               {project.embeddable ? 'Live' : `${image.label} · ${img + 1}/${project.gallery.length}`}
             </span>
           </div>
+          {!project.embeddable && (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-chrome
+              className="flex h-8 shrink-0 items-center rounded-full bg-[#2aabee] px-3 font-mono text-[10px] tracking-[0.18em] text-snow uppercase hover:brightness-110 sm:flex"
+            >
+              {project.liveLabel} ↗
+            </a>
+          )}
           <button
             type="button"
             data-chrome

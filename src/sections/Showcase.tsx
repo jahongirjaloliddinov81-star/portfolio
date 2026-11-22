@@ -10,8 +10,8 @@ const totalScreens = projects.reduce((n, p) => n + p.gallery.length, 0)
 
 /** Real numbers only: every value is computed from the project data or the projects' own docs. */
 const stats = [
-  { value: String(projects.length), label: 'Live platforms', note: 'In daily use by a business and a school' },
-  { value: `${totalFeatures}`, label: 'Features shipped', note: 'Counted from both projects, area by area' },
+  { value: String(projects.length), label: 'Live products', note: 'A shop, a school platform and a Telegram bot' },
+  { value: `${totalFeatures}`, label: 'Features shipped', note: 'Counted from every project, area by area' },
   { value: '137', label: 'Permission tests', note: 'Database security tests in Spetion alone' },
   { value: '3', label: 'Languages', note: 'Uzbek, Russian and English' },
 ]

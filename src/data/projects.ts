@@ -32,7 +32,10 @@ export interface Project {
   concept: string
   design: string
   development: string
+  /** Short highlights for cards. */
   features: string[]
+  /** Complete feature list, grouped by area. */
+  featureGroups: { title: string; items: string[] }[]
   technologies: string[]
   url: string
   urlLabel: string
@@ -73,6 +76,52 @@ export const projects: Project[] = [
       'Real-time kitchen board with sound alerts and courier screen',
       'Telegram notifications with order status buttons',
       'Uzbek and Russian, installable as an app',
+    ],
+    featureGroups: [
+      { title: 'Website & online shop', items: [
+        'Homepage with promo carousel, category tiles, new and popular shelves, reviews and location',
+        'Catalogue with category sidebar, filters and search; product pages with variants and allergens',
+        'Cart and 5-step checkout with promo codes, prices always calculated on the server',
+        'Order tracking page with a status timeline',
+        'Café menu, gallery, about, news & deals, locations with map, FAQ and contact',
+        'Catering request form and careers page with job applications',
+        'Uzbek and Russian, SEO (sitemap, structured data), installable as an app',
+      ] },
+      { title: 'Custom cakes, tables & reviews', items: [
+        'Custom cake requests with private photo uploads, quotes and accept / reject',
+        'Table reservations with double-booking protection',
+        'Customer reviews with moderation',
+      ] },
+      { title: 'Customer accounts', items: [
+        'Sign-in with phone + Telegram code or Google, no passwords',
+        'Profile with @username and birthday, saved addresses',
+        'Order history with reorder, favourites, reviews and notifications',
+        'Loyalty programme with points (ready, switched off until the owner enables it)',
+      ] },
+      { title: 'Admin dashboard', items: [
+        'KPIs, daily and monthly revenue charts, best sellers, revenue by category',
+        'Orders: filters, live new-order highlight, statuses, cancel reasons, courier, notes, 80 mm receipt printing',
+        'Products with photos and variants, categories, discounts, banners, gallery, news, branches, vacancies, FAQ',
+        'Custom cake quotes, reservations, customers, delivery zones and fees, site texts and settings',
+        'Staff accounts with roles: super admin, admin, order manager, kitchen, courier',
+        'Live notification centre with sound, marketing broadcasts and an audit log',
+      ] },
+      { title: 'Kitchen & couriers', items: [
+        'Real-time kitchen board with sound alerts, urgent and overdue markers',
+        'Courier screen with call and map buttons and delivery statuses',
+      ] },
+      { title: 'Telegram bot & Mini App', items: [
+        'Bot in Uzbek and Russian: menu, my orders, promotions, profile and contacts',
+        'Mini App that opens the real website already signed in',
+        'Order a custom cake step by step inside the chat, with photos',
+        'Staff alerts with Confirm / Preparing / Ready buttons, checked against the sender’s role',
+        'Kitchen tickets without personal data, courier delivery cards, automatic customer status messages',
+      ] },
+      { title: 'Security & quality', items: [
+        'Row-level security on every table and a role permission matrix',
+        'Notification outbox with retries, rate limiting and security headers',
+        'Database, unit and Telegram integration tests',
+      ] },
     ],
     technologies: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'Supabase', 'PostgreSQL', 'next-intl', 'Telegram Bot API', 'Vitest', 'Vercel'],
     url: 'https://www.solihacooking.uz',
@@ -119,6 +168,49 @@ export const projects: Project[] = [
       'AI study assistant',
       'Director and admin dashboards, audit log, timetable editor',
       'English, Uzbek and Russian, installable and offline-ready',
+    ],
+    featureGroups: [
+      { title: 'Public website', items: [
+        'Hero, editable about, education, teachers, news, events, gallery and library',
+        'Contact form, mobile menu, English / Uzbek / Russian',
+      ] },
+      { title: 'Students', items: [
+        'Dashboard with a live lesson clock (Tashkent time), marks, class position, attendance, homework, exams and goals',
+        'Electronic journal with charts, timetable and homework submission',
+        'Online exams with timer and autosave',
+        'Messages to their own teachers and an AI study assistant',
+        'Help Centre with a confidential safeguarding route, consultation booking and study planner',
+        'Achievements, study notes with formulas, library, shared whiteboards and a printable report',
+      ] },
+      { title: 'Teachers', items: [
+        'Spreadsheet gradebook with Excel export, attendance and homework',
+        'Exam builder: 8 question types, automatic marking, results to the journal, PDF mock exams',
+        'Study-note editor and digital whiteboard with version history',
+        'Messages with parents, library uploads, achievements, consultation hours and class announcements',
+      ] },
+      { title: 'Parents', items: [
+        'Everything for each linked child',
+        'Messages with teachers and meeting invitations with replies',
+      ] },
+      { title: 'Director', items: [
+        'School overview, class performance and rankings with Excel export',
+        'Study-note review and publishing, announcements, events and parent meetings',
+        'Projects, documents, Help Centre and safeguarding review (every review audited)',
+      ] },
+      { title: 'Administrator', items: [
+        'Accounts and school setup: years, terms, subjects, classes, supervisors, bell times, ranking settings',
+        'Timetable editor with clash check',
+        'Permissions, website content and news, audit log and health checks',
+      ] },
+      { title: 'For everyone', items: [
+        'Notifications with deep links and a month / week / day calendar',
+        'Announcements, FAQ, lost & found, search and personal settings saved to the account',
+        'Installable app that works offline',
+      ] },
+      { title: 'Security & quality', items: [
+        'Every permission checked inside the database (row-level security)',
+        '137 database permission tests, unit tests, Playwright browser and accessibility tests',
+      ] },
     ],
     technologies: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'Supabase', 'PostgreSQL', 'next-intl', 'Recharts', 'Zod', 'Playwright', 'Vitest', 'Claude API', 'Vercel'],
     url: 'https://spetion-school.vercel.app',

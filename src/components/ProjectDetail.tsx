@@ -92,6 +92,7 @@ export function ProjectDetail({ project, from, initialImage, onClose, onNavigate
   }
 
   const image = project.gallery[img] ?? project.preview
+  const totalFeatures = project.featureGroups.reduce((n, g) => n + g.items.length, 0)
 
   return (
     <div
@@ -210,17 +211,47 @@ export function ProjectDetail({ project, from, initialImage, onClose, onNavigate
                   <p className="text-[15px] leading-relaxed text-mute">{v}</p>
                 </div>
               ))}
-              <div data-d className="border-t border-line pt-6">
-                <p className="label mb-4">Implemented features</p>
-                <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                  {project.features.map((f) => (
-                    <li key={f} className="flex gap-3 text-[14px] leading-snug text-snow/85">
-                      <span className="mt-[7px] h-px w-3 shrink-0 bg-neon" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
+            </div>
+          </div>
+
+          {/* Every feature, grouped */}
+          <div className="mt-24" aria-labelledby="features-title">
+            <div data-d className="flex flex-col justify-between gap-6 border-t border-line pt-10 sm:flex-row sm:items-end">
+              <div>
+                <p className="label">Everything it does</p>
+                <h3 id="features-title" className="display mt-4 text-[clamp(36px,5vw,72px)] text-snow">
+                  {totalFeatures} features, {project.featureGroups.length} areas
+                </h3>
               </div>
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-3 self-start rounded-full border border-line px-5 py-3 font-mono text-[11px] tracking-[0.2em] text-snow uppercase hover:border-ice/60 sm:self-auto"
+                data-cursor="visit"
+              >
+                Try it live <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            </div>
+            <div className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
+              {project.featureGroups.map((g, gi) => (
+                <section data-d key={g.title} className="bg-void p-6 sm:p-8" aria-label={g.title}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h4 className="font-display text-xl tracking-[-0.01em] text-snow">{g.title}</h4>
+                    <span className="section-index">
+                      {String(gi + 1).padStart(2, '0')} · {g.items.length}
+                    </span>
+                  </div>
+                  <ul className="mt-5 grid gap-3">
+                    {g.items.map((f) => (
+                      <li key={f} className="flex gap-3 text-[14px] leading-snug text-snow/80">
+                        <span className="mt-[8px] h-px w-3 shrink-0" style={{ backgroundColor: project.accent }} />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
           </div>
 

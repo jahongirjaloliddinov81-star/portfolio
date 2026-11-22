@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Hand, Keyboard } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Hand, Keyboard } from 'lucide-react'
 import { globeCards, projects, type Project, type ProjectCategory } from '../data/projects'
 import { gsap } from '../lib/scroll'
 import { isTouch, prefersReducedMotion } from '../lib/env'
@@ -16,7 +16,7 @@ function spherePoints(n: number) {
   const golden = Math.PI * (3 - Math.sqrt(5))
   for (let i = 0; i < n; i++) {
     const y = 1 - ((i + 0.5) / n) * 2 // -1..1
-    const lat = Math.asin(y * 0.82) / DEG // squash poles: max ≈ ±55°
+    const lat = Math.asin(y * 0.62) / DEG // keep cards in a readable band: max ≈ ±38°
     const lon = ((i * golden) / DEG) % 360
     pts.push({ lat, lon })
   }
@@ -41,7 +41,7 @@ export function Projects() {
   const [sectionRef, inView] = useInView<HTMLElement>('100px')
   const stage = useRef<HTMLDivElement>(null)
   const sphere = useRef<HTMLDivElement>(null)
-  const cardEls = useRef<(HTMLButtonElement | null)[]>([])
+  const cardEls = useRef<(HTMLAnchorElement | null)[]>([])
   const rot = useRef({ x: -8, y: 0, zoom: 0 })
   const vel = useRef({ x: 0, y: 0 })
   const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null)
@@ -66,7 +66,8 @@ export function Projects() {
   useEffect(() => {
     const fit = () => {
       const w = stage.current?.clientWidth ?? 600
-      setRadius(Math.round(Math.min(w * 0.34, 290)))
+      const h = stage.current?.clientHeight ?? 500
+      setRadius(Math.round(Math.min(w * 0.34, h * 0.42, 300)))
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -105,10 +106,12 @@ export function Projects() {
           bestZ = f.z
           best = i
         }
-        const vis = Math.max(0, Math.min(1, (f.z + 0.25) / 0.9))
-        el.style.opacity = String(0.06 + vis * 0.94)
-        el.style.pointerEvents = f.z > 0.05 ? 'auto' : 'none'
-        el.style.filter = f.z > 0.3 ? 'none' : `blur(${(1 - vis) * 2}px)`
+        // cards on the far side are hidden completely (no ghost / mirrored duplicates)
+        const vis = Math.max(0, Math.min(1, (f.z - 0.02) / 0.6))
+        el.style.opacity = String(vis)
+        el.style.visibility = vis > 0.01 ? 'visible' : 'hidden'
+        el.style.pointerEvents = f.z > 0.15 ? 'auto' : 'none'
+        el.tabIndex = f.z > 0.15 ? 0 : -1
       })
       if (best >= 0 && best !== currentRef.current && !tweening.current) {
         currentRef.current = best
@@ -205,13 +208,14 @@ export function Projects() {
       e.preventDefault()
       step(-1)
       cardEls.current[(current - 1 + globeCards.length) % globeCards.length]?.focus({ preventScroll: true })
-    } else if (e.key === 'Enter') {
+    } else if (e.key === 'Enter' && !(e.target instanceof HTMLAnchorElement)) {
       e.preventDefault()
-      openCard(current)
+      window.open(globeCards[current].project.url, '_blank', 'noopener,noreferrer')
     }
   }
 
   const currentCard = globeCards[current]
+  const screenIndex = currentCard.project.gallery.indexOf(currentCard.image)
   const dimmed = (p: Project) => (category !== 'ALL' && !p.categories.includes(category)) || (hoverProject !== null && hoverProject !== p.id)
 
   return (
@@ -224,7 +228,7 @@ export function Projects() {
           <SectionHeading index="01" label="Selected work" title={<>Project orbit</>} titleClassName="text-[clamp(44px,6vw,92px)]" />
           <div className="max-w-sm lg:pb-4">
             <p className="text-[15px] leading-relaxed text-mute">
-              Every card is a real screen from a live project. Drag the globe, use your arrow keys, or pick a card to open the full story.
+              Every card is a real screen from a live project. Drag the globe to explore, click a card to visit the live website, or open the full details to see every feature.
             </p>
             <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
               {CATEGORIES.map((c) => {
@@ -262,7 +266,8 @@ export function Projects() {
                     onFocus={() => setHoverProject(p.id)}
                     onBlur={() => setHoverProject(null)}
                     onClick={() => openCard(first)}
-                    data-cursor="open"
+                    aria-label={`${p.title}: open full project details`}
+                    data-cursor="details"
                   >
                     <span className="section-index">{p.index}</span>
                     <span className="flex-1">
@@ -288,7 +293,7 @@ export function Projects() {
           <div className="order-1 lg:order-2">
             <div
               ref={stage}
-              className="relative mx-auto aspect-square w-full max-w-[760px] touch-pan-y select-none outline-none [perspective:1400px]"
+              className="relative mx-auto aspect-[5/4] w-full max-w-[820px] touch-pan-y select-none outline-none [perspective:1400px]"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -296,7 +301,7 @@ export function Projects() {
               onKeyDown={onKeyDown}
               role="group"
               aria-roledescription="3D project globe"
-              aria-label="Project globe. Use arrow keys to move between projects and Enter to open."
+              aria-label="Project globe. Use arrow keys to move between screens. Enter opens the live website."
               data-cursor="drag"
             >
               {/* atmosphere */}
@@ -308,17 +313,20 @@ export function Projects() {
                 <Wireframe radius={radius} />
                 {globeCards.map((c, i) => {
                   const p = points[i]
-                  const w = Math.round(radius * 0.62)
+                  const w = Math.round(radius * 0.74)
                   const h = Math.round(w * 0.625)
                   const isCurrent = i === current
                   return (
-                    <button
+                    <a
                       key={c.key}
+                      href={c.project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      draggable={false}
                       ref={(el) => {
                         cardEls.current[i] = el
                       }}
-                      type="button"
-                      className={`group absolute left-0 top-0 overflow-hidden rounded-[6px] border bg-navy text-left transition-[border-color,box-shadow,scale] duration-500 [backface-visibility:hidden] focus-visible:outline-none ${
+                      className={`group absolute left-0 top-0 block overflow-hidden rounded-[6px] border bg-navy text-left transition-[border-color,box-shadow,scale] duration-500 [backface-visibility:hidden] focus-visible:outline-none ${
                         isCurrent ? 'border-ice/70 shadow-[0_0_40px_rgb(0_163_255/0.35)]' : 'border-line'
                       } ${dimmed(c.project) ? 'saturate-0 brightness-50' : ''} hover:scale-110`}
                       style={{
@@ -328,23 +336,25 @@ export function Projects() {
                         marginTop: -h / 2,
                         transform: `rotateY(${p.lon}deg) rotateX(${-p.lat}deg) translateZ(${radius}px)`,
                       }}
-                      aria-label={`${c.project.title}: ${c.image.label}. Open project.`}
+                      aria-label={`${c.project.title}, ${c.image.label} screen. Open the live website in a new tab.`}
                       onFocus={() => {
                         if (current !== i) {
                           setCurrent(i)
                           focusCard(i)
                         }
                       }}
-                      onClick={() => {
+                      onClick={(e) => {
                         if (wasDrag.current) {
                           wasDrag.current = false
-                          return
+                          e.preventDefault()
                         }
-                        openCard(i)
                       }}
-                      data-cursor="open"
+                      data-cursor="visit"
                     >
-                      <img src={c.image.src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105" />
+                      <img src={c.image.src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover object-top transition-transform duration-700 [backface-visibility:hidden] group-hover:scale-105" />
+                      <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-void/80 px-2 py-0.5 font-mono text-[8px] tracking-[0.14em] text-ice uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                        Live <ArrowUpRight size={9} />
+                      </span>
                       <span className="absolute inset-0 bg-gradient-to-t from-void/90 via-void/10 to-transparent" />
                       {w >= 150 && (
                       <span className="absolute inset-x-2 bottom-1.5 flex items-center justify-between font-mono text-[9px] tracking-[0.14em] text-snow uppercase">
@@ -352,7 +362,7 @@ export function Projects() {
                         <span className="text-ice">{c.image.label}</span>
                       </span>
                       )}
-                    </button>
+                    </a>
                   )
                 })}
               </div>
@@ -362,7 +372,9 @@ export function Projects() {
           {/* Current card info + controls (right) */}
           <div className="order-3 flex flex-col gap-6" aria-live="polite">
             <div>
-              <p className="label">Focused · {String(current + 1).padStart(2, '0')} / {String(globeCards.length).padStart(2, '0')}</p>
+              <p className="label">
+                Project {currentCard.project.index} / {String(projects.length).padStart(2, '0')} · Screen {screenIndex + 1} of {currentCard.project.gallery.length}
+              </p>
               <p className="mt-3 font-display text-3xl tracking-[-0.02em] text-snow">{currentCard.project.title}</p>
               <p className="mt-1 text-sm text-mute">{currentCard.image.label} · {currentCard.project.shortDescription}</p>
             </div>
@@ -373,17 +385,28 @@ export function Projects() {
               <button type="button" onClick={() => step(1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-line text-snow hover:border-ice/50" aria-label="Next card">
                 <ArrowRight size={16} />
               </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={currentCard.project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-snow px-5 py-3 font-mono text-[11px] tracking-[0.2em] text-void uppercase hover:bg-ice"
+                data-cursor="visit"
+              >
+                Visit live site <ArrowUpRight size={14} />
+              </a>
               <button
                 type="button"
                 onClick={() => openCard(current)}
-                className="ml-2 rounded-full bg-snow px-5 py-3 font-mono text-[11px] tracking-[0.2em] text-void uppercase hover:bg-ice"
+                className="rounded-full border border-line px-5 py-3 font-mono text-[11px] tracking-[0.2em] text-snow uppercase hover:border-ice/60"
               >
-                Open project
+                Full details
               </button>
             </div>
             <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-mute uppercase">
               {touch ? <Hand size={12} /> : <Keyboard size={12} />}
-              {touch ? 'Swipe to rotate · tap to open' : 'Drag · ← → · Enter · Esc'}
+              {touch ? 'Swipe to rotate · tap a card to visit' : 'Drag · ← → · Enter visits the site'}
             </p>
           </div>
         </div>

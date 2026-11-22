@@ -61,10 +61,6 @@ export function Nav() {
           className="group flex items-center gap-3 font-display text-[15px] font-semibold tracking-[0.12em]"
           data-cursor="home"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inset-0 rounded-full bg-neon blur-[3px]" />
-            <span className="relative h-2 w-2 rounded-full bg-ice" />
-          </span>
           <span className="glitch" data-text={site.brand}>
             {site.brand}
           </span>

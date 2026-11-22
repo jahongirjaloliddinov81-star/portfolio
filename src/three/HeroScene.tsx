@@ -302,7 +302,10 @@ function Previews({ reduced }: { reduced: boolean }) {
       m.lookAt(state.camera.position)
       const facing = Math.sin(a) // front when z > 0
       const mat = m.material as THREE.MeshBasicMaterial
-      mat.opacity = THREE.MathUtils.clamp(0.05 + (facing + 1) * 0.3, 0.05, 0.65)
+      // fade out on the left side so previews never sit on top of the headline
+      const side = THREE.MathUtils.smoothstep(Math.cos(a), -0.1, 0.5)
+      mat.opacity = THREE.MathUtils.clamp(0.05 + (facing + 1) * 0.3, 0.05, 0.65) * side
+      m.visible = mat.opacity > 0.01
     })
   })
 

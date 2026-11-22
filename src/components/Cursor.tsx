@@ -22,10 +22,13 @@ export function Cursor() {
     let visible = false
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return
       pos.x = e.clientX
       pos.y = e.clientY
       if (!visible) {
         visible = true
+        ringPos.x = pos.x
+        ringPos.y = pos.y
         dot.current?.classList.remove('opacity-0')
         ring.current?.classList.remove('opacity-0')
       }
@@ -69,6 +72,10 @@ export function Cursor() {
       ringPos.x += (pos.x - ringPos.x) * k
       ringPos.y += (pos.y - ringPos.y) * k
       scale += (targetScale - scale) * 0.15
+      if (!visible) {
+        raf = requestAnimationFrame(loop)
+        return
+      }
       if (dot.current) dot.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`
       if (ring.current) ring.current.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) scale(${scale})`
       raf = requestAnimationFrame(loop)
@@ -77,12 +84,17 @@ export function Cursor() {
 
     addEventListener('pointermove', onMove, { passive: true })
     if (!reduced) addEventListener('pointermove', onMagnet, { passive: true })
-    document.addEventListener('pointerleave', onLeave)
+    const onOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) onLeave()
+    }
+    document.addEventListener('mouseout', onOut)
+    addEventListener('blur', onLeave)
     return () => {
       cancelAnimationFrame(raf)
       removeEventListener('pointermove', onMove)
       removeEventListener('pointermove', onMagnet)
-      document.removeEventListener('pointerleave', onLeave)
+      document.removeEventListener('mouseout', onOut)
+      removeEventListener('blur', onLeave)
       document.documentElement.classList.remove('has-cursor')
       magnets.forEach((_, el) => (el.style.transform = ''))
     }

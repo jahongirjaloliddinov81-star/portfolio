@@ -73,7 +73,7 @@ export function Projects() {
       <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-[1600px] flex-col justify-between px-5 pb-28 pt-20 sm:px-10 sm:pb-24 sm:pt-24">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <h2 className="font-script text-[clamp(30px,3.4vw,48px)] italic leading-none text-snow">Selected work</h2>
+            <h2 className="font-display font-medium tracking-[-0.04em] text-[clamp(30px,3.4vw,48px)] leading-none text-snow">Selected work</h2>
             <p className="mt-3 flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-mute uppercase">
               {site.availability.show ? (
                 <>
@@ -104,7 +104,7 @@ export function Projects() {
         </div>
         <div className="flex items-end justify-between gap-6">
           <p className="hidden font-mono text-[10px] tracking-[0.18em] text-mute uppercase sm:block">Drag to spin · click a screen to open it</p>
-          <p className="ml-auto text-right font-script text-[clamp(22px,2.4vw,34px)] italic leading-none text-snow/90">
+          <p className="ml-auto text-right font-display font-medium tracking-[-0.04em] text-[clamp(22px,2.4vw,34px)] leading-none text-snow/90">
             Selected Work <span className="text-ice">in Orbit</span>
           </p>
         </div>

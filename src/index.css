@@ -14,7 +14,7 @@
   --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-script: 'Instrument Serif', 'Times New Roman', serif;
+  --font-display font-medium tracking-[-0.04em]: 'Instrument Serif', 'Times New Roman', serif;
 
   --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
 }

@@ -129,7 +129,7 @@ export const projects: Project[] = [
     url: 'https://www.solihacooking.uz',
     urlLabel: 'solihacooking.uz',
     liveLabel: 'Live website',
-    embeddable: false,
+    embeddable: true,
     githubUrl: '',
     preview: { src: '/projects/soliha-home.jpg', alt: 'Soliha Cooking homepage with a tiered cake', label: 'Home' },
     gallery: [
@@ -232,7 +232,7 @@ export const projects: Project[] = [
     url: 'https://spetion-school.vercel.app',
     urlLabel: 'spetion-school.vercel.app',
     liveLabel: 'Live project',
-    embeddable: false,
+    embeddable: true,
     githubUrl: '',
     preview: { src: '/projects/spetion-home.jpg', alt: 'Spetion School homepage: Education Without Limits', label: 'Home' },
     gallery: [

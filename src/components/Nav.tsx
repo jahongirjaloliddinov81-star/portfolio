@@ -48,7 +48,7 @@ export function Nav() {
           e.preventDefault()
           go('home')
         }}
-        className="fixed left-5 top-5 z-50 font-script text-[22px] italic leading-none text-snow mix-blend-difference sm:left-10 sm:top-7"
+        className="fixed left-5 top-5 z-50 font-display font-medium tracking-[-0.04em] text-[22px] leading-none text-snow mix-blend-difference sm:left-10 sm:top-7"
         aria-label={`${site.name}, back to top`}
       >
         Jahongir<span className="text-ice">.</span>
@@ -88,7 +88,7 @@ export function Nav() {
                 className="group flex items-baseline gap-5 py-1"
               >
                 <span className="section-index w-8">{String(i + 1).padStart(2, '0')}</span>
-                <span className={`font-script text-[clamp(44px,8vw,96px)] italic leading-[1.05] transition-colors ${active === n.id ? 'text-ice' : 'text-snow group-hover:text-ice'}`}>{n.label}</span>
+                <span className={`font-display font-medium tracking-[-0.04em] text-[clamp(44px,8vw,96px)] leading-[1.05] transition-colors ${active === n.id ? 'text-ice' : 'text-snow group-hover:text-ice'}`}>{n.label}</span>
               </a>
             </li>
           ))}
@@ -132,7 +132,7 @@ function Pill({ win, active, go, onMenu }: { win: { title: string } | null; acti
           <button type="button" onClick={() => ui.requestClose()} className="flex h-10 w-10 items-center justify-center rounded-full bg-snow text-void hover:bg-ice" aria-label="Close project window">
             <X size={16} />
           </button>
-          <span className="px-3 font-script text-xl italic text-snow">{win.title}</span>
+          <span className="px-3 font-display font-medium tracking-[-0.04em] text-xl text-snow">{win.title}</span>
           <span className="h-5 w-px bg-line" aria-hidden="true" />
           <button type="button" onClick={() => ui.openDetail(project)} className="flex items-center gap-1.5 rounded-full px-4 py-2.5 font-mono text-[11px] tracking-[0.16em] text-snow uppercase hover:bg-white/5">
             Details <ArrowUpRight size={13} />

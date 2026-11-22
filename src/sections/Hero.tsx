@@ -70,12 +70,12 @@ export function Hero({ ready }: { ready: boolean }) {
             <span className="text-electric">/</span>
             <span className="text-ice">Uzbekistan</span>
           </p>
-          <h1 className="font-script italic leading-[0.86] text-snow">
+          <h1 className="font-display font-medium tracking-[-0.04em] leading-[0.86] text-snow">
             <span data-h="line" className="reveal-line -ml-[0.12em] pb-[0.08em] pl-[0.12em] pr-[0.12em]">
-              <span className="text-[clamp(96px,17vw,280px)] tracking-[-0.02em]">Jahongir</span>
+              <span className="text-[clamp(60px,11.5vw,176px)]">JAHONGIR</span>
             </span>
             <span data-h="line" className="reveal-line -ml-[0.12em] pl-[0.12em] pr-[0.12em]">
-              <span className="text-[clamp(40px,6vw,96px)] text-ice/90">Jaloliddinov</span>
+              <span className="bg-gradient-to-r from-ice via-neon to-electric bg-clip-text text-[clamp(26px,4.4vw,66px)] tracking-[-0.02em] text-transparent">JALOLIDDINOV</span>
             </span>
             <span className="sr-only"> · Creative developer</span>
           </h1>

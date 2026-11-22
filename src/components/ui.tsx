@@ -94,7 +94,7 @@ export function ScriptTitle({ children, className = '', as: Tag = 'h2' }: { chil
   }, [])
   const T = Tag as 'h2'
   return (
-    <T ref={ref as React.RefObject<HTMLHeadingElement>} className={`font-script italic leading-[0.95] tracking-[-0.01em] [&_em]:text-ice ${className}`}>
+    <T ref={ref as React.RefObject<HTMLHeadingElement>} className={`font-display font-medium tracking-[-0.04em] leading-[0.95] tracking-[-0.01em] [&_em]:text-ice ${className}`}>
       {children}
     </T>
   )

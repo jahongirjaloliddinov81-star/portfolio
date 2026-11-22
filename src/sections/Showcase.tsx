@@ -26,7 +26,7 @@ export function Stats() {
         >
           <span className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-neon/20 blur-3xl transition-transform duration-700 group-hover:scale-150" />
           <p className="section-index">{String(i + 1).padStart(2, '0')}</p>
-          <p className="mt-6 font-script text-[clamp(64px,7vw,104px)] italic leading-none text-snow">{s.value}</p>
+          <p className="mt-6 font-display font-medium tracking-[-0.04em] text-[clamp(64px,7vw,104px)] leading-none text-snow">{s.value}</p>
           <p className="mt-4 font-mono text-[11px] tracking-[0.2em] text-ice uppercase">{s.label}</p>
           <p className="mt-2 text-[13px] text-mute">{s.note}</p>
         </div>

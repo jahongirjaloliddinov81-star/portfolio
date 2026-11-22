@@ -17,7 +17,7 @@ export function Lab() {
     <section id="lab" className="relative bg-abyss py-28 sm:py-40" aria-label="Experiments">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading index="04" label="Experiments" title={<>Digital<br />lab</>} />
+          <SectionHeading index="05" label="Experiments" title={<>Digital <em>lab</em></>} />
           <p className="max-w-sm text-[15px] leading-relaxed text-mute lg:pb-4">
             Small live experiments in motion, 3D and interaction. Every one of them runs right here in your browser, so go ahead and play.
           </p>

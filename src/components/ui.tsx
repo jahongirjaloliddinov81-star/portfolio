@@ -60,7 +60,7 @@ export function ExternalLink({ href, children, className = '' }: { href: string;
 }
 
 /** Section heading: index + label line + big editorial title, revealed line by line. */
-export function SectionHeading({ index, label, title, className = '', titleClassName = 'text-[clamp(44px,8vw,120px)]' }: { index: string; label: string; title: ReactNode; className?: string; titleClassName?: string }) {
+export function SectionHeading({ index, label, title, className = '', titleClassName = 'text-[clamp(60px,9.5vw,160px)]' }: { index: string; label: string; title: ReactNode; className?: string; titleClassName?: string }) {
   return (
     <div className={className}>
       <div className="mb-8 flex items-center gap-4">
@@ -68,11 +68,70 @@ export function SectionHeading({ index, label, title, className = '', titleClass
         <span className="h-px w-12 bg-line" />
         <span className="label">{label}</span>
       </div>
-      <Reveal as="h2" className={`display ${titleClassName} text-snow`}>
-        {title}
-      </Reveal>
+      <ScriptTitle className={`${titleClassName} text-snow`}>{title}</ScriptTitle>
     </div>
   )
+}
+
+/**
+ * Big italic script title that writes itself in letter by letter when scrolled into view.
+ * Wrap a part in <em> to tint it blue.
+ */
+export function ScriptTitle({ children, className = '', as: Tag = 'h2' }: { children: ReactNode; className?: string; as?: 'h1' | 'h2' | 'h3' }) {
+  const ref = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || prefersReducedMotion()) return
+    const chars = splitChars(el)
+    gsap.set(chars, { yPercent: 60, opacity: 0, rotate: 8, filter: 'blur(8px)' })
+    const st = ScrollTrigger.create({
+      trigger: el,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => gsap.to(chars, { yPercent: 0, opacity: 1, rotate: 0, filter: 'blur(0px)', duration: 1, ease: 'expo.out', stagger: 0.028 }),
+    })
+    return () => st.kill()
+  }, [])
+  const T = Tag as 'h2'
+  return (
+    <T ref={ref as React.RefObject<HTMLHeadingElement>} className={`font-script italic leading-[0.95] tracking-[-0.01em] [&_em]:text-ice ${className}`}>
+      {children}
+    </T>
+  )
+}
+
+/** Wraps every character of text nodes in a span (words stay unbroken). */
+function splitChars(root: HTMLElement): HTMLElement[] {
+  const out: HTMLElement[] = []
+  const walk = (node: Node) => {
+    Array.from(node.childNodes).forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const frag = document.createDocumentFragment()
+        ;(child.textContent ?? '').split(/(\s+)/).forEach((word) => {
+          if (!word) return
+          if (/^\s+$/.test(word)) {
+            frag.appendChild(document.createTextNode(word))
+            return
+          }
+          const w = document.createElement('span')
+          w.className = 'inline-block whitespace-nowrap'
+          for (const ch of word) {
+            const c = document.createElement('span')
+            c.className = 'inline-block will-change-transform'
+            c.textContent = ch
+            w.appendChild(c)
+            out.push(c)
+          }
+          frag.appendChild(w)
+        })
+        child.replaceWith(frag)
+      } else if (child.nodeType === Node.ELEMENT_NODE && (child as Element).tagName !== 'BR') {
+        walk(child)
+      }
+    })
+  }
+  walk(root)
+  return out
 }
 
 /**

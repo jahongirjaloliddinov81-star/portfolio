@@ -63,20 +63,21 @@ export function Hero({ ready }: { ready: boolean }) {
 
       {/* Copy */}
       <div ref={content} className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-end px-5 pb-24 sm:px-10 sm:pb-28 md:justify-center md:pb-0">
-        <div className="max-w-3xl">
+        <div className="max-w-none">
           <p data-h="fade" className="label mb-6 flex items-center gap-3">
             <span className="h-px w-8 bg-neon" />
             {site.role}
             <span className="text-electric">/</span>
             <span className="text-ice">Uzbekistan</span>
           </p>
-          <h1 className="display whitespace-nowrap text-[clamp(60px,11.5vw,176px)] text-snow">
-            <span data-h="line" className="reveal-line">
-              <span>{site.shortName}</span>
+          <h1 className="font-script italic leading-[0.86] text-snow">
+            <span data-h="line" className="reveal-line -ml-[0.12em] pb-[0.08em] pl-[0.12em] pr-[0.12em]">
+              <span className="text-[clamp(96px,17vw,280px)] tracking-[-0.02em]">Jahongir</span>
             </span>
-            <span data-h="line" className="reveal-line -mt-[0.06em]">
-              <span className="bg-gradient-to-r from-ice via-neon to-electric bg-clip-text text-[0.38em] tracking-[-0.02em] text-transparent">CREATIVE DEVELOPER</span>
+            <span data-h="line" className="reveal-line -ml-[0.12em] pl-[0.12em] pr-[0.12em]">
+              <span className="text-[clamp(40px,6vw,96px)] text-ice/90">Jaloliddinov</span>
             </span>
+            <span className="sr-only"> · Creative developer</span>
           </h1>
           <p data-h="fade" className="mt-8 max-w-xl font-display text-[clamp(20px,2.2vw,28px)] leading-[1.2] tracking-[-0.01em] text-snow">
             Building the digital future, one idea at a time.
@@ -85,7 +86,7 @@ export function Hero({ ready }: { ready: boolean }) {
             I create websites, applications, and digital products that combine thoughtful design with powerful technology.
           </p>
           <div data-h="fade" className="pointer-events-auto mt-10 flex flex-wrap gap-3">
-            <MagneticButton onClick={() => scrollToId('projects')} cursor="explore">
+            <MagneticButton onClick={() => scrollToId('work')} cursor="explore">
               Explore my work <ArrowRight size={14} />
             </MagneticButton>
             <MagneticButton variant="ghost" onClick={() => scrollToId('contact')}>

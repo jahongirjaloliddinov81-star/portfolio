@@ -38,7 +38,7 @@ export function Process() {
   return (
     <section id="process" className="relative bg-void py-28 sm:py-40" aria-label="Development process">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        <SectionHeading index="05" label="How I work" title={<>The process</>} />
+        <SectionHeading index="06" label="How I work" title={<>Work <em>process</em></>} />
         <ol ref={list} className="relative mt-20 sm:ml-[8%]">
           <div className="absolute bottom-0 left-[11px] top-0 w-px bg-line" aria-hidden="true">
             <div ref={bar} className="h-full w-px origin-top bg-gradient-to-b from-electric via-neon to-ice" />
@@ -50,7 +50,7 @@ export function Process() {
               </span>
               <p data-a className="section-index pt-4">{s.n} —</p>
               <div>
-                <h3 data-a className="display text-[clamp(48px,8vw,120px)] text-snow/30 transition-colors duration-700 group-[.is-active]:text-snow">
+                <h3 data-a className="font-script text-[clamp(56px,9vw,136px)] italic leading-[0.95] text-snow/30 transition-colors duration-700 group-[.is-active]:text-snow">
                   {s.title}
                 </h3>
                 <p data-a className="mt-3 max-w-md text-[17px] leading-relaxed text-mute">{s.text}</p>

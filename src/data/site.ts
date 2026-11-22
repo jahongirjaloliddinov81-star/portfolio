@@ -33,9 +33,8 @@ export const site = {
 } as const
 
 export const navItems = [
-  { id: 'home', label: 'Home' },
+  { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'lab', label: 'Experiments' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'lab', label: 'Lab' },
+  { id: 'process', label: 'Process' },
 ] as const

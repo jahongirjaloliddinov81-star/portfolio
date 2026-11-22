@@ -9,6 +9,9 @@ import { Toolkit } from './sections/Toolkit'
 import { Lab } from './sections/Lab'
 import { Process } from './sections/Process'
 import { Contact } from './sections/Contact'
+import { FloatingGallery, Stats } from './sections/Showcase'
+import { ProjectWindow } from './components/ProjectWindow'
+import { GlobalDetail } from './components/GlobalDetail'
 import { initSmoothScroll, ScrollTrigger, scrollToId } from './lib/scroll'
 
 export default function App() {
@@ -18,7 +21,7 @@ export default function App() {
     if (!ready) return
     initSmoothScroll()
     ScrollTrigger.refresh()
-    // deep links like /#projects
+    // deep links like /#work
     const id = location.hash.slice(1)
     if (id && document.getElementById(id)) setTimeout(() => scrollToId(id), 100)
   }, [ready])
@@ -26,8 +29,8 @@ export default function App() {
   return (
     <>
       {!ready && <Loader onDone={() => setReady(true)} />}
-      <a href="#projects" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-void">
-        Skip to projects
+      <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-void">
+        Skip to work
       </a>
       <Cursor />
       <Nav />
@@ -35,11 +38,18 @@ export default function App() {
         <Hero ready={ready} />
         <Projects />
         <About />
+        <section className="bg-void pb-8" aria-label="Numbers">
+          <Stats />
+        </section>
+        <FloatingGallery />
         <Toolkit />
         <Lab />
         <Process />
         <Contact />
       </main>
+      <ProjectWindow />
+      <GlobalDetail />
+      <div className="grid-lines pointer-events-none fixed inset-0 z-[5]" aria-hidden="true" />
     </>
   )
 }

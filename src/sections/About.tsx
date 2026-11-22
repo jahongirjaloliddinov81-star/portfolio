@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { about } from '../data/content'
 import { site } from '../data/site'
-import { FadeIn, Reveal } from '../components/ui'
+import { FadeIn, Reveal, ScriptTitle } from '../components/ui'
 import { isTouch, prefersReducedMotion } from '../lib/env'
 
 export function About() {
@@ -10,13 +10,13 @@ export function About() {
       <div className="mx-auto grid max-w-[1440px] gap-16 px-5 sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
         <div>
           <div className="mb-8 flex items-center gap-4">
-            <span className="section-index">02</span>
+            <span className="section-index">03</span>
             <span className="h-px w-12 bg-line" />
             <span className="label">The human behind the code</span>
           </div>
-          <Reveal as="h2" className="display text-[clamp(52px,9vw,140px)] text-snow">
-            More than <span className="text-ice">just code.</span>
-          </Reveal>
+          <ScriptTitle className="text-[clamp(64px,10vw,170px)] text-snow">
+            More than <em>just code.</em>
+          </ScriptTitle>
           <Reveal as="p" className="mt-10 max-w-xl font-display text-[clamp(20px,2vw,26px)] leading-[1.35] tracking-[-0.01em] text-snow/90" delay={0.1}>
             {about.intro}
           </Reveal>

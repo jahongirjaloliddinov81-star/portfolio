@@ -4,7 +4,7 @@ import { GithubIcon, LinkedinIcon } from '../components/BrandIcons'
 import { site } from '../data/site'
 import { getTier, hasWebGL, prefersReducedMotion } from '../lib/env'
 import { useInView } from '../hooks/useInView'
-import { Reveal } from '../components/ui'
+import { ScriptTitle } from '../components/ui'
 import { StarfieldFallback } from '../components/Fallbacks'
 
 const CityScene = lazy(() => import('../three/CityScene'))
@@ -45,13 +45,13 @@ export function Contact() {
       <div className="relative z-10 mx-auto grid max-w-[1440px] gap-16 px-5 py-28 sm:px-10 sm:py-40 lg:grid-cols-[1.2fr_1fr] lg:items-center">
         <div>
           <div className="mb-8 flex items-center gap-4">
-            <span className="section-index">06</span>
+            <span className="section-index">07</span>
             <span className="h-px w-12 bg-line" />
             <span className="label">Enter my digital world</span>
           </div>
-          <Reveal as="h2" className="display text-[clamp(52px,9vw,150px)] text-snow">
-            Have an idea? <span className="text-glow text-ice">Let&apos;s build it.</span>
-          </Reveal>
+          <ScriptTitle className="text-[clamp(64px,10vw,170px)] text-snow">
+            Have an idea? <em>Let&apos;s build it.</em>
+          </ScriptTitle>
           <p className="mt-8 max-w-md text-[17px] leading-relaxed text-mute">
             Have a project, collaboration, or interesting idea? I&apos;d love to hear about it.
           </p>

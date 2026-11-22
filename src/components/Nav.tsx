@@ -1,151 +1,197 @@
-import { useEffect, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Plus, X } from 'lucide-react'
 import { navItems, site } from '../data/site'
-import { scrollToId, lockScroll } from '../lib/scroll'
+import { gsap, scrollToId, lockScroll } from '../lib/scroll'
+import { ui, useUI } from '../lib/store'
+import { prefersReducedMotion } from '../lib/env'
 
+/** Top-left mark, bottom floating pill nav (morphs while a project window is open), left section rail. */
 export function Nav() {
   const [active, setActive] = useState('home')
-  const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const win = useUI((s) => s.win)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(scrollY > 40)
-    onScroll()
-    addEventListener('scroll', onScroll, { passive: true })
-
     const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(e.target.id)
-        })
-      },
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
     )
-    navItems.forEach((n) => {
+    railItems.forEach((n) => {
       const el = document.getElementById(n.id)
       if (el) io.observe(el)
     })
-    return () => {
-      removeEventListener('scroll', onScroll)
-      io.disconnect()
-    }
+    return () => io.disconnect()
   }, [])
 
   useEffect(() => {
-    lockScroll(open)
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    if (!menu) return
+    lockScroll(true)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
     addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  }, [open])
+    return () => {
+      lockScroll(false)
+      removeEventListener('keydown', onKey)
+    }
+  }, [menu])
 
   const go = (id: string) => {
-    setOpen(false)
-    lockScroll(false)
+    setMenu(false)
     requestAnimationFrame(() => scrollToId(id))
   }
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background,backdrop-filter,border-color] duration-500 ${
-        scrolled ? 'border-b border-line bg-void/70 backdrop-blur-xl' : 'border-b border-transparent'
-      }`}
-    >
-      <nav className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 sm:h-20 sm:px-10" aria-label="Main">
-        <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault()
-            go('home')
-          }}
-          className="group flex items-center gap-3 font-display text-[15px] font-semibold tracking-[0.12em]"
-          data-cursor="home"
-        >
-          <span className="glitch" data-text={site.brand}>
-            {site.brand}
-          </span>
-        </a>
+    <>
+      {/* Top-left mark */}
+      <a
+        href="#home"
+        onClick={(e) => {
+          e.preventDefault()
+          go('home')
+        }}
+        className="fixed left-5 top-5 z-50 font-script text-[22px] italic leading-none text-snow mix-blend-difference sm:left-10 sm:top-7"
+        aria-label={`${site.name}, back to top`}
+      >
+        Jahongir<span className="text-ice">.</span>
+      </a>
+      <span className="pointer-events-none fixed right-5 top-6 z-50 hidden font-mono text-[10px] tracking-[0.22em] text-mute uppercase sm:right-10 sm:top-8 sm:block">
+        {site.brand}
+      </span>
 
-        <div className="hidden items-center gap-8 md:flex">
-          <ul className="flex items-center gap-1">
-            {navItems.map((n) => (
-              <li key={n.id}>
-                <a
-                  href={`#${n.id}`}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    go(n.id)
-                  }}
-                  aria-current={active === n.id ? 'true' : undefined}
-                  className={`relative px-3 py-2 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-300 ${
-                    active === n.id ? 'text-snow' : 'text-mute hover:text-snow'
-                  }`}
-                >
-                  {n.label}
-                  <span
-                    className={`absolute inset-x-3 -bottom-0.5 h-px origin-left bg-neon transition-transform duration-500 ease-[var(--ease-cine)] ${
-                      active === n.id ? 'scale-x-100' : 'scale-x-0'
-                    }`}
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-          {site.availability.show && <Availability />}
-        </div>
+      <SectionRail active={active} go={go} />
 
-        <button
-          type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-line md:hidden"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((o) => !o)}
-        >
-          {open ? <X size={18} /> : <Menu size={18} />}
-        </button>
+      {/* Bottom pill */}
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-5 z-[75] flex justify-center px-4">
+        <Pill win={win ? { title: win.project.title } : null} active={active} go={go} onMenu={() => setMenu(true)} />
       </nav>
 
-      {/* Mobile menu */}
+      {/* Full menu (the + button) */}
       <div
-        id="mobile-menu"
-        className={`fixed inset-0 top-16 z-40 flex flex-col justify-between bg-void/95 px-6 pb-10 pt-8 backdrop-blur-xl transition-[opacity,visibility] duration-500 md:hidden ${
-          open ? 'visible opacity-100' : 'invisible opacity-0'
+        className={`fixed inset-0 z-[74] flex flex-col justify-center bg-void/95 px-6 backdrop-blur-xl transition-[opacity,visibility] duration-500 sm:px-16 ${
+          menu ? 'visible opacity-100' : 'invisible opacity-0'
         }`}
-        aria-hidden={!open}
+        aria-hidden={!menu}
+        id="site-menu"
       >
-        <ul className="flex flex-col gap-2">
-          {navItems.map((n, i) => (
-            <li key={n.id} className={`transition-all duration-700 ease-[var(--ease-cine)] ${open ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`} style={{ transitionDelay: open ? `${80 + i * 60}ms` : '0ms' }}>
+        <button type="button" onClick={() => setMenu(false)} className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-line text-snow sm:right-10" aria-label="Close menu" tabIndex={menu ? 0 : -1}>
+          <X size={18} />
+        </button>
+        <ul className="flex flex-col gap-1">
+          {railItems.map((n, i) => (
+            <li key={n.id} className={`transition-all duration-700 ease-[var(--ease-cine)] ${menu ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`} style={{ transitionDelay: menu ? `${60 + i * 50}ms` : '0ms' }}>
               <a
                 href={`#${n.id}`}
-                tabIndex={open ? 0 : -1}
+                tabIndex={menu ? 0 : -1}
                 onClick={(e) => {
                   e.preventDefault()
                   go(n.id)
                 }}
-                className="flex items-baseline gap-4 border-b border-line py-4"
+                className="group flex items-baseline gap-5 py-1"
               >
-                <span className="section-index">0{i + 1}</span>
-                <span className={`display text-5xl ${active === n.id ? 'text-ice' : 'text-snow'}`}>{n.label}</span>
+                <span className="section-index w-8">{String(i + 1).padStart(2, '0')}</span>
+                <span className={`font-script text-[clamp(44px,8vw,96px)] italic leading-[1.05] transition-colors ${active === n.id ? 'text-ice' : 'text-snow group-hover:text-ice'}`}>{n.label}</span>
               </a>
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between">
-          <span className="label">{site.brand}</span>
-          {site.availability.show && <Availability />}
-        </div>
       </div>
-    </header>
+    </>
   )
 }
 
-function Availability() {
+export const railItems = [
+  { id: 'home', label: 'Home' },
+  { id: 'work', label: 'Work' },
+  { id: 'about', label: 'About' },
+  { id: 'stack', label: 'Toolkit' },
+  { id: 'lab', label: 'Lab' },
+  { id: 'process', label: 'Process' },
+  { id: 'contact', label: "Let's talk" },
+] as const
+
+function Pill({ win, active, go, onMenu }: { win: { title: string } | null; active: string; go: (id: string) => void; onMenu: () => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const mode = win ? 'project' : 'nav'
+  const last = useRef(mode)
+
+  // Smoothly morph width/content when switching modes
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el || last.current === mode || prefersReducedMotion()) {
+      last.current = mode
+      return
+    }
+    last.current = mode
+    gsap.fromTo(el.children, { y: 10, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out', stagger: 0.03 })
+  }, [mode])
+
+  const project = ui.get().win?.project
   return (
-    <span className="flex items-center gap-2 rounded-full border border-line px-3 py-1.5 font-mono text-[10px] tracking-[0.18em] text-mute uppercase">
-      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 [animation:pulse-dot_2s_ease-in-out_infinite]" />
-      {site.availability.label}
-    </span>
+    <div ref={box} className="glass flex items-center gap-1 rounded-full p-1.5 shadow-[0_20px_60px_rgb(0_0_0/0.6)]">
+      {win && project ? (
+        <>
+          <button type="button" onClick={() => ui.requestClose()} className="flex h-10 w-10 items-center justify-center rounded-full bg-snow text-void hover:bg-ice" aria-label="Close project window">
+            <X size={16} />
+          </button>
+          <span className="px-3 font-script text-xl italic text-snow">{win.title}</span>
+          <span className="h-5 w-px bg-line" aria-hidden="true" />
+          <button type="button" onClick={() => ui.openDetail(project)} className="flex items-center gap-1.5 rounded-full px-4 py-2.5 font-mono text-[11px] tracking-[0.16em] text-snow uppercase hover:bg-white/5">
+            Details <ArrowUpRight size={13} />
+          </button>
+        </>
+      ) : (
+        <>
+          <button type="button" onClick={onMenu} className="flex h-10 w-10 items-center justify-center rounded-full bg-snow text-void hover:bg-ice" aria-label="Open menu" aria-controls="site-menu">
+            <Plus size={16} />
+          </button>
+          {navItems.map((n) => (
+            <a
+              key={n.id}
+              href={`#${n.id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                go(n.id)
+              }}
+              aria-current={active === n.id ? 'true' : undefined}
+              className={`hidden rounded-full px-4 py-2.5 font-mono text-[11px] tracking-[0.16em] uppercase transition-colors sm:block ${
+                active === n.id ? 'bg-white/10 text-snow' : 'text-mute hover:text-snow'
+              }`}
+            >
+              {n.label}
+            </a>
+          ))}
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault()
+              go('contact')
+            }}
+            className="rounded-full bg-electric px-4 py-2.5 font-mono text-[11px] tracking-[0.16em] text-snow uppercase hover:bg-neon"
+          >
+            Let&apos;s talk
+          </a>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Vertical 01 / 02 / 03 section switcher on the left. */
+function SectionRail({ active, go }: { active: string; go: (id: string) => void }) {
+  return (
+    <div className="fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full border border-line bg-void/40 p-1.5 backdrop-blur-md lg:flex" role="navigation" aria-label="Sections">
+      {railItems.map((n, i) => (
+        <button
+          key={n.id}
+          type="button"
+          onClick={() => go(n.id)}
+          aria-label={n.label}
+          aria-current={active === n.id ? 'true' : undefined}
+          className={`group relative flex h-8 w-8 items-center justify-center rounded-full font-mono text-[10px] transition-colors ${active === n.id ? 'bg-electric text-snow' : 'text-mute hover:text-snow'}`}
+        >
+          {String(i + 1).padStart(2, '0')}
+          <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-full bg-abyss px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-snow uppercase opacity-0 transition-opacity group-hover:opacity-100">{n.label}</span>
+        </button>
+      ))}
+    </div>
   )
 }

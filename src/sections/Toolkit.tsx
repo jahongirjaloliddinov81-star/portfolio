@@ -20,7 +20,7 @@ export function Toolkit() {
     <section id="stack" className="relative overflow-hidden bg-void py-28 sm:py-40" aria-label="Digital toolkit">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading index="03" label="Tech stack" title={<>Digital<br />toolkit</>} />
+          <SectionHeading index="04" label="Tech stack" title={<>Digital <em>toolkit</em></>} />
           <p className="max-w-sm text-[15px] leading-relaxed text-mute lg:pb-4">
             The tools I reach for, orbiting by layer. Hover to scan a tool, click to open its panel.
           </p>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jahongir Jaloliddinov — Full-stack developer</title>
+  <meta name="description" content="Portfolio of Jahongir Jaloliddinov: production web platforms for real businesses in Uzbekistan, built with Next.js, TypeScript and Supabase.">
+  <meta name="theme-color" content="#0e0d0c">
+  <meta property="og:title" content="Jahongir Jaloliddinov — Full-stack developer">
+  <meta property="og:description" content="Production web platforms for real businesses in Uzbekistan.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/spetion.jpg">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to projects</a>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="Home">
+      <span class="mark">JJ</span>
+      <span class="brand-name">Jahongir Jaloliddinov</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#work" data-i18n="nav.work">Work</a>
+      <a href="#stack" data-i18n="nav.stack">Stack</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="uz">UZ</button>
+      <button type="button" data-lang="ru">RU</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Full-stack developer · Uzbekistan</span></p>
+      <h1>
+        <span data-i18n="hero.l1">I build real platforms</span><br>
+        <em data-i18n="hero.l2">for real businesses.</em>
+      </h1>
+      <p class="lede" data-i18n="hero.lede">From a cake shop taking online orders to a private school running its whole day online, each project here is live, in use, and built end to end: database, security, design and deployment.</p>
+      <div class="cta">
+        <a class="btn primary" href="#work" data-i18n="hero.cta1">See the projects</a>
+        <a class="btn ghost" href="https://github.com/jahongirjaloliddinov81-star" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <dl class="stats">
+        <div><dt>2</dt><dd data-i18n="stats.live">live platforms</dd></div>
+        <div><dt>3</dt><dd data-i18n="stats.langs">languages: UZ · RU · EN</dd></div>
+        <div><dt>180+</dt><dd data-i18n="stats.tests">database security tests</dd></div>
+        <div><dt>9</dt><dd data-i18n="stats.roles">user roles served</dd></div>
+      </dl>
+    </section>
+
+    <section id="work" class="work">
+      <h2 class="section-title"><span>01</span> <span data-i18n="work.title">Selected work</span></h2>
+
+      <article class="project" style="--accent:#d4b277">
+        <a class="shot" href="https://www.solihacooking.uz" target="_blank" rel="noopener" aria-label="Open solihacooking.uz">
+          <img src="/assets/soliha.jpg" alt="Soliha Cooking homepage with a tiered wedding cake" loading="lazy" width="1440" height="900">
+        </a>
+        <div class="info">
+          <div class="head">
+            <img class="logo" src="/assets/soliha-logo.webp" alt="" width="56" height="56">
+            <div>
+              <h3>Soliha Cooking</h3>
+              <p class="meta" data-i18n="p1.meta">Bakery, cake shop &amp; café · 2026</p>
+            </div>
+            <span class="live"><span class="dot"></span>Live</span>
+          </div>
+          <p data-i18n="p1.desc">A complete business platform for a bakery: public website, online ordering with a 5-step checkout, custom cake requests with photo uploads, table reservations, customer accounts, and separate screens for admins, the kitchen and couriers. New orders reach staff instantly on Telegram.</p>
+          <ul class="features">
+            <li data-i18n="p1.f1">Real-time kitchen board with sound alerts</li>
+            <li data-i18n="p1.f2">Admin dashboard: revenue charts, products, staff</li>
+            <li data-i18n="p1.f3">Telegram bot with order status buttons</li>
+            <li data-i18n="p1.f4">Uzbek &amp; Russian, installable as an app</li>
+          </ul>
+          <ul class="tags">
+            <li>Next.js 16</li><li>TypeScript</li><li>Supabase</li><li>Tailwind 4</li><li>Telegram API</li>
+          </ul>
+          <a class="btn link" href="https://www.solihacooking.uz" target="_blank" rel="noopener">solihacooking.uz ↗</a>
+        </div>
+      </article>
+
+      <article class="project flip" style="--accent:#e5243b">
+        <a class="shot" href="https://spetion-school.vercel.app" target="_blank" rel="noopener" aria-label="Open the Spetion School site">
+          <img src="/assets/spetion.jpg" alt="Spetion Private School homepage: Education Without Limits" loading="lazy" width="1440" height="900">
+        </a>
+        <div class="info">
+          <div class="head">
+            <img class="logo" src="/assets/spetion-icon.png" alt="" width="56" height="56">
+            <div>
+              <h3>Spetion Private School</h3>
+              <p class="meta" data-i18n="p2.meta">Smart school platform · 2026</p>
+            </div>
+            <span class="live"><span class="dot"></span>Live</span>
+          </div>
+          <p data-i18n="p2.desc">A school website and portal that puts students, teachers, parents, the director and administrators in one secure system: electronic journal, timetable, homework, online exams with automatic marking, messaging, a digital whiteboard and an AI study assistant.</p>
+          <ul class="features">
+            <li data-i18n="p2.f1">Exam builder with 8 question types</li>
+            <li data-i18n="p2.f2">Gradebook, attendance and class rankings</li>
+            <li data-i18n="p2.f3">137 database permission tests + browser tests</li>
+            <li data-i18n="p2.f4">English, Uzbek &amp; Russian, works offline</li>
+          </ul>
+          <ul class="tags">
+            <li>Next.js 15</li><li>TypeScript</li><li>Supabase</li><li>Playwright</li><li>Claude AI</li>
+          </ul>
+          <a class="btn link" href="https://spetion-school.vercel.app" target="_blank" rel="noopener">spetion-school.vercel.app ↗</a>
+        </div>
+      </article>
+    </section>
+
+    <section id="stack" class="stack">
+      <h2 class="section-title"><span>02</span> <span data-i18n="stack.title">How I build</span></h2>
+      <div class="grid">
+        <div class="card">
+          <h4 data-i18n="s1.t">Secure by default</h4>
+          <p data-i18n="s1.d">Row-level security on every table, role-based access and automated tests that prove each user only sees their own data.</p>
+        </div>
+        <div class="card">
+          <h4 data-i18n="s2.t">Made for Uzbekistan</h4>
+          <p data-i18n="s2.d">Uzbek, Russian and English from day one, Tashkent time, Telegram where people already are, and fast on mobile networks.</p>
+        </div>
+        <div class="card">
+          <h4 data-i18n="s3.t">Owner-friendly</h4>
+          <p data-i18n="s3.d">Admin panels so the business runs itself: staff accounts, prices, texts and photos change without touching code.</p>
+        </div>
+        <div class="card">
+          <h4 data-i18n="s4.t">Shipped and maintained</h4>
+          <p data-i18n="s4.d">Deployed on Vercel with custom domains, installable as phone apps, and documented step by step.</p>
+        </div>
+      </div>
+      <ul class="tech">
+        <li>Next.js</li><li>React 19</li><li>TypeScript</li><li>Supabase</li><li>PostgreSQL</li><li>Tailwind CSS</li><li>next-intl</li><li>Vitest</li><li>Playwright</li><li>Vercel</li><li>Telegram Bot API</li><li>Claude API</li>
+      </ul>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2 class="section-title"><span>03</span> <span data-i18n="contact.title">Let's work together</span></h2>
+      <p class="big" data-i18n="contact.text">Have a business that needs a website, online orders or a full platform? Send me a message.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/jahongirjaloliddinov81-star" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="year">2026</span> Jahongir Jaloliddinov</span>
+    <a href="#top" data-i18n="footer.top">Back to top ↑</a>
+  </footer>
+
+  <script src="/script.js" defer></script>
+</body>
+</html>

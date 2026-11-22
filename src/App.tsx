@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Intro } from './components/Intro'
+import { CodeBackground } from './components/CodeBackground'
+import { TerminalHud } from './components/TerminalHud'
 import { Nav } from './components/Nav'
 import { Cursor } from './components/Cursor'
 import { Hero } from './sections/Hero'
@@ -34,7 +36,9 @@ export default function App() {
       </a>
       <Cursor />
       <Nav />
-      <main>
+      <CodeBackground />
+      <TerminalHud />
+      <main className="relative z-[1]">
         <Hero ready={ready} />
         <Projects />
         <About />

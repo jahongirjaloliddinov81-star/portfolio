@@ -82,6 +82,23 @@ export function ScriptTitle({ children, className = '', as: Tag = 'h2' }: { chil
   useEffect(() => {
     const el = ref.current
     if (!el || prefersReducedMotion()) return
+    // occasional glitch while the title is on screen
+    el.dataset.text = el.textContent ?? ''
+    el.classList.add('glitch')
+    let visible = false
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    io.observe(el)
+    let gt = 0
+    const glitchLoop = () => {
+      gt = window.setTimeout(() => {
+        if (visible) {
+          el.classList.add('is-glitching')
+          window.setTimeout(() => el.classList.remove('is-glitching'), 450)
+        }
+        glitchLoop()
+      }, 3500 + Math.random() * 5000)
+    }
+    glitchLoop()
     const chars = splitChars(el)
     gsap.set(chars, { yPercent: 60, opacity: 0, rotate: 8, filter: 'blur(8px)' })
     const st = ScrollTrigger.create({
@@ -90,7 +107,11 @@ export function ScriptTitle({ children, className = '', as: Tag = 'h2' }: { chil
       once: true,
       onEnter: () => gsap.to(chars, { yPercent: 0, opacity: 1, rotate: 0, filter: 'blur(0px)', duration: 1, ease: 'expo.out', stagger: 0.028 }),
     })
-    return () => st.kill()
+    return () => {
+      st.kill()
+      io.disconnect()
+      clearTimeout(gt)
+    }
   }, [])
   const T = Tag as 'h2'
   return (

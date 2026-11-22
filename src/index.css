@@ -198,3 +198,8 @@ html.lenis body {
     padding-left: 6rem;
   }
 }
+
+/* The code-rain backdrop shows through every section */
+main > section {
+  background-color: transparent !important;
+}

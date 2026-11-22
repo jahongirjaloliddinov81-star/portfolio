@@ -70,7 +70,7 @@ export function Projects() {
       </div>
 
       {/* Overlay HUD (does not block the sphere) */}
-      <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-[1600px] flex-col justify-between px-5 pb-28 pt-20 sm:px-10 sm:pb-24 sm:pt-24">
+      <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-[1600px] flex-col justify-between px-5 pb-28 pt-20 sm:px-10 sm:pb-24 sm:pt-24 lg:pt-36">
         <div className="flex items-start justify-between gap-6">
           <div>
             <h2 className="font-display font-medium tracking-[-0.04em] text-[clamp(30px,3.4vw,48px)] leading-none text-snow">Selected work</h2>

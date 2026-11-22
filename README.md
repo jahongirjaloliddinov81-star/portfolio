@@ -1,5 +1,7 @@
 # Jahongir Jaloliddinov — Portfolio
 
+Live: https://jahongir-jaloliddinov.vercel.app
+
 One-page portfolio linking my live projects:
 
 - **Soliha Cooking** — bakery, cake shop & café platform · https://www.solihacooking.uz

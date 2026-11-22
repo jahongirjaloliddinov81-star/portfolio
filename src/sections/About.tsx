@@ -14,7 +14,7 @@ export function About() {
             <span className="h-px w-12 bg-line" />
             <span className="label">The human behind the code</span>
           </div>
-          <ScriptTitle className="text-[clamp(64px,10vw,170px)] text-snow">
+          <ScriptTitle className="text-[clamp(52px,7.5vw,124px)] text-snow">
             More than <em>just code.</em>
           </ScriptTitle>
           <Reveal as="p" className="mt-10 max-w-xl font-display text-[clamp(20px,2vw,26px)] leading-[1.35] tracking-[-0.01em] text-snow/90" delay={0.1}>

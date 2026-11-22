@@ -60,7 +60,7 @@ export function ExternalLink({ href, children, className = '' }: { href: string;
 }
 
 /** Section heading: index + label line + big editorial title, revealed line by line. */
-export function SectionHeading({ index, label, title, className = '', titleClassName = 'text-[clamp(60px,9.5vw,160px)]' }: { index: string; label: string; title: ReactNode; className?: string; titleClassName?: string }) {
+export function SectionHeading({ index, label, title, className = '', titleClassName = 'text-[clamp(52px,8vw,128px)]' }: { index: string; label: string; title: ReactNode; className?: string; titleClassName?: string }) {
   return (
     <div className={className}>
       <div className="mb-8 flex items-center gap-4">
@@ -94,7 +94,7 @@ export function ScriptTitle({ children, className = '', as: Tag = 'h2' }: { chil
   }, [])
   const T = Tag as 'h2'
   return (
-    <T ref={ref as React.RefObject<HTMLHeadingElement>} className={`font-display font-medium tracking-[-0.04em] leading-[0.95] tracking-[-0.01em] [&_em]:text-ice ${className}`}>
+    <T ref={ref as React.RefObject<HTMLHeadingElement>} className={`font-display font-medium tracking-[-0.04em] leading-[0.95] tracking-[-0.01em] [&_em]:text-ice [&_em]:not-italic ${className}`}>
       {children}
     </T>
   )

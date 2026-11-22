@@ -49,7 +49,7 @@ export function Contact() {
             <span className="h-px w-12 bg-line" />
             <span className="label">Enter my digital world</span>
           </div>
-          <ScriptTitle className="text-[clamp(64px,10vw,170px)] text-snow">
+          <ScriptTitle className="text-[clamp(52px,7.5vw,124px)] text-snow">
             Have an idea? <em>Let&apos;s build it.</em>
           </ScriptTitle>
           <p className="mt-8 max-w-md text-[17px] leading-relaxed text-mute">

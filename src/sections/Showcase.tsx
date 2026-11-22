@@ -66,7 +66,7 @@ export function FloatingGallery() {
     <section id="showcase" className="relative overflow-hidden bg-void py-28 sm:py-40" aria-label="Screens in motion">
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <ScriptTitle className="text-[clamp(60px,9.5vw,160px)] text-snow">
+          <ScriptTitle className="text-[clamp(52px,8vw,128px)] text-snow">
             Screens in <em>motion</em>
           </ScriptTitle>
           <p className="max-w-sm text-[15px] leading-relaxed text-mute lg:pb-6">

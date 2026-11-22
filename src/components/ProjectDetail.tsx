@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, X } from 'lucide-react'
 import { GithubIcon } from './BrandIcons'
 import { projects, type Project } from '../data/projects'
 import { gsap, lockScroll } from '../lib/scroll'
@@ -12,9 +12,11 @@ interface Props {
   initialImage: number
   onClose: () => void
   onNavigate: (p: Project) => void
+  /** Open the project fullscreen inside the portfolio. */
+  onLive: (p: Project) => void
 }
 
-export function ProjectDetail({ project, from, initialImage, onClose, onNavigate }: Props) {
+export function ProjectDetail({ project, from, initialImage, onClose, onNavigate, onLive }: Props) {
   const panel = useRef<HTMLDivElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -142,10 +144,10 @@ export function ProjectDetail({ project, from, initialImage, onClose, onNavigate
               <p data-d className="mt-4 max-w-2xl font-display text-xl text-mute sm:text-2xl">{project.shortDescription}</p>
             </div>
             <div data-d className="flex flex-wrap gap-3">
-              <a href={project.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 rounded-full bg-electric px-6 py-4 font-mono text-[11px] tracking-[0.2em] text-snow uppercase hover:bg-neon" data-cursor="visit">
+              <button type="button" onClick={() => onLive(project)} className="group inline-flex items-center gap-3 rounded-full bg-electric px-6 py-4 font-mono text-[11px] tracking-[0.2em] text-snow uppercase hover:bg-neon" data-cursor="visit">
                 {project.liveLabel}
                 <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
+              </button>
               {project.githubUrl && (
                 <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 rounded-full border border-line px-6 py-4 font-mono text-[11px] tracking-[0.2em] text-snow uppercase hover:border-ice/50">
                   <GithubIcon size={16} /> Code
@@ -156,7 +158,7 @@ export function ProjectDetail({ project, from, initialImage, onClose, onNavigate
 
           {/* Large preview + gallery */}
           <div data-d className="mt-12">
-            <a href={project.url} target="_blank" rel="noopener noreferrer" className="group relative block overflow-hidden rounded-md border border-line bg-navy" aria-label={`Open ${project.urlLabel}`} data-cursor="visit">
+            <button type="button" onClick={() => onLive(project)} className="group relative block w-full overflow-hidden text-left rounded-md border border-line bg-navy" aria-label={`Open ${project.urlLabel} fullscreen`} data-cursor="visit">
               <div className="flex items-center gap-2 border-b border-line bg-abyss px-4 py-2.5">
                 <span className="h-2 w-2 rounded-full bg-mute/40" />
                 <span className="h-2 w-2 rounded-full bg-mute/40" />
@@ -169,7 +171,7 @@ export function ProjectDetail({ project, from, initialImage, onClose, onNavigate
                 alt={image.alt}
                 className="aspect-[16/10] w-full object-cover object-top transition-[transform,filter] duration-[1.2s] ease-[var(--ease-cine)] group-hover:scale-[1.02] group-hover:[filter:saturate(1.15)_contrast(1.05)]"
               />
-            </a>
+            </button>
             <div className="mt-3 flex gap-3 overflow-x-auto pb-2" role="group" aria-label="Screens">
               {project.gallery.map((g, i) => (
                 <button
@@ -223,15 +225,14 @@ export function ProjectDetail({ project, from, initialImage, onClose, onNavigate
                   {totalFeatures} features, {project.featureGroups.length} areas
                 </h3>
               </div>
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => onLive(project)}
                 className="group inline-flex items-center gap-3 self-start rounded-full border border-line px-5 py-3 font-mono text-[11px] tracking-[0.2em] text-snow uppercase hover:border-ice/60 sm:self-auto"
                 data-cursor="visit"
               >
-                Try it live <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
+                Use it live <Maximize2 size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </button>
             </div>
             <div className="mt-10 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
               {project.featureGroups.map((g, gi) => (

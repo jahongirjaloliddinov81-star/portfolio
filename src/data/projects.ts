@@ -40,6 +40,8 @@ export interface Project {
   url: string
   urlLabel: string
   liveLabel: string
+  /** True once the live site allows being shown inside this portfolio (frame-ancestors). */
+  embeddable: boolean
   githubUrl: string // empty = hidden (the repositories are private)
   preview: ProjectImage
   gallery: ProjectImage[]
@@ -127,6 +129,7 @@ export const projects: Project[] = [
     url: 'https://www.solihacooking.uz',
     urlLabel: 'solihacooking.uz',
     liveLabel: 'Live website',
+    embeddable: false,
     githubUrl: '',
     preview: { src: '/projects/soliha-home.jpg', alt: 'Soliha Cooking homepage with a tiered cake', label: 'Home' },
     gallery: [
@@ -216,6 +219,7 @@ export const projects: Project[] = [
     url: 'https://spetion-school.vercel.app',
     urlLabel: 'spetion-school.vercel.app',
     liveLabel: 'Live project',
+    embeddable: false,
     githubUrl: '',
     preview: { src: '/projects/spetion-home.jpg', alt: 'Spetion School homepage: Education Without Limits', label: 'Home' },
     gallery: [

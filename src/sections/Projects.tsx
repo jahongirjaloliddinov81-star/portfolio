@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Hand, Keyboard } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Hand, Keyboard, Maximize2 } from 'lucide-react'
 import { globeCards, projects, type Project, type ProjectCategory } from '../data/projects'
 import { gsap } from '../lib/scroll'
 import { isTouch, prefersReducedMotion } from '../lib/env'
 import { useInView } from '../hooks/useInView'
 import { SectionHeading } from '../components/ui'
 import { ProjectDetail } from '../components/ProjectDetail'
+import { LiveView } from '../components/LiveView'
 
 const CATEGORIES: ('ALL' | ProjectCategory)[] = ['ALL', 'WEB DEVELOPMENT', 'FULL-STACK DEVELOPMENT', 'DIGITAL PRODUCTS', 'EXPERIMENTS']
 const DEG = Math.PI / 180
@@ -41,7 +42,7 @@ export function Projects() {
   const [sectionRef, inView] = useInView<HTMLElement>('100px')
   const stage = useRef<HTMLDivElement>(null)
   const sphere = useRef<HTMLDivElement>(null)
-  const cardEls = useRef<(HTMLAnchorElement | null)[]>([])
+  const cardEls = useRef<(HTMLButtonElement | null)[]>([])
   const rot = useRef({ x: -8, y: 0, zoom: 0 })
   const vel = useRef({ x: 0, y: 0 })
   const drag = useRef<{ id: number; x: number; y: number; moved: number } | null>(null)
@@ -59,6 +60,7 @@ export function Projects() {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('ALL')
   const [open, setOpen] = useState<{ project: Project; from: DOMRect | null; imageIndex: number } | null>(null)
   const [radius, setRadius] = useState(300)
+  const [live, setLive] = useState<{ project: Project; from: DOMRect | null; imageIndex: number } | null>(null)
 
   const points = useMemo(() => spherePoints(globeCards.length), [])
 
@@ -90,7 +92,7 @@ export function Projects() {
         vel.current.y *= 0.94
         vel.current.x *= 0.9
         idle.current += dt
-        if (!reduced && idle.current > 2.5 && !open) r.y += dt * 6 // gentle auto-rotate
+        if (!reduced && idle.current > 2.5 && !open && !live) r.y += dt * 6 // gentle auto-rotate
       }
       r.x = Math.max(-40, Math.min(40, r.x))
       if (sphere.current) {
@@ -121,7 +123,7 @@ export function Projects() {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [inView, points, radius, reduced, open])
+  }, [inView, points, radius, reduced, open, live])
 
   /** Rotate so card i faces the viewer. */
   const focusCard = useCallback(
@@ -152,6 +154,26 @@ export function Projects() {
     }
     if (reduced) done()
     else tl.eventCallback('onComplete', done)
+  }
+
+  /** Fly the card to the front, then grow it into the fullscreen live view. */
+  const openLive = (i: number) => {
+    setCurrent(i)
+    const card = globeCards[i]
+    const tl = focusCard(i, reduced ? 0 : radius * 0.4)
+    const done = () => {
+      tweening.current = false
+      const rect = cardEls.current[i]?.getBoundingClientRect() ?? null
+      setLive({ project: card.project, from: rect, imageIndex: card.project.gallery.indexOf(card.image) })
+    }
+    if (reduced) done()
+    else tl.eventCallback('onComplete', done)
+  }
+
+  const closeLive = () => {
+    setLive(null)
+    gsap.to(rot.current, { zoom: 0, duration: reduced ? 0 : 0.9, ease: 'expo.out' })
+    requestAnimationFrame(() => cardEls.current[current]?.focus({ preventScroll: true }))
   }
 
   const closeDetail = () => {
@@ -199,7 +221,7 @@ export function Projects() {
   const wasDrag = useRef(false)
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (open) return
+    if (open || live) return
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault()
       step(1)
@@ -208,9 +230,9 @@ export function Projects() {
       e.preventDefault()
       step(-1)
       cardEls.current[(current - 1 + globeCards.length) % globeCards.length]?.focus({ preventScroll: true })
-    } else if (e.key === 'Enter' && !(e.target instanceof HTMLAnchorElement)) {
+    } else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
       e.preventDefault()
-      window.open(globeCards[current].project.url, '_blank', 'noopener,noreferrer')
+      openLive(current)
     }
   }
 
@@ -228,7 +250,7 @@ export function Projects() {
           <SectionHeading index="01" label="Selected work" title={<>Project orbit</>} titleClassName="text-[clamp(44px,6vw,92px)]" />
           <div className="max-w-sm lg:pb-4">
             <p className="text-[15px] leading-relaxed text-mute">
-              Every card is a real screen from a live project. Drag the globe to explore, click a card to visit the live website, or open the full details to see every feature.
+              Every card is a real screen from a live project. Drag the globe to explore, click a card to open the website fullscreen right here, or open the full details to see every feature.
             </p>
             <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
               {CATEGORIES.map((c) => {
@@ -301,7 +323,7 @@ export function Projects() {
               onKeyDown={onKeyDown}
               role="group"
               aria-roledescription="3D project globe"
-              aria-label="Project globe. Use arrow keys to move between screens. Enter opens the live website."
+              aria-label="Project globe. Use arrow keys to move between screens. Enter opens the live website fullscreen."
               data-cursor="drag"
             >
               {/* atmosphere */}
@@ -317,12 +339,9 @@ export function Projects() {
                   const h = Math.round(w * 0.625)
                   const isCurrent = i === current
                   return (
-                    <a
+                    <button
                       key={c.key}
-                      href={c.project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      draggable={false}
+                      type="button"
                       ref={(el) => {
                         cardEls.current[i] = el
                       }}
@@ -336,24 +355,25 @@ export function Projects() {
                         marginTop: -h / 2,
                         transform: `rotateY(${p.lon}deg) rotateX(${-p.lat}deg) translateZ(${radius}px)`,
                       }}
-                      aria-label={`${c.project.title}, ${c.image.label} screen. Open the live website in a new tab.`}
+                      aria-label={`${c.project.title}, ${c.image.label} screen. Open the live website fullscreen.`}
                       onFocus={() => {
                         if (current !== i) {
                           setCurrent(i)
                           focusCard(i)
                         }
                       }}
-                      onClick={(e) => {
+                      onClick={() => {
                         if (wasDrag.current) {
                           wasDrag.current = false
-                          e.preventDefault()
+                          return
                         }
+                        openLive(i)
                       }}
                       data-cursor="visit"
                     >
                       <img src={c.image.src} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover object-top transition-transform duration-700 [backface-visibility:hidden] group-hover:scale-105" />
                       <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-full bg-void/80 px-2 py-0.5 font-mono text-[8px] tracking-[0.14em] text-ice uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                        Live <ArrowUpRight size={9} />
+                        Open <Maximize2 size={9} />
                       </span>
                       <span className="absolute inset-0 bg-gradient-to-t from-void/90 via-void/10 to-transparent" />
                       {w >= 150 && (
@@ -362,7 +382,7 @@ export function Projects() {
                         <span className="text-ice">{c.image.label}</span>
                       </span>
                       )}
-                    </a>
+                    </button>
                   )
                 })}
               </div>
@@ -387,15 +407,14 @@ export function Projects() {
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
-              <a
-                href={currentCard.project.url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => openLive(current)}
                 className="inline-flex items-center gap-2 rounded-full bg-snow px-5 py-3 font-mono text-[11px] tracking-[0.2em] text-void uppercase hover:bg-ice"
                 data-cursor="visit"
               >
-                Visit live site <ArrowUpRight size={14} />
-              </a>
+                Open live site <Maximize2 size={13} />
+              </button>
               <button
                 type="button"
                 onClick={() => openCard(current)}
@@ -406,7 +425,7 @@ export function Projects() {
             </div>
             <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-mute uppercase">
               {touch ? <Hand size={12} /> : <Keyboard size={12} />}
-              {touch ? 'Swipe to rotate · tap a card to visit' : 'Drag · ← → · Enter visits the site'}
+              {touch ? 'Swipe to rotate · tap a card to open' : 'Drag · ← → · Enter opens · Esc returns'}
             </p>
           </div>
         </div>
@@ -419,6 +438,21 @@ export function Projects() {
           initialImage={open.imageIndex}
           onClose={closeDetail}
           onNavigate={(p) => setOpen({ project: p, from: null, imageIndex: 0 })}
+          onLive={(p) => setLive({ project: p, from: null, imageIndex: 0 })}
+        />
+      )}
+      {live && (
+        <LiveView
+          key={live.project.id}
+          project={live.project}
+          from={live.from}
+          initialImage={live.imageIndex}
+          onClose={closeLive}
+          onDetails={() => {
+            const p = live.project
+            setLive(null)
+            setOpen({ project: p, from: null, imageIndex: 0 })
+          }}
         />
       )}
     </section>

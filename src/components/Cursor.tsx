@@ -106,6 +106,7 @@ export function Cursor() {
     <>
       <div
         ref={ring}
+        data-cursor-el
         aria-hidden="true"
         className="pointer-events-none fixed left-0 top-0 z-[90] -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-ice/50 opacity-0 mix-blend-difference transition-opacity duration-300"
       >
@@ -113,6 +114,7 @@ export function Cursor() {
       </div>
       <div
         ref={dot}
+        data-cursor-el
         aria-hidden="true"
         className="pointer-events-none fixed left-0 top-0 z-[91] -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-ice opacity-0 transition-opacity duration-300"
       />

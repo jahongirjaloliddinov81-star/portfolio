@@ -5,21 +5,16 @@ import { site } from '../data/site'
 import { projects } from '../data/projects'
 
 /**
- * Entry screen: code rain + a terminal typing real build lines, while a pair of dithered human hands (from a photo)
- * reach for each other. When the fingertips touch: spark, shockwave, and the site opens from the touch point.
+ * Entry screen: code rain behind a terminal that types real lines about this site and its projects.
+ * When the page is ready the terminal prints ACCESS GRANTED and the site opens from the centre.
  */
 export function Intro({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const rain = useRef<HTMLCanvasElement>(null)
-  const robot = useRef<HTMLDivElement>(null)
-  const human = useRef<HTMLDivElement>(null)
-  const sparkRef = useRef<SVGGElement>(null)
-  const win = useRef<HTMLDivElement>(null)
+  const term = useRef<HTMLDivElement>(null)
   const [granted, setGranted] = useState(false)
-  const title = useRef<HTMLDivElement>(null)
   const [lines, setLines] = useState<string[]>([])
   const [pct, setPct] = useState(0)
-  const tl = useRef<gsap.core.Timeline | null>(null)
   const finished = useRef(false)
 
   // Code rain (canvas, blue on black)
@@ -75,14 +70,14 @@ export function Intro({ onDone }: { onDone: () => void }) {
       '> loading webgl shaders ............ ok',
       ...projects.map((p) => `> mount ${p.id.padEnd(18, '.')} ${p.status.toLowerCase()}`),
       '> security headers ................. strict',
-      '> human <-> machine link ........... pending',
-      '> waiting for contact_',
+      '> human <-> machine link ........... ok',
+      '> opening portfolio ...',
     ]
     let i = 0
     const id = setInterval(() => {
       setLines(script.slice(0, ++i))
       if (i >= script.length) clearInterval(id)
-    }, prefersReducedMotion() ? 20 : 260)
+    }, prefersReducedMotion() ? 20 : 230)
     return () => clearInterval(id)
   }, [])
 
@@ -108,155 +103,83 @@ export function Intro({ onDone }: { onDone: () => void }) {
     onDone()
   }
 
-  // Main sequence
+  const scriptDone = lines.length >= projects.length + 6
+
+  // When the script has run and the page is ready: ACCESS GRANTED, then open the site
   useEffect(() => {
-    const reduced = prefersReducedMotion()
-    if (reduced) {
-      const t = setTimeout(finish, 900)
-      return () => clearTimeout(t)
+    if (!scriptDone || pct < 100 || granted) return
+    setGranted(true)
+    if (prefersReducedMotion()) {
+      const id = setTimeout(finish, 500)
+      return () => clearTimeout(id)
     }
-    const t = gsap.timeline({ delay: 0.2 })
-    tl.current = t
-    // two human hands (the same dithered photo, one mirrored) meet at the stage centre (800, 478)
-    gsap.set(human.current, { xPercent: -30, opacity: 0 })
-    gsap.set(robot.current, { xPercent: 30, opacity: 0 })
-    gsap.set(win.current, { scale: 0.6, opacity: 0 })
-    gsap.set(sparkRef.current, { scale: 0, opacity: 0, transformOrigin: '800px 478px' })
-    t.to(win.current, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(1.6)' }, 0.1)
-      .to(human.current, { opacity: 1, duration: 0.9 }, 0.2)
-      .to(robot.current, { opacity: 1, duration: 0.9 }, 0.2)
-      // reach in, then hover just apart
-      .to(human.current, { xPercent: 2, duration: 1.8, ease: 'power3.out' }, 0.2)
-      .to(robot.current, { xPercent: -2, duration: 1.8, ease: 'power3.out' }, 0.2)
-      .to(human.current, { xPercent: 6.4, duration: 1.0, ease: 'power2.inOut' }, 2.0)
-      .to(robot.current, { xPercent: -6.4, duration: 1.0, ease: 'power2.inOut' }, 2.0)
-      // contact
-      .to(human.current, { xPercent: 7.1, duration: 0.22, ease: 'power2.in' }, 3.0)
-      .to(robot.current, { xPercent: -7.1, duration: 0.22, ease: 'power2.in' }, 3.0)
-      .call(() => setGranted(true), [], 3.2)
-      .to(sparkRef.current, { scale: 1, opacity: 1, duration: 0.35, ease: 'expo.out' }, 3.22)
-      .fromTo('[data-ring]', { attr: { r: 4 }, opacity: 0.9 }, { attr: { r: 520 }, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: 0.12, immediateRender: false }, 3.22)
-      .fromTo(title.current, { opacity: 0, y: 16, letterSpacing: '0.6em' }, { opacity: 1, y: 0, letterSpacing: '0.18em', duration: 0.9, ease: 'expo.out', immediateRender: false }, 3.35)
-      .to('[data-flash]', { opacity: 0.25, duration: 0.12 }, 3.25)
-      .to('[data-flash]', { opacity: 0, duration: 0.6 }, 3.37)
-      // open the site from the touch point
-      .to(root.current, { clipPath: 'circle(0% at 50% 48%)', duration: 1.1, ease: 'expo.inOut' }, 4.35)
-      .add(finish)
+    const tl = gsap.timeline({ delay: 0.75, onComplete: finish })
+    tl.to(term.current, { scale: 1.04, duration: 0.25, ease: 'power2.out' })
+      .to('[data-flash]', { opacity: 0.25, duration: 0.1 }, '<')
+      .to('[data-flash]', { opacity: 0, duration: 0.5 })
+      .to(term.current, { scale: 0.96, opacity: 0, filter: 'blur(6px)', duration: 0.5, ease: 'power3.in' }, '-=0.35')
+      .to(root.current, { clipPath: 'circle(0% at 50% 50%)', duration: 1, ease: 'expo.inOut' }, '-=0.25')
     return () => {
-      t.kill()
+      tl.kill()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [scriptDone, pct])
 
-  // Hold before contact until the page is ready (never more than a few seconds)
+  // Terminal pops in
   useEffect(() => {
-    const t = tl.current
-    if (!t) return
-    if (pct < 100 && t.time() > 2.95 && t.time() < 3.0) t.pause()
-    if (pct >= 100 && t.paused()) t.play()
-  }, [pct])
-
-  const fastForward = () => {
-    const t = tl.current
-    if (!t || finished.current) return finish()
-    if (t.time() < 3.0) t.seek(3.0).play()
-    else t.timeScale(2.5)
-  }
+    if (prefersReducedMotion() || !term.current) return
+    gsap.fromTo(term.current, { y: 24, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: 'expo.out', delay: 0.1 })
+  }, [])
 
   return (
     <div
       ref={root}
-      className="fixed inset-0 z-[100] overflow-hidden bg-void [clip-path:circle(150%_at_50%_48%)]"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-void px-4 [clip-path:circle(150%_at_50%_50%)]"
       role="dialog"
       aria-label="Intro"
-      onClick={fastForward}
+      onClick={finish}
     >
-      <canvas ref={rain} className="absolute inset-0 h-full w-full opacity-40" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_30%_at_50%_48%,rgb(3_4_7/0.75),rgb(3_4_7/0.15)_75%)]" />
+      <canvas ref={rain} className="absolute inset-0 h-full w-full opacity-60" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_45%_40%_at_50%_50%,rgb(3_4_7/0.85),rgb(3_4_7/0.2)_80%)]" />
 
-      {/* terminal */}
-      <pre className="pointer-events-none absolute left-5 top-5 max-w-[92vw] whitespace-pre-wrap font-mono text-[10px] leading-relaxed text-ice/80 sm:left-10 sm:top-8 sm:text-[11px]" aria-hidden="true">
-        {lines.join('\n')}
-        <span className="animate-pulse">▍</span>
-      </pre>
-
-      {/* hands */}
-      <div
-        className="absolute left-1/2 top-[48%] aspect-[1600/1067] w-[240vw] -translate-x-1/2 -translate-y-[44.8%] sm:w-[max(112vw,150svh)] lg:w-[max(108vw,150svh)]"
-        aria-hidden="true"
-      >
-        {/* retro window between the fingertips */}
-        <div
-          ref={win}
-          className="absolute left-1/2 top-[44.8%] w-[22%] -translate-x-1/2 -translate-y-1/2 border-2 border-snow bg-void font-mono text-snow shadow-[6px_6px_0_rgb(37_99_255/0.9)]"
-        >
-          <div className="flex items-center justify-between bg-gradient-to-r from-electric to-neon px-[3%] py-[1.5%]">
-            <span className="text-[clamp(9px,1vw,15px)] font-medium tracking-[0.12em]">PROJECT.EXE</span>
-            <span className="flex gap-[6%]">
-              {['_', '□', '×'].map((b) => (
-                <span key={b} className="flex aspect-square w-[clamp(12px,1.3vw,20px)] items-center justify-center border border-snow bg-void text-[clamp(8px,0.8vw,12px)] leading-none">
-                  {b}
-                </span>
-              ))}
-            </span>
-          </div>
-          <div className="space-y-[4%] p-[5%] text-[clamp(8px,0.85vw,13px)] leading-relaxed">
-            <p className="text-ice">C:&gt; run {site.brand.toLowerCase()}</p>
-            <div className="h-[clamp(8px,0.9vw,14px)] w-full border border-snow/70 p-[2px]">
-              <div className="h-full bg-neon transition-[width] duration-200" style={{ width: `${granted ? 100 : Math.min(96, pct)}%` }} />
-            </div>
-            <p className={granted ? 'text-emerald-300' : 'text-mute'}>{granted ? 'ACCESS GRANTED' : 'waiting for a human touch_'}</p>
-          </div>
+      {/* the terminal */}
+      <div ref={term} className="relative w-full max-w-[640px] overflow-hidden rounded-xl border border-ice/25 bg-void/85 shadow-[0_30px_100px_rgb(0_0_0/0.7),0_0_60px_rgb(37_99_255/0.25)] backdrop-blur-md">
+        <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+          <span className="h-3 w-3 rounded-full bg-red-400/80" />
+          <span className="h-3 w-3 rounded-full bg-amber-300/80" />
+          <span className="h-3 w-3 rounded-full bg-emerald-400/80" />
+          <span className="ml-3 font-mono text-[11px] text-mute">guest@{site.brand.toLowerCase()} — zsh</span>
         </div>
-        <div ref={human} className="absolute inset-0">
-          <img src="/intro/hand-dither.png" alt="" draggable={false} className="absolute left-0 top-0 h-full w-[47.5%] max-w-none [image-rendering:pixelated] [mask-image:linear-gradient(to_right,transparent_8%,black_40%)]" />
+        <pre className="min-h-[300px] whitespace-pre-wrap px-5 py-4 font-mono text-[12px] leading-[1.9] text-ice/85 sm:text-[13px]" aria-live="polite">
+          {lines.join(String.fromCharCode(10))}
+          {granted && (
+            <>
+              {String.fromCharCode(10)}
+              <span className="font-medium text-emerald-300">{'>'} ACCESS GRANTED — welcome to {site.brand}</span>
+            </>
+          )}
+          <span className="animate-pulse text-snow">▍</span>
+        </pre>
+        <div className="flex items-center gap-3 border-t border-line px-5 py-3 font-mono text-[10px] tracking-[0.2em] text-mute uppercase">
+          <span className="tabular-nums">{String(Math.round(pct)).padStart(3, '0')}%</span>
+          <span className="h-1 flex-1 overflow-hidden rounded-full bg-line">
+            <span className="block h-full bg-gradient-to-r from-electric to-ice transition-[width] duration-150" style={{ width: `${pct}%` }} />
+          </span>
         </div>
-        <div ref={robot} className="absolute inset-0">
-          <img src="/intro/hand-dither.png" alt="" draggable={false} className="absolute right-0 top-0 h-full w-[47.5%] max-w-none -scale-x-100 [image-rendering:pixelated] [mask-image:linear-gradient(to_right,transparent_8%,black_40%)]" />
-        </div>
-        <svg viewBox="0 0 1600 1067" className="absolute inset-0 h-full w-full">
-          <defs>
-            <radialGradient id="spark">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="0.25" stopColor="#8bd8ff" />
-              <stop offset="0.6" stopColor="#2563ff" stopOpacity="0.5" />
-              <stop offset="1" stopColor="#2563ff" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-          <g ref={sparkRef}>
-            <circle cx={800} cy={478} r={50} fill="url(#spark)" />
-            {Array.from({ length: 12 }, (_, i) => {
-              const a = (i / 12) * Math.PI * 2
-              return <line key={i} x1={800 + Math.cos(a) * 12} y1={478 + Math.sin(a) * 12} x2={800 + Math.cos(a) * (i % 2 ? 40 : 75)} y2={478 + Math.sin(a) * (i % 2 ? 40 : 75)} stroke="#8bd8ff" strokeWidth={2} strokeLinecap="round" />
-            })}
-          </g>
-          {[0, 1, 2].map((i) => (
-            <circle key={i} data-ring cx={800} cy={478} r={0} fill="none" stroke="#00a3ff" strokeWidth={2} opacity={0} />
-          ))}
-        </svg>
       </div>
 
       <div data-flash className="pointer-events-none absolute inset-0 bg-ice opacity-0" />
 
-      <div ref={title} className="pointer-events-none absolute inset-x-0 bottom-[12%] text-center opacity-0">
-        <p className="font-display text-[clamp(28px,4vw,56px)] font-medium text-snow">{site.brand}</p>
-        <p className="mt-2 font-mono text-[11px] tracking-[0.3em] text-ice uppercase">Connection established</p>
-      </div>
-
-      {/* footer */}
-      <div className="absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.22em] text-mute uppercase sm:px-10">
-        <span className="tabular-nums">Loading {String(Math.round(pct)).padStart(3, '0')}%<span className="ml-4 hidden normal-case tracking-normal text-mute/60 sm:inline">Photo: Tara Winstead / Pexels</span></span>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
-            finish()
-          }}
-          className="rounded-full border border-line px-4 py-2 text-snow hover:border-ice/60"
-        >
-          Skip intro
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          finish()
+        }}
+        className="absolute bottom-6 right-5 rounded-full border border-line px-4 py-2 font-mono text-[10px] tracking-[0.22em] text-snow uppercase hover:border-ice/60 sm:right-10"
+      >
+        Skip intro
+      </button>
     </div>
   )
 }

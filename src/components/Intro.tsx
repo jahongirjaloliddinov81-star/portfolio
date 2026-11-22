@@ -3,18 +3,19 @@ import { gsap } from '../lib/scroll'
 import { prefersReducedMotion } from '../lib/env'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
-import { HandDefs, HumanHand, RobotHand } from './Hands'
 
 /**
- * Entry screen: code rain + a terminal typing real build lines, while a robotic hand and a human hand
+ * Entry screen: code rain + a terminal typing real build lines, while a pair of dithered human hands (from a photo)
  * reach for each other. When the fingertips touch: spark, shockwave, and the site opens from the touch point.
  */
 export function Intro({ onDone }: { onDone: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const rain = useRef<HTMLCanvasElement>(null)
-  const robot = useRef<SVGGElement>(null)
-  const human = useRef<SVGGElement>(null)
+  const robot = useRef<HTMLDivElement>(null)
+  const human = useRef<HTMLDivElement>(null)
   const sparkRef = useRef<SVGGElement>(null)
+  const win = useRef<HTMLDivElement>(null)
+  const [granted, setGranted] = useState(false)
   const title = useRef<HTMLDivElement>(null)
   const [lines, setLines] = useState<string[]>([])
   const [pct, setPct] = useState(0)
@@ -114,27 +115,29 @@ export function Intro({ onDone }: { onDone: () => void }) {
       const t = setTimeout(finish, 900)
       return () => clearTimeout(t)
     }
-    const narrow = innerWidth < 768
-    const gap = narrow ? 160 : 260
     const t = gsap.timeline({ delay: 0.2 })
     tl.current = t
-    gsap.set(robot.current, { x: -gap - 380, opacity: 0 })
-    gsap.set(human.current, { x: gap + 380, opacity: 0 })
-    gsap.set(sparkRef.current, { scale: 0, opacity: 0, transformOrigin: '600px 289px' })
-    t.to(robot.current, { opacity: 1, duration: 0.6 }, 0)
-      .to(human.current, { opacity: 1, duration: 0.6 }, 0)
+    // two human hands (the same dithered photo, one mirrored) meet at the stage centre (800, 478)
+    gsap.set(human.current, { xPercent: -30, opacity: 0 })
+    gsap.set(robot.current, { xPercent: 30, opacity: 0 })
+    gsap.set(win.current, { scale: 0.6, opacity: 0 })
+    gsap.set(sparkRef.current, { scale: 0, opacity: 0, transformOrigin: '800px 478px' })
+    t.to(win.current, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(1.6)' }, 0.1)
+      .to(human.current, { opacity: 1, duration: 0.9 }, 0.2)
+      .to(robot.current, { opacity: 1, duration: 0.9 }, 0.2)
       // reach in, then hover just apart
-      .to(robot.current, { x: -gap * 0.35, duration: 1.8, ease: 'power3.out' }, 0)
-      .to(human.current, { x: gap * 0.35, duration: 1.8, ease: 'power3.out' }, 0)
-      .to(robot.current, { x: -8, duration: 1.1, ease: 'power2.inOut' }, 1.9)
-      .to(human.current, { x: 8, duration: 1.1, ease: 'power2.inOut' }, 1.9)
+      .to(human.current, { xPercent: 2, duration: 1.8, ease: 'power3.out' }, 0.2)
+      .to(robot.current, { xPercent: -2, duration: 1.8, ease: 'power3.out' }, 0.2)
+      .to(human.current, { xPercent: 6.4, duration: 1.0, ease: 'power2.inOut' }, 2.0)
+      .to(robot.current, { xPercent: -6.4, duration: 1.0, ease: 'power2.inOut' }, 2.0)
       // contact
-      .to(robot.current, { x: 0, duration: 0.25, ease: 'power2.in' }, 3.0)
-      .to(human.current, { x: 0, duration: 0.25, ease: 'power2.in' }, 3.0)
+      .to(human.current, { xPercent: 7.1, duration: 0.22, ease: 'power2.in' }, 3.0)
+      .to(robot.current, { xPercent: -7.1, duration: 0.22, ease: 'power2.in' }, 3.0)
+      .call(() => setGranted(true), [], 3.2)
       .to(sparkRef.current, { scale: 1, opacity: 1, duration: 0.35, ease: 'expo.out' }, 3.22)
       .fromTo('[data-ring]', { attr: { r: 4 }, opacity: 0.9 }, { attr: { r: 520 }, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: 0.12, immediateRender: false }, 3.22)
       .fromTo(title.current, { opacity: 0, y: 16, letterSpacing: '0.6em' }, { opacity: 1, y: 0, letterSpacing: '0.18em', duration: 0.9, ease: 'expo.out', immediateRender: false }, 3.35)
-      .to('[data-flash]', { opacity: 0.55, duration: 0.12 }, 3.25)
+      .to('[data-flash]', { opacity: 0.25, duration: 0.12 }, 3.25)
       .to('[data-flash]', { opacity: 0, duration: 0.6 }, 3.37)
       // open the site from the touch point
       .to(root.current, { clipPath: 'circle(0% at 50% 48%)', duration: 1.1, ease: 'expo.inOut' }, 4.35)
@@ -168,7 +171,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       aria-label="Intro"
       onClick={fastForward}
     >
-      <canvas ref={rain} className="absolute inset-0 h-full w-full opacity-90" aria-hidden="true" />
+      <canvas ref={rain} className="absolute inset-0 h-full w-full opacity-40" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_30%_at_50%_48%,rgb(3_4_7/0.75),rgb(3_4_7/0.15)_75%)]" />
 
       {/* terminal */}
@@ -178,36 +181,71 @@ export function Intro({ onDone }: { onDone: () => void }) {
       </pre>
 
       {/* hands */}
-      <svg viewBox="0 0 1200 600" className="absolute left-1/2 top-[48%] w-[200vw] max-w-none -translate-x-1/2 -translate-y-1/2 sm:w-[min(130vw,1700px)]" aria-hidden="true">
-        <HandDefs />
-        <g ref={robot}>
-          <RobotHand />
-        </g>
-        <g ref={human}>
-          <HumanHand />
-        </g>
-        <g ref={sparkRef}>
-          <circle cx={600} cy={289} r={46} fill="url(#spark)" />
-          {Array.from({ length: 12 }, (_, i) => {
-            const a = (i / 12) * Math.PI * 2
-            return <line key={i} x1={600 + Math.cos(a) * 10} y1={289 + Math.sin(a) * 10} x2={600 + Math.cos(a) * (i % 2 ? 40 : 70)} y2={289 + Math.sin(a) * (i % 2 ? 40 : 70)} stroke="#8bd8ff" strokeWidth={1.5} strokeLinecap="round" />
-          })}
-        </g>
-        {[0, 1, 2].map((i) => (
-          <circle key={i} data-ring cx={600} cy={289} r={0} fill="none" stroke="#00a3ff" strokeWidth={1.5} opacity={0} />
-        ))}
-      </svg>
+      <div
+        className="absolute left-1/2 top-[48%] aspect-[1600/1067] w-[240vw] -translate-x-1/2 -translate-y-[44.8%] sm:w-[max(112vw,150svh)] lg:w-[max(108vw,150svh)]"
+        aria-hidden="true"
+      >
+        {/* retro window between the fingertips */}
+        <div
+          ref={win}
+          className="absolute left-1/2 top-[44.8%] w-[22%] -translate-x-1/2 -translate-y-1/2 border-2 border-snow bg-void font-mono text-snow shadow-[6px_6px_0_rgb(37_99_255/0.9)]"
+        >
+          <div className="flex items-center justify-between bg-gradient-to-r from-electric to-neon px-[3%] py-[1.5%]">
+            <span className="text-[clamp(9px,1vw,15px)] font-medium tracking-[0.12em]">PROJECT.EXE</span>
+            <span className="flex gap-[6%]">
+              {['_', '□', '×'].map((b) => (
+                <span key={b} className="flex aspect-square w-[clamp(12px,1.3vw,20px)] items-center justify-center border border-snow bg-void text-[clamp(8px,0.8vw,12px)] leading-none">
+                  {b}
+                </span>
+              ))}
+            </span>
+          </div>
+          <div className="space-y-[4%] p-[5%] text-[clamp(8px,0.85vw,13px)] leading-relaxed">
+            <p className="text-ice">C:&gt; run {site.brand.toLowerCase()}</p>
+            <div className="h-[clamp(8px,0.9vw,14px)] w-full border border-snow/70 p-[2px]">
+              <div className="h-full bg-neon transition-[width] duration-200" style={{ width: `${granted ? 100 : Math.min(96, pct)}%` }} />
+            </div>
+            <p className={granted ? 'text-emerald-300' : 'text-mute'}>{granted ? 'ACCESS GRANTED' : 'waiting for a human touch_'}</p>
+          </div>
+        </div>
+        <div ref={human} className="absolute inset-0">
+          <img src="/intro/hand-dither.png" alt="" draggable={false} className="absolute left-0 top-0 h-full w-[47.5%] max-w-none [image-rendering:pixelated] [mask-image:linear-gradient(to_right,transparent_8%,black_40%)]" />
+        </div>
+        <div ref={robot} className="absolute inset-0">
+          <img src="/intro/hand-dither.png" alt="" draggable={false} className="absolute right-0 top-0 h-full w-[47.5%] max-w-none -scale-x-100 [image-rendering:pixelated] [mask-image:linear-gradient(to_right,transparent_8%,black_40%)]" />
+        </div>
+        <svg viewBox="0 0 1600 1067" className="absolute inset-0 h-full w-full">
+          <defs>
+            <radialGradient id="spark">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="0.25" stopColor="#8bd8ff" />
+              <stop offset="0.6" stopColor="#2563ff" stopOpacity="0.5" />
+              <stop offset="1" stopColor="#2563ff" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <g ref={sparkRef}>
+            <circle cx={800} cy={478} r={50} fill="url(#spark)" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i / 12) * Math.PI * 2
+              return <line key={i} x1={800 + Math.cos(a) * 12} y1={478 + Math.sin(a) * 12} x2={800 + Math.cos(a) * (i % 2 ? 40 : 75)} y2={478 + Math.sin(a) * (i % 2 ? 40 : 75)} stroke="#8bd8ff" strokeWidth={2} strokeLinecap="round" />
+            })}
+          </g>
+          {[0, 1, 2].map((i) => (
+            <circle key={i} data-ring cx={800} cy={478} r={0} fill="none" stroke="#00a3ff" strokeWidth={2} opacity={0} />
+          ))}
+        </svg>
+      </div>
 
       <div data-flash className="pointer-events-none absolute inset-0 bg-ice opacity-0" />
 
-      <div ref={title} className="pointer-events-none absolute inset-x-0 bottom-[18%] text-center opacity-0">
+      <div ref={title} className="pointer-events-none absolute inset-x-0 bottom-[12%] text-center opacity-0">
         <p className="font-display text-[clamp(28px,4vw,56px)] font-medium text-snow">{site.brand}</p>
         <p className="mt-2 font-mono text-[11px] tracking-[0.3em] text-ice uppercase">Connection established</p>
       </div>
 
       {/* footer */}
       <div className="absolute inset-x-0 bottom-6 flex items-center justify-between px-5 font-mono text-[10px] tracking-[0.22em] text-mute uppercase sm:px-10">
-        <span className="tabular-nums">Loading {String(Math.round(pct)).padStart(3, '0')}%</span>
+        <span className="tabular-nums">Loading {String(Math.round(pct)).padStart(3, '0')}%<span className="ml-4 hidden normal-case tracking-normal text-mute/60 sm:inline">Photo: Tara Winstead / Pexels</span></span>
         <button
           type="button"
           onClick={(e) => {

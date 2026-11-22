@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Loader } from './components/Loader'
+import { Intro } from './components/Intro'
 import { Nav } from './components/Nav'
 import { Cursor } from './components/Cursor'
 import { Hero } from './sections/Hero'
@@ -28,7 +28,7 @@ export default function App() {
 
   return (
     <>
-      {!ready && <Loader onDone={() => setReady(true)} />}
+      {!ready && <Intro onDone={() => setReady(true)} />}
       <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-void">
         Skip to work
       </a>

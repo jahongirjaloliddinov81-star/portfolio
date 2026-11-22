@@ -161,3 +161,12 @@ footer a:hover { color: var(--text); }
   .head { flex-wrap: wrap; }
   .live { margin-left: 0; }
 }
+
+/* Project accents */
+.p-soliha { --accent: #d4b277; }
+.p-spetion { --accent: #e5243b; }
+
+/* 404 */
+.notfound { min-height: 100vh; display: grid; place-content: center; text-align: center; }
+.notfound .eyebrow, .notfound .cta { justify-content: center; }
+.notfound .lede { margin-inline: auto; }

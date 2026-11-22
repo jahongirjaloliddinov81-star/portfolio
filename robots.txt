@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jahongir-jaloliddinov.vercel.app/sitemap.xml

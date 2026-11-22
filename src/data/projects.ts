@@ -1,0 +1,145 @@
+/**
+ * Projects shown on the orbit globe and in the project detail view.
+ * To add a project: copy one object, change the values, and add images to /public/projects.
+ * Only list features and technologies that are really implemented.
+ */
+export type ProjectCategory =
+  | 'WEB DEVELOPMENT'
+  | 'FULL-STACK DEVELOPMENT'
+  | 'DIGITAL PRODUCTS'
+  | 'EXPERIMENTS'
+
+export type ProjectStatus = 'Live' | 'In development' | 'Concept' | 'Archived'
+
+export interface ProjectImage {
+  src: string
+  alt: string
+  /** Short label shown on the globe card. */
+  label: string
+}
+
+export interface Project {
+  id: string
+  index: string
+  title: string
+  categories: ProjectCategory[]
+  year: string
+  status: ProjectStatus
+  featured: boolean
+  accent: string
+  shortDescription: string
+  longDescription: string[]
+  concept: string
+  design: string
+  development: string
+  features: string[]
+  technologies: string[]
+  url: string
+  urlLabel: string
+  liveLabel: string
+  githubUrl: string // empty = hidden (the repositories are private)
+  preview: ProjectImage
+  gallery: ProjectImage[]
+}
+
+export const projects: Project[] = [
+  {
+    id: 'soliha-cooking',
+    index: '01',
+    title: 'Soliha Cooking',
+    categories: ['FULL-STACK DEVELOPMENT', 'WEB DEVELOPMENT', 'DIGITAL PRODUCTS'],
+    year: '2026',
+    status: 'Live',
+    featured: true,
+    accent: '#d9b77c',
+    shortDescription: 'A cake, bakery and café brand turned into a complete online business platform.',
+    longDescription: [
+      'Soliha Cooking is a cake shop, bakery and café. The website is the public face of the brand, and behind it runs the whole business: online orders, custom cake requests, table reservations, customer accounts and separate workspaces for the admin team, the kitchen and couriers.',
+      'The site is in Uzbek and Russian, works on phones first, and can be installed like an app.',
+    ],
+    concept:
+      'Give a local food brand the same digital tools as a large chain, while keeping it simple enough for the owner and staff to run every day.',
+    design:
+      'A warm, premium look built around the brand’s gold logo, large serif headlines and real product photography, so the cakes stay the hero.',
+    development:
+      'Next.js and TypeScript on the front, Supabase (PostgreSQL, Auth, Storage, Realtime) behind it with row-level security on every table, and a Telegram bot for staff notifications. Covered by database and unit tests.',
+    features: [
+      'Online catalogue with filters and product pages',
+      'Cart and 5-step checkout with order tracking',
+      'Custom cake requests with photo uploads and quotes',
+      'Table reservations with double-booking protection',
+      'Customer accounts: orders, addresses, favourites, reviews',
+      'Admin dashboard with revenue charts, products, staff and settings',
+      'Real-time kitchen board with sound alerts and courier screen',
+      'Telegram notifications with order status buttons',
+      'Uzbek and Russian, installable as an app',
+    ],
+    technologies: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'Supabase', 'PostgreSQL', 'next-intl', 'Telegram Bot API', 'Vitest', 'Vercel'],
+    url: 'https://www.solihacooking.uz',
+    urlLabel: 'solihacooking.uz',
+    liveLabel: 'Live website',
+    githubUrl: '',
+    preview: { src: '/projects/soliha-home.jpg', alt: 'Soliha Cooking homepage with a tiered cake', label: 'Home' },
+    gallery: [
+      { src: '/projects/soliha-home.jpg', alt: 'Soliha Cooking homepage hero', label: 'Home' },
+      { src: '/projects/soliha-home-2.jpg', alt: 'New products section on the Soliha Cooking homepage', label: 'New products' },
+      { src: '/projects/soliha-menu.jpg', alt: 'Soliha Cooking menu with category filters', label: 'Menu' },
+      { src: '/projects/soliha-custom-cake.jpg', alt: 'Custom cake request page', label: 'Custom cake' },
+      { src: '/projects/soliha-reservation.jpg', alt: 'Table reservation form', label: 'Reservations' },
+    ],
+  },
+  {
+    id: 'spetion-school',
+    index: '02',
+    title: 'Spetion School',
+    categories: ['FULL-STACK DEVELOPMENT', 'DIGITAL PRODUCTS'],
+    year: '2026',
+    status: 'Live',
+    featured: true,
+    accent: '#ff3b55',
+    shortDescription: 'A school website and management platform for students, teachers, parents and staff.',
+    longDescription: [
+      'Spetion Private School needed one place for the whole school day. The platform combines a public website with a secure portal where students, teachers, parents, the director and administrators each get their own tools.',
+      'It runs in English, Uzbek and Russian, works offline as an installable app, and every permission is checked inside the database.',
+    ],
+    concept:
+      'One digital ecosystem for the whole school: journal, timetable, homework, exams, messages and reports, with each role seeing only what it should.',
+    design:
+      'A dark, confident interface with a single red accent taken from the school logo, large clear headlines and dashboards designed to be read at a glance.',
+    development:
+      'Next.js and TypeScript with Supabase (PostgreSQL with row-level security, Auth, Storage, Realtime). Backed by 137 database permission tests, unit tests and Playwright browser and accessibility tests.',
+    features: [
+      'Public school website with news, events, gallery and library',
+      'Electronic journal, timetable, attendance and homework',
+      'Online exams with timer, autosave and automatic marking',
+      'Exam builder with 8 question types',
+      'Gradebook with Excel export and class rankings',
+      'Messaging between parents, teachers and students',
+      'Digital whiteboard with version history',
+      'AI study assistant',
+      'Director and admin dashboards, audit log, timetable editor',
+      'English, Uzbek and Russian, installable and offline-ready',
+    ],
+    technologies: ['Next.js 15', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'Supabase', 'PostgreSQL', 'next-intl', 'Recharts', 'Zod', 'Playwright', 'Vitest', 'Claude API', 'Vercel'],
+    url: 'https://spetion-school.vercel.app',
+    urlLabel: 'spetion-school.vercel.app',
+    liveLabel: 'Live project',
+    githubUrl: '',
+    preview: { src: '/projects/spetion-home.jpg', alt: 'Spetion School homepage: Education Without Limits', label: 'Home' },
+    gallery: [
+      { src: '/projects/spetion-home.jpg', alt: 'Spetion School homepage hero', label: 'Home' },
+      { src: '/projects/spetion-home-3.jpg', alt: 'Spetion digital ecosystem section', label: 'Platform' },
+      { src: '/projects/spetion-login.jpg', alt: 'Spetion portal sign-in screen', label: 'Portal' },
+      { src: '/projects/spetion-mobile.jpg', alt: 'Spetion website on a phone', label: 'Mobile' },
+    ],
+  },
+]
+
+/** Every gallery image becomes a card on the globe, linked back to its project. */
+export const globeCards = projects.flatMap((project) =>
+  project.gallery.map((image, i) => ({
+    key: `${project.id}-${i}`,
+    project,
+    image,
+  })),
+)

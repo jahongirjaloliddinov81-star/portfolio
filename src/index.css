@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #030407;
+  --color-abyss: #070b16;
+  --color-navy: #0b1224;
+  --color-electric: #2563ff;
+  --color-neon: #00a3ff;
+  --color-ice: #8bd8ff;
+  --color-snow: #f4f7ff;
+  --color-mute: #929db3;
+  --color-line: rgb(139 216 255 / 0.12);
+
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-void);
+    color: var(--color-snow);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--color-void);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-electric);
+    color: var(--color-snow);
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-ice);
+    outline-offset: 4px;
+  }
+  img {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Custom cursor: hide the system one only when ours is active */
+.has-cursor,
+.has-cursor * {
+  cursor: none !important;
+}
+
+@layer components {
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-mute);
+  }
+  .section-index {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--color-neon);
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
+  }
+  .hairline {
+    border-color: var(--color-line);
+  }
+  .glass {
+    background: linear-gradient(180deg, rgb(11 18 36 / 0.55), rgb(7 11 22 / 0.35));
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid var(--color-line);
+  }
+  .text-glow {
+    text-shadow: 0 0 40px rgb(0 163 255 / 0.35);
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.5'/></svg>");
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+  }
+}
+
+/* Reveal helpers (GSAP drives them; this is the no-JS / reduced-motion state) */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+}
+.reveal-line > span {
+  display: inline-block;
+}
+
+/* Glitch */
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.glitch:hover::before,
+.glitch.is-glitching::before {
+  opacity: 0.8;
+  color: var(--color-neon);
+  animation: glitch-a 0.42s steps(2) 1;
+}
+.glitch:hover::after,
+.glitch.is-glitching::after {
+  opacity: 0.6;
+  color: var(--color-electric);
+  animation: glitch-b 0.42s steps(2) 1;
+}
+@keyframes glitch-a {
+  0% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 0); }
+  50% { clip-path: inset(60% 0 10% 0); transform: translate(3px, 0); }
+  100% { clip-path: inset(40% 0 40% 0); transform: translate(0); opacity: 0; }
+}
+@keyframes glitch-b {
+  0% { clip-path: inset(70% 0 5% 0); transform: translate(3px, 0); }
+  50% { clip-path: inset(5% 0 75% 0); transform: translate(-3px, 0); }
+  100% { clip-path: inset(30% 0 50% 0); transform: translate(0); opacity: 0; }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.75); }
+}
+@keyframes scroll-line {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@keyframes spin-y {
+  from { transform: rotateX(-14deg) rotateY(0deg); }
+  to { transform: rotateX(-14deg) rotateY(360deg); }
+}

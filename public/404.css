@@ -1,0 +1,9 @@
+html,body{margin:0;height:100%;background:#030407;color:#f4f7ff}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 60% 50%,rgba(37,99,255,.25),transparent 60%),#030407;font-family:'Space Grotesk',system-ui,sans-serif}
+main{padding:24px;max-width:720px}
+.label{font:11px 'JetBrains Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#00a3ff}
+h1{font-size:clamp(56px,12vw,140px);line-height:.92;letter-spacing:-.04em;font-weight:500;margin:24px 0}
+h1 span{color:#8bd8ff}
+.text{color:#929db3;font-size:17px}
+a{display:inline-block;margin-top:24px;padding:14px 24px;border-radius:999px;background:#f4f7ff;color:#030407;text-decoration:none;font:11px 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase}
+a:hover{background:#8bd8ff}

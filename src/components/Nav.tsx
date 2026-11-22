@@ -53,9 +53,6 @@ export function Nav() {
       >
         Jahongir<span className="text-ice">.</span>
       </a>
-      <span className="pointer-events-none fixed right-5 top-6 z-50 hidden font-mono text-[10px] tracking-[0.22em] text-mute uppercase sm:right-10 sm:top-8 sm:block">
-        {site.brand}
-      </span>
 
       <SectionRail active={active} go={go} />
 

@@ -180,9 +180,9 @@ html.lenis body {
   to { transform: rotateX(-14deg) rotateY(360deg); }
 }
 
-/* While a project runs fullscreen in an iframe, the page cursor can't follow the mouse: hide it. */
-.live-open [data-cursor-el] {
-  display: none;
+/* Over an embedded website the page can't follow the mouse, so the normal pointer is shown there */
+.has-cursor iframe {
+  cursor: auto !important;
 }
 
 /* Thin vertical grid lines behind everything */

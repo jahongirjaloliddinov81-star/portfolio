@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { site } from '../src/data/site'
-import { projects } from '../src/data/projects'
-import { about, process as steps, tools } from '../src/data/content'
+import { site } from '../src/data/site.js'
+import { projects } from '../src/data/projects.js'
+import { about, process as steps, tools } from '../src/data/content.js'
 
 /**
  * POST /api/ask  { question: string, history?: {role, content}[] }  ->  { answer: string }

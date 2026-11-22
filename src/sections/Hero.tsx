@@ -5,6 +5,8 @@ import { gsap, scrollToId } from '../lib/scroll'
 import { getTier, hasWebGL, prefersReducedMotion } from '../lib/env'
 import { useInView } from '../hooks/useInView'
 import { MagneticButton } from '../components/ui'
+import { Assistant } from '../components/Assistant'
+import { Sparkles } from 'lucide-react'
 import { StarfieldFallback } from '../components/Fallbacks'
 
 const HeroScene = lazy(() => import('../three/HeroScene'))
@@ -14,7 +16,7 @@ export function Hero({ ready }: { ready: boolean }) {
   const [webgl] = useState(() => hasWebGL())
   const [tier] = useState(() => getTier())
   const [reduced] = useState(() => prefersReducedMotion())
-  const [signal, setSignal] = useState(0)
+  const [aiOpen, setAiOpen] = useState(false)
   const content = useRef<HTMLDivElement>(null)
 
   // Intro timeline once the loader is gone
@@ -51,7 +53,7 @@ export function Hero({ ready }: { ready: boolean }) {
       <div className="absolute inset-0">
         {webgl ? (
           <Suspense fallback={<StarfieldFallback />}>
-            <HeroScene tier={tier} active={inView} reduced={reduced} onCoreClick={() => setSignal((s) => s + 1)} />
+            <HeroScene tier={tier} active={inView} reduced={reduced} onCoreClick={() => setAiOpen(true)} />
           </Suspense>
         ) : (
           <StarfieldFallback />
@@ -110,10 +112,17 @@ export function Hero({ ready }: { ready: boolean }) {
           Scroll
           <ArrowDown size={12} />
         </button>
-        <p className="hidden font-mono text-[10px] tracking-[0.25em] text-mute uppercase md:block" aria-live="polite">
-          {webgl ? (signal ? `Core signal · ${String(signal).padStart(2, '0')}` : 'Click the core') : '2D mode'}
-        </p>
+        <button
+          type="button"
+          onClick={() => setAiOpen((o) => !o)}
+          aria-expanded={aiOpen}
+          className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-void/40 px-4 py-2 font-mono text-[10px] tracking-[0.22em] text-ice uppercase backdrop-blur-md hover:border-ice/60 hover:text-snow"
+        >
+          <Sparkles size={12} />
+          {aiOpen ? 'Close AI' : 'Talk to my AI'}
+        </button>
       </div>
+      <Assistant open={aiOpen} onClose={() => setAiOpen(false)} />
     </section>
   )
 }

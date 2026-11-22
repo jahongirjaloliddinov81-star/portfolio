@@ -3,7 +3,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { gsap } from '../lib/scroll'
 import { coreFragment, coreVertex, makeGlowTexture, particleFragment, particleVertex } from './shaders'
-import { projects } from '../data/projects'
 import type { Tier } from '../lib/env'
 
 interface Props {
@@ -87,7 +86,6 @@ function Universe({ tier, reduced, onCoreClick }: Omit<Props, 'active'>) {
         <Glow />
         <Core reduced={reduced} onClick={handleCore} />
         <Rings reduced={reduced} />
-        {tier !== 'low' && <Previews reduced={reduced} />}
       </group>
     </>
   )
@@ -170,6 +168,15 @@ function Core({ reduced, onClick }: { reduced: boolean; onClick: () => void }) {
   const pulse = useRef({ v: 0 })
   const hover = useRef(0)
   const hovered = useRef(false)
+  const talking = useRef(0)
+  const voiceOn = useRef(false)
+
+  // The AI assistant tells the core when it is speaking, so the core pulses with the voice
+  useEffect(() => {
+    const on = (e: Event) => (voiceOn.current = !!(e as CustomEvent<boolean>).detail)
+    addEventListener('ai-voice', on)
+    return () => removeEventListener('ai-voice', on)
+  }, [])
 
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uPulse: { value: 0 } }), [])
   const wireGeo = useMemo(() => new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.75, 1)), [])
@@ -178,7 +185,9 @@ function Core({ reduced, onClick }: { reduced: boolean; onClick: () => void }) {
     const t = reduced ? 0 : state.clock.elapsedTime
     if (mat.current) {
       mat.current.uniforms.uTime.value = t
-      mat.current.uniforms.uPulse.value = pulse.current.v
+      talking.current += ((voiceOn.current ? 1 : 0) - talking.current) * Math.min(1, dt * 5)
+      const voice = reduced ? 0 : talking.current * (0.25 + 0.3 * Math.abs(Math.sin(state.clock.elapsedTime * 9) * Math.sin(state.clock.elapsedTime * 3.7)))
+      mat.current.uniforms.uPulse.value = Math.max(pulse.current.v, voice)
     }
     hover.current += ((hovered.current ? 1 : 0) - hover.current) * Math.min(1, dt * 6)
     const sc = 1 + hover.current * 0.06 + pulse.current.v * 0.12
@@ -263,59 +272,6 @@ function Rings({ reduced }: { reduced: boolean }) {
             </mesh>
           </group>
         </group>
-      ))}
-    </>
-  )
-}
-
-/** Real project screenshots floating in orbit. */
-function Previews({ reduced }: { reduced: boolean }) {
-  const items = useMemo(
-    () =>
-      projects.flatMap((p) => p.gallery.slice(0, 2)).map((img, i, arr) => ({
-        src: img.src,
-        angle: (i / arr.length) * Math.PI * 2,
-        y: (i % 2 ? 0.9 : -0.8) + (i - arr.length / 2) * 0.1,
-        r: 3.3 + (i % 2) * 0.5,
-      })),
-    [],
-  )
-  const textures = useMemo(() => {
-    const loader = new THREE.TextureLoader()
-    return items.map((it) => {
-      const t = loader.load(it.src)
-      t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = 4
-      return t
-    })
-  }, [items])
-  const refs = useRef<(THREE.Mesh | null)[]>([])
-  const spin = useRef(0)
-
-  useFrame((state, dt) => {
-    if (!reduced) spin.current += dt * 0.06
-    refs.current.forEach((m, i) => {
-      if (!m) return
-      const it = items[i]
-      const a = it.angle + spin.current
-      m.position.set(Math.cos(a) * it.r, it.y + Math.sin(state.clock.elapsedTime * 0.6 + i) * (reduced ? 0 : 0.12), Math.sin(a) * it.r)
-      m.lookAt(state.camera.position)
-      const facing = Math.sin(a) // front when z > 0
-      const mat = m.material as THREE.MeshBasicMaterial
-      // fade out on the left side so previews never sit on top of the headline
-      const side = THREE.MathUtils.smoothstep(Math.cos(a), -0.1, 0.5)
-      mat.opacity = THREE.MathUtils.clamp(0.05 + (facing + 1) * 0.3, 0.05, 0.65) * side
-      m.visible = mat.opacity > 0.01
-    })
-  })
-
-  return (
-    <>
-      {items.map((it, i) => (
-        <mesh key={it.src + i} ref={(el) => (refs.current[i] = el)}>
-          <planeGeometry args={[1.15, 0.72]} />
-          <meshBasicMaterial map={textures[i]} transparent depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
-        </mesh>
       ))}
     </>
   )

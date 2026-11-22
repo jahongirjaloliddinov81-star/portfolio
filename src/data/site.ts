@@ -29,7 +29,7 @@ export const site = {
    * Must accept POST JSON { name, email, message } and answer 2xx on success
    * (Formspree, Getform, your own API...). Empty = form disabled, no fake sends.
    */
-  contactEndpoint: (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() ?? '',
+  contactEndpoint: ((import.meta.env as Record<string, string> | undefined)?.VITE_CONTACT_ENDPOINT ?? '').trim(),
 } as const
 
 export const navItems = [

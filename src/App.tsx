@@ -1,59 +1,47 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Intro } from './components/Intro'
-import { CodeBackground } from './components/CodeBackground'
-import { TerminalHud } from './components/TerminalHud'
-import { Nav } from './components/Nav'
+import { Chrome } from './components/Chrome'
 import { Cursor } from './components/Cursor'
-import { Hero } from './sections/Hero'
-import { Projects } from './sections/Projects'
+import { Work } from './sections/Work'
 import { About } from './sections/About'
-import { Toolkit } from './sections/Toolkit'
 import { Lab } from './sections/Lab'
-import { Process } from './sections/Process'
 import { Contact } from './sections/Contact'
-import { FloatingGallery, Stats } from './sections/Showcase'
 import { ProjectWindow } from './components/ProjectWindow'
 import { GlobalDetail } from './components/GlobalDetail'
 import { initSmoothScroll, ScrollTrigger, scrollToId } from './lib/scroll'
+import { useI18n } from './lib/i18n'
 
 export default function App() {
+  const { t } = useI18n()
   const [ready, setReady] = useState(false)
+  const done = useCallback(() => setReady(true), [])
 
   useEffect(() => {
     if (!ready) return
     initSmoothScroll()
     ScrollTrigger.refresh()
-    // deep links like /#work
+    // deep links like /#contact
     const id = location.hash.slice(1)
     if (id && document.getElementById(id)) setTimeout(() => scrollToId(id), 100)
   }, [ready])
 
   return (
     <>
-      {!ready && <Intro onDone={() => setReady(true)} />}
+      {!ready && <Intro onDone={done} />}
       <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-void">
-        Skip to work
+        {t.skip}
       </a>
       <Cursor />
-      <Nav />
-      <CodeBackground />
-      <TerminalHud />
+      <Chrome ready={ready} />
       <main className="relative z-[1]">
-        <Hero ready={ready} />
-        <Projects />
+        <Work ready={ready} />
         <About />
-        <section className="bg-void pb-8" aria-label="Numbers">
-          <Stats />
-        </section>
-        <FloatingGallery />
-        <Toolkit />
         <Lab />
-        <Process />
         <Contact />
       </main>
       <ProjectWindow />
       <GlobalDetail />
-      <div className="grid-lines pointer-events-none fixed inset-0 z-[5]" aria-hidden="true" />
+      <div className="grain-overlay pointer-events-none fixed inset-0 z-[150]" aria-hidden="true" />
     </>
   )
 }

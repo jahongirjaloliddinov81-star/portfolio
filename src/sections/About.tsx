@@ -1,109 +1,84 @@
-import { useEffect, useRef } from 'react'
-import { about } from '../data/content'
-import { site } from '../data/site'
-import { FadeIn, Reveal, ScriptTitle } from '../components/ui'
-import { isTouch, prefersReducedMotion } from '../lib/env'
+import { tools, type ToolGroup } from '../data/content'
+import { FadeIn, Reveal } from '../components/ui'
+import { useI18n } from '../lib/i18n'
 
-export function About() {
+const groups: ToolGroup[] = ['FRONTEND', 'BACKEND', 'TOOLS']
+
+function Head({ index, label }: { index: string; label: string }) {
   return (
-    <section id="about" className="relative overflow-hidden bg-void py-28 sm:py-40" aria-label="About">
-      <div className="mx-auto grid max-w-[1440px] gap-16 px-5 sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
-        <div>
-          <div className="mb-8 flex items-center gap-4">
-            <span className="section-index">03</span>
-            <span className="h-px w-12 bg-line" />
-            <span className="label">The human behind the code</span>
-          </div>
-          <ScriptTitle className="text-[clamp(52px,7.5vw,124px)] text-snow">
-            More than <em>just code.</em>
-          </ScriptTitle>
-          <Reveal as="p" className="mt-10 max-w-xl font-display text-[clamp(20px,2vw,26px)] leading-[1.35] tracking-[-0.01em] text-snow/90" delay={0.1}>
-            {about.intro}
-          </Reveal>
-        </div>
-        <FadeIn className="relative">
-          <Portrait />
-        </FadeIn>
-      </div>
-
-      <div className="mx-auto mt-24 grid max-w-[1440px] gap-px overflow-hidden px-5 sm:mt-32 sm:grid-cols-2 sm:px-10 lg:grid-cols-4">
-        {about.pillars.map((p, i) => (
-          <FadeIn key={p.label} delay={i * 0.08} className="group relative border-t border-line py-8 pr-6 sm:border-l sm:pl-6 lg:min-h-[260px]">
-            <span className="absolute left-0 top-0 h-px w-0 bg-neon transition-[width] duration-700 ease-[var(--ease-cine)] group-hover:w-full" />
-            <p className="section-index">{String(i + 1).padStart(2, '0')} · {p.label}</p>
-            <h3 className="mt-6 font-display text-2xl leading-tight tracking-[-0.02em] text-snow">{p.title}</h3>
-            <p className="mt-4 text-[15px] leading-relaxed text-mute">{p.text}</p>
-          </FadeIn>
-        ))}
-      </div>
-    </section>
+    <div className="micro mb-10 flex items-center gap-3 text-snow/45">
+      <span className="font-mono text-[10px] text-accent">{index}</span>
+      <span>({label})</span>
+      <span className="h-px flex-1 bg-line" />
+    </div>
   )
 }
 
-/** Abstract interactive "portrait": a 3D gyroscope of rings around a monogram, with floating code fragments. */
-function Portrait() {
-  const box = useRef<HTMLDivElement>(null)
-  const gyro = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = box.current
-    if (!el || isTouch() || prefersReducedMotion()) return
-    let raf = 0
-    const target = { x: 0, y: 0 }
-    const cur = { x: 0, y: 0 }
-    const onMove = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      target.y = ((e.clientX - r.left) / r.width - 0.5) * 30
-      target.x = -((e.clientY - r.top) / r.height - 0.5) * 30
-    }
-    const loop = () => {
-      cur.x += (target.x - cur.x) * 0.08
-      cur.y += (target.y - cur.y) * 0.08
-      if (gyro.current) gyro.current.style.transform = `rotateX(${cur.x}deg) rotateY(${cur.y}deg)`
-      raf = requestAnimationFrame(loop)
-    }
-    loop()
-    addEventListener('pointermove', onMove, { passive: true })
-    return () => {
-      cancelAnimationFrame(raf)
-      removeEventListener('pointermove', onMove)
-    }
-  }, [])
-
-  const fragments = [
-    { t: 'const idea = await explore()', c: 'left-0 top-[8%]' },
-    { t: 'design(experience)', c: 'right-0 top-[22%]' },
-    { t: 'ship() // with care', c: 'left-[4%] bottom-[18%]' },
-    { t: `${site.brand.toLowerCase()}`, c: 'right-[6%] bottom-[6%]' },
-  ]
-
+export function About() {
+  const { t, lang } = useI18n()
+  const a = t.about
   return (
-    <div ref={box} className="relative mx-auto aspect-square w-full max-w-[560px] [perspective:1000px]" aria-hidden="true">
-      <div className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle,rgb(37_99_255/0.28),transparent_68%)] blur-xl" />
-      <div ref={gyro} className="absolute inset-0 [transform-style:preserve-3d]">
-        {[0, 1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="absolute inset-[10%] rounded-full border border-ice/20 [transform-style:preserve-3d]"
-            style={{ transform: `rotateX(${60 + i * 12}deg) rotateY(${i * 45}deg)`, animation: `spin-slow ${28 + i * 9}s linear infinite ${i % 2 ? 'reverse' : ''}` }}
-          >
-            <span className="absolute -top-1 left-1/2 h-2 w-2 rounded-full bg-neon shadow-[0_0_12px_#00a3ff]" />
+    <section id="about" aria-label={a.label} className="with-rail relative pr-5 pb-24 pt-32 lg:pr-10 lg:pt-44">
+      <Head index="02" label={a.label} />
+
+      <Reveal key={lang} as="p" className="max-w-[1100px] font-display text-[clamp(34px,4.6vw,76px)] leading-[1.02] tracking-[-0.015em] text-snow">
+        {a.statement}
+      </Reveal>
+
+      <div className="mt-20 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+        {a.pillars.map((pl, i) => (
+          <FadeIn key={pl.k} delay={i * 0.08}>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+              0{i + 1} / {pl.k}
+            </p>
+            <p className="mt-4 max-w-[340px] text-[15px] leading-relaxed text-snow/75">{pl.t}</p>
+          </FadeIn>
+        ))}
+      </div>
+
+      <dl className="mt-20 grid grid-cols-2 gap-y-12 border-t border-line pt-10 lg:grid-cols-4">
+        {a.numbers.map((n) => (
+          <div key={n.l} className="flex flex-col">
+            <dt className="micro order-2 mt-2 max-w-[180px] text-snow/50">{n.l}</dt>
+            <dd className="serif-caps order-1 text-[clamp(64px,7vw,120px)] leading-[0.85]">{n.n}</dd>
           </div>
         ))}
-        <div className="absolute inset-[30%] flex items-center justify-center rounded-full border border-line bg-[radial-gradient(circle_at_35%_30%,#1a2b55,#070b16_70%)] shadow-[inset_0_0_60px_rgb(0_163_255/0.25),0_0_80px_rgb(37_99_255/0.25)]">
-          <span className="display text-[clamp(48px,8vw,96px)] text-snow">JJ</span>
+      </dl>
+
+      <div className="mt-28 grid gap-16 lg:grid-cols-2">
+        <div>
+          <Head index="03" label={a.toolkit} />
+          <div className="grid grid-cols-3 gap-6">
+            {groups.map((g) => (
+              <div key={g}>
+                <p className="font-mono text-[10px] tracking-[0.16em] text-snow/40">{g}</p>
+                <ul className="mt-4 space-y-1.5">
+                  {tools
+                    .filter((tool) => tool.group === g)
+                    .map((tool) => (
+                      <li key={tool.name} title={tool.detail} className="text-[15px] text-snow/85">
+                        {tool.name}
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <Head index="04" label={a.process} />
+          <ol>
+            {a.steps.map((s, i) => (
+              <li key={s.t} className="group grid grid-cols-[40px_1fr] items-baseline gap-x-4 border-b border-line py-4 first:border-t sm:grid-cols-[40px_180px_1fr]">
+                <span className="font-mono text-[10px] text-snow/40">0{i + 1}</span>
+                <span className={`serif-caps text-[26px] transition-colors group-hover:text-accent ${i === 3 ? 'text-accent' : ''}`}>{s.t}</span>
+                <span className="col-start-2 text-[14px] text-snow/60 sm:col-start-3">{s.d}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
-      {fragments.map((f, i) => (
-        <span
-          key={f.t}
-          className={`glass absolute rounded-md px-3 py-1.5 font-mono text-[10px] text-ice sm:text-[11px] ${f.c}`}
-          style={{ animation: `float-y ${5 + i}s ease-in-out ${i * 0.7}s infinite` }}
-        >
-          {f.t}
-        </span>
-      ))}
-      <span className="label absolute bottom-0 left-1/2 -translate-x-1/2">Portrait · abstract</span>
-    </div>
+    </section>
   )
 }

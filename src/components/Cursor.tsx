@@ -111,7 +111,7 @@ export function Cursor() {
         ref={ring}
         data-cursor-el
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[300] -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-ice/80 bg-ice/5 opacity-0 shadow-[0_0_12px_rgb(0_163_255/0.35)] transition-opacity duration-300"
+        className="pointer-events-none fixed left-0 top-0 z-[300] -ml-5 -mt-5 flex h-10 w-10 items-center justify-center rounded-full border border-snow/70 opacity-0 mix-blend-difference transition-opacity duration-300"
       >
         <span ref={label} className="font-mono text-[4px] uppercase tracking-[0.2em] text-snow" />
       </div>
@@ -119,7 +119,7 @@ export function Cursor() {
         ref={dot}
         data-cursor-el
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[301] -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-ice shadow-[0_0_6px_rgb(139_216_255/0.9)] opacity-0 transition-opacity duration-300"
+        className="pointer-events-none fixed left-0 top-0 z-[301] -ml-[3px] -mt-[3px] h-1.5 w-1.5 rounded-full bg-snow mix-blend-difference opacity-0 transition-opacity duration-300"
       />
     </>
   )

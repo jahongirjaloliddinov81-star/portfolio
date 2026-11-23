@@ -16,6 +16,9 @@ export function initSmoothScroll() {
   gsap.ticker.lagSmoothing(0)
 }
 
+/** The smooth-scroll instance, or null when it is off (reduced motion). */
+export const getLenis = () => lenis
+
 export function scrollToId(id: string) {
   const el = document.getElementById(id)
   if (!el) return

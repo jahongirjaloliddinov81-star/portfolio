@@ -71,7 +71,7 @@ export interface Experiment {
 
 export const experiments: Experiment[] = [
   { id: 'field', title: 'Particle Field', tag: 'WEBGL / CANVAS', description: 'Particles that drift, connect and run away from your cursor.', kind: 'particles', size: 'wide' },
-  { id: 'orbit', title: 'Orbit Engine', tag: 'CSS 3D', description: 'A CSS 3D sphere layout: the first sketch of the project orbit on this site.', kind: 'globe', size: 'tall', link: '#work' },
+  { id: 'orbit', title: 'Orbit Engine', tag: 'CSS 3D', description: 'A sphere built only from CSS 3D transforms, no WebGL.', kind: 'globe', size: 'tall' },
   { id: 'glitch', title: 'Signal Glitch', tag: 'TYPOGRAPHY', description: 'Hover to scramble the signal and watch it decode itself.', kind: 'glitch', size: 'small' },
   { id: 'waves', title: 'Wave Terrain', tag: 'CANVAS', description: 'A procedural landscape of moving lines. Move the cursor to bend it.', kind: 'waves', size: 'small' },
   { id: 'grid', title: 'Reactive Grid', tag: 'INTERACTION', description: 'A matrix of cells that lights up around your pointer.', kind: 'grid', size: 'wide' },

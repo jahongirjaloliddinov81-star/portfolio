@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from 'lucide-react'
+import { useI18n } from '../lib/i18n'
 
 /**
  * Voice assistant that lives in the hero's glowing core.
@@ -38,10 +39,9 @@ const RecognitionCtor = (): (new () => Recognition) | null => {
 }
 
 export function Assistant({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [lang, setLang] = useState<Lang>(() => {
-    const l = navigator.language.slice(0, 2)
-    return l === 'uz' || l === 'ru' ? l : 'en'
-  })
+  const { lang: siteLang } = useI18n()
+  const [lang, setLang] = useState<Lang>(siteLang)
+  useEffect(() => setLang(siteLang), [siteLang])
   const [status, setStatus] = useState<Status>('idle')
   const [turns, setTurns] = useState<Turn[]>([])
   const [text, setText] = useState('')
@@ -199,7 +199,7 @@ export function Assistant({ open, onClose }: { open: boolean; onClose: () => voi
       role="dialog"
       aria-label="AI assistant"
       aria-hidden={!open}
-      className={`glass absolute bottom-24 right-4 z-30 flex max-h-[min(70svh,560px)] w-[min(92vw,400px)] flex-col overflow-hidden rounded-2xl shadow-[0_30px_80px_rgb(0_0_0/0.6),0_0_60px_rgb(37_99_255/0.25)] transition-[opacity,transform,visibility] duration-500 ease-[var(--ease-cine)] sm:right-10 ${
+      className={`glass fixed bottom-16 right-4 z-[90] flex max-h-[min(70svh,560px)] w-[min(92vw,400px)] flex-col overflow-hidden rounded-md shadow-[0_30px_80px_rgb(0_0_0/0.7)] transition-[opacity,transform,visibility] duration-500 ease-[var(--ease-cine)] sm:right-6 ${
         open ? 'visible translate-y-0 opacity-100' : 'invisible translate-y-6 opacity-0'
       }`}
       data-lenis-prevent

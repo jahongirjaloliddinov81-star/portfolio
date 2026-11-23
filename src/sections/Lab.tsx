@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { experiments, type Experiment } from '../data/content'
-import { SectionHeading, FadeIn } from '../components/ui'
+import { FadeIn } from '../components/ui'
+import { useI18n } from '../lib/i18n'
 import { useInView } from '../hooks/useInView'
 import { prefersReducedMotion } from '../lib/env'
 import { scrollToId } from '../lib/scroll'
@@ -13,22 +14,21 @@ const SIZE: Record<Experiment['size'], string> = {
 }
 
 export function Lab() {
+  const { t } = useI18n()
   return (
-    <section id="lab" className="relative bg-abyss py-28 sm:py-40" aria-label="Experiments">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading index="05" label="Experiments" title={<>Digital <em>lab</em></>} />
-          <p className="max-w-sm text-[15px] leading-relaxed text-mute lg:pb-4">
-            Small live experiments in motion, 3D and interaction. Every one of them runs right here in your browser, so go ahead and play.
-          </p>
-        </div>
-        <div className="mt-16 grid auto-rows-[300px] gap-3 md:grid-cols-3">
-          {experiments.map((e, i) => (
-            <FadeIn key={e.id} delay={(i % 3) * 0.06} className={SIZE[e.size]}>
-              <LabCard e={e} />
-            </FadeIn>
-          ))}
-        </div>
+    <section id="playground" className="with-rail relative pr-5 py-24 lg:pr-10 lg:py-32" aria-label={t.playground.label}>
+      <div className="micro mb-10 flex items-center gap-3 text-snow/45">
+        <span className="font-mono text-[10px] text-accent">05</span>
+        <span>({t.playground.label})</span>
+        <span className="h-px flex-1 bg-line" />
+      </div>
+      <h2 className="font-display text-[clamp(44px,6vw,96px)] leading-[0.95] tracking-[-0.015em]">{t.playground.title}</h2>
+      <div className="mt-14 grid auto-rows-[280px] gap-3 md:grid-cols-3">
+        {experiments.map((e, i) => (
+          <FadeIn key={e.id} delay={(i % 3) * 0.06} className={SIZE[e.size]}>
+            <LabCard e={e} />
+          </FadeIn>
+        ))}
       </div>
     </section>
   )
@@ -37,7 +37,7 @@ export function Lab() {
 function LabCard({ e }: { e: Experiment }) {
   const [ref, inView] = useInView<HTMLDivElement>('100px')
   return (
-    <article ref={ref} className="group relative h-full overflow-hidden rounded-md border border-line bg-void">
+    <article ref={ref} className="group relative h-full overflow-hidden border border-line bg-abyss">
       <div className="absolute inset-0">{inView && <Preview kind={e.kind} />}</div>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-void via-void/20 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5">
@@ -153,14 +153,14 @@ function ParticleField() {
         const by = b.y * h + b.oy
         const d = Math.hypot(ax - bx, ay - by)
         if (d < 110) {
-          ctx.strokeStyle = `rgba(37,99,255,${(1 - d / 110) * 0.5})`
+          ctx.strokeStyle = `rgba(242,239,232,${(1 - d / 110) * 0.35})`
           ctx.beginPath()
           ctx.moveTo(ax, ay)
           ctx.lineTo(bx, by)
           ctx.stroke()
         }
       }
-      ctx.fillStyle = '#8bd8ff'
+      ctx.fillStyle = '#f2efe8'
       ctx.fillRect(ax - 1, ay - 1, 2.2, 2.2)
     }
   })
@@ -180,7 +180,7 @@ function Waves() {
         if (x === 0) ctx.moveTo(x, y)
         else ctx.lineTo(x, y)
       }
-      ctx.strokeStyle = `rgba(${r % 4 === 0 ? '139,216,255' : '37,99,255'},${0.15 + (r / rows) * 0.6})`
+      ctx.strokeStyle = `rgba(${r % 4 === 0 ? '255,77,46' : '242,239,232'},${0.15 + (r / rows) * 0.6})`
       ctx.lineWidth = 1
       ctx.stroke()
     }
@@ -207,7 +207,7 @@ function ReactiveGrid() {
         hm[i] *= 0.95
         const ambient = (Math.sin(x * 0.4 + t * 1.5) * Math.cos(y * 0.5 - t) + 1) * 0.04
         const v = hm[i] + ambient
-        ctx.fillStyle = `rgba(${v > 0.5 ? '139,216,255' : '37,99,255'},${Math.min(0.9, 0.06 + v)})`
+        ctx.fillStyle = `rgba(${v > 0.5 ? '255,77,46' : '242,239,232'},${Math.min(0.9, 0.06 + v)})`
         const s = size * (0.18 + v * 0.5)
         ctx.fillRect(cx - s / 2, cy - s / 2, s, s)
       }
@@ -245,7 +245,7 @@ function GlitchSignal() {
       type="button"
       onMouseEnter={scramble}
       onClick={scramble}
-      className="flex h-full w-full items-start justify-center bg-[repeating-linear-gradient(0deg,transparent_0_3px,rgb(139_216_255/0.04)_3px_4px)] pt-16"
+      className="flex h-full w-full items-start justify-center bg-[repeating-linear-gradient(0deg,transparent_0_3px,rgb(242_239_232/0.04)_3px_4px)] pt-16"
       aria-label="Scramble the signal"
     >
       <span className="glitch display text-6xl text-snow" data-text={text}>

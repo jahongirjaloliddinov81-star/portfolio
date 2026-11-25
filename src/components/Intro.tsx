@@ -69,8 +69,8 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     const T_IN = STEP * IN_STEPS
     const T_GRAB = 0.18 // hands go from walking to flat on the wall
     const P0 = T_IN + T_GRAB // push starts
-    const T_OUT_STEP = 0.24
-    const REL_T = 2.55 // the last shove: the wall flies off on its own and he lets go here
+    const T_OUT_STEP = 0.27
+    const REL_T = 2.35 // the last shove: the wall flies off on its own and he lets go here
     // the wall starts a little open, wide enough to show him walking in
     const e0 = () => Math.max(W * 0.24, push.w * u() * 1.12)
     // wall edge during the push (seconds since the push started → share of the way from e0 to off-screen)

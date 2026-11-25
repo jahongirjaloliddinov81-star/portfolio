@@ -153,10 +153,12 @@ export function HeadPortrait({ className = '', still = false }: { className?: st
             <stop offset="1" stopColor="#6d6d6d" />
           </linearGradient>
         </defs>
-        {/* headband: outer arc, then the softer padded underside */}
+        {/* headband: when the cap flies off, it settles down onto the bare head */}
+        <g style={{ transformOrigin: '0px -22px', transform: open ? 'scaleY(0.48)' : 'none', transition: reduced ? 'none' : 'transform 600ms cubic-bezier(.3,1.4,.5,1) 120ms' }}>
         <path d="M-112 -22 Q-118 -162 0 -166 Q118 -162 112 -22" fill="none" stroke={INK} strokeWidth={20} strokeLinecap="round" />
         <path d="M-112 -22 Q-118 -162 0 -166 Q118 -162 112 -22" fill="none" stroke="url(#hp-band)" strokeWidth={14} strokeLinecap="round" />
         <path d="M-70 -138 Q0 -160 70 -138" fill="none" stroke="#5a5a5a" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+        </g>
         {[-1, 1].map((side) => (
           <g key={side} transform={`scale(${side} 1)`}>
             {/* metal slider from the band into the yoke */}

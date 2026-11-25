@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { WalkingBoy } from '../components/Boy'
 import { useEntries } from '../data/entries'
 import { useI18n } from '../lib/i18n'
 import { navigate, useWipe } from '../lib/router'
@@ -184,6 +185,12 @@ export function CaseStudy({ id }: { id: string }) {
             }}
             className="group mt-[40vh] flex min-h-[60svh] w-full flex-col items-center justify-end pb-[3vh] text-center"
           >
+            {/* he walks across, heading for the next project */}
+            <span className="pointer-events-none relative mb-6 block h-[150px] w-full overflow-hidden" aria-hidden="true">
+              <span className="boy-walk-across absolute bottom-0 left-0">
+                <WalkingBoy height={150} />
+              </span>
+            </span>
             <span className="micro text-snow/55">{c.next}</span>
             <span className="serif-caps mt-4 text-[clamp(48px,13vh,150px)] leading-[0.9] text-accent transition-transform duration-500 group-hover:scale-[1.03]">{next.title}</span>
           </button>

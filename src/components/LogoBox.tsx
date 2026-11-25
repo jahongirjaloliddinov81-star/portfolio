@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/env'
 import { useI18n } from '../lib/i18n'
-import { HeadPortrait } from './HeadPortrait'
 
 /**
  * The logo is a tall box, like a carton standing on the corner of the page.
@@ -90,7 +89,7 @@ export function LogoBox({ showFace, spinKey }: { showFace: boolean; spinKey: str
     <div className={face} style={{ width: W, height: H }}>
       <p className="border-b border-snow/80 py-[3px] text-center text-[8px] font-bold uppercase leading-none tracking-[0.02em] text-snow">Jahongir</p>
       <div className="absolute inset-x-0 bottom-0 top-[15px] overflow-hidden">
-        <HeadPortrait className="absolute top-[-26px] left-1/2 aspect-[520/560] w-[126px] -translate-x-1/2" still />
+        <img src="/boy/face.webp" alt="" draggable={false} className="absolute left-1/2 top-[2px] w-[96px] max-w-none -translate-x-1/2 select-none" />
       </div>
     </div>
   )

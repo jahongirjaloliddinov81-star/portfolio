@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { site } from '../data/site'
 import { useI18n } from '../lib/i18n'
 import { sfx } from '../lib/sound'
-import { HeadPortrait } from './HeadPortrait'
+import { Boy } from './Boy'
 
 /** Open state of the contact cards, shared by the menu, the router and the cards. */
 let open = false
@@ -64,8 +64,8 @@ export function ContactCards() {
             </div>
           ))}
         </dl>
-        <div className="pointer-events-none absolute -bottom-3 right-2 w-[110px] opacity-95">
-          <HeadPortrait className="aspect-[520/560] w-full" still />
+        <div className="pointer-events-none absolute -top-[96px] left-2">
+          <Boy pose="sit" height={150} rim={false} />
         </div>
       </div>
 

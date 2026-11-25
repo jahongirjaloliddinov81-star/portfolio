@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/env'
 import { useI18n } from '../lib/i18n'
 import { sfx } from '../lib/sound'
-import { Walker, STRIDE, type WalkerApi } from './Walker'
+import { POSES, boySrc, preloadBoy, type Pose } from './Boy'
 
 /**
  * Opening scene: the screen is a solid black wall. A character walks in from the left,
@@ -13,8 +13,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
   const { t } = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const wall = useRef<HTMLDivElement>(null)
-  const svg = useRef<SVGSVGElement>(null)
-  const walker = useRef<WalkerApi | null>(null)
+  const boy = useRef<HTMLImageElement>(null)
   const done = useRef(false)
 
   useEffect(() => {
@@ -40,11 +39,10 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
 
     let raf = 0
     let start = 0
-    let phi = 0
     let lastX = 0
     let ended = false
     const W = () => innerWidth
-    const s = () => Math.min(1.6, Math.max(0.7, innerHeight / 620))
+    preloadBoy()
     // Where the wall's edge is (share of the screen width) over time, read frame by frame from the reference:
     // a quick first shove, a pause, a second shove, a long strain against the name, then one big push off the screen.
     const KEYS: [number, number][] = [
@@ -73,21 +71,44 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       }
       return KEYS[KEYS.length - 1][1]
     }
+    // sprite sizes come from the same drawing sheet, so one unit keeps every pose at the same scale
+    const unit = () => (innerHeight * 0.46) / POSES.stand[1]
+    let lastFrame = ''
+    const show = (pose: Pose) => {
+      if (pose === lastFrame || !boy.current) return
+      lastFrame = pose
+      boy.current.src = boySrc(pose)
+      boy.current.width = POSES[pose][0] * unit()
+      boy.current.height = POSES[pose][1] * unit()
+    }
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       if (!start) start = now
       const t = (now - start) / 1000
-      const scale = s()
+      const u = unit()
       const wallX = edge(t) * W()
-      // once the wall is gone he stumbles on and walks off to the right
-      const x = t <= 3 ? wallX : wallX + (t - 3) * W() * 0.9
-      const dx = x - lastX
-      // while he strains against a wall that barely moves, the feet still scrabble
-      phi += dx > 0.5 ? (dx / (STRIDE * scale)) * Math.PI : 0.05
-      lastX = x
+      const dx = wallX - lastX
+      lastX = wallX
       if (wall.current) wall.current.style.transform = `translateX(${Math.min(W() * 1.2, wallX)}px)`
-      if (svg.current) svg.current.setAttribute('viewBox', `0 0 ${W()} ${innerHeight}`)
-      walker.current?.pose(x, innerHeight / 2 + 170 * scale, phi, scale, dx > 2 ? 0.7 : 1)
+      const ground = innerHeight * 0.74
+      const el = boy.current
+      if (!el) return
+      if (t <= 3) {
+        // pushing: palms on the wall's edge. Straining = a fast tremble; shoving = leaning a bit further in
+        show('push')
+        const straining = dx < 1.5
+        const shake = straining ? Math.sin(t * 70) * 1.4 : 0
+        const lunge = straining ? 0 : Math.min(4, dx * 0.25)
+        el.style.transform = `translate(${(wallX - POSES.push[0] * u + shake).toFixed(1)}px, ${(ground - POSES.push[1] * u).toFixed(1)}px) rotate(${(lunge * 0.6).toFixed(2)}deg)`
+      } else {
+        // the wall is gone: he stumbles on and walks off to the right
+        const k = t - 3
+        const pose: Pose = Math.floor(k / 0.16) % 2 ? 'walk2' : 'walk1'
+        show(pose)
+        const x = W() * 1.06 - POSES.push[0] * u * 0.4 + k * W() * 0.55
+        const bob = Math.abs(Math.sin((k / 0.16) * Math.PI)) * -6
+        el.style.transform = `translate(${(x - POSES[pose][0] * u * 0.5).toFixed(1)}px, ${(ground - POSES[pose][1] * u + bob).toFixed(1)}px)`
+      }
       if (t >= 3.4 && !ended) {
         ended = true
         cancelAnimationFrame(raf)
@@ -133,10 +154,8 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
 
       </div>
 
-      {/* the character */}
-      <svg ref={svg} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-        <Walker api={walker} />
-      </svg>
+      {/* the boy (sprites cut from the character sheet) */}
+      <img ref={boy} src={boySrc('push')} alt="" draggable={false} className="pointer-events-none absolute left-0 top-0 origin-bottom-right select-none will-change-transform" style={{ transform: 'translate(-600px, 0)' }} aria-hidden="true" />
 
       <button type="button" className="micro absolute bottom-5 right-5 z-10 text-[#8a8a86] hover:text-accent">
         {t.skipIntro} →

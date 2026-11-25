@@ -45,7 +45,7 @@ function AboutHero() {
 
         {/* portrait */}
         <div className="order-1 flex flex-col items-center lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center">
-          <HeadPortrait className="aspect-[520/560] w-[min(78vw,420px)] cursor-pointer lg:w-full" />
+          <HeadPortrait className="h-[clamp(320px,62vh,540px)] w-[min(78vw,420px)] cursor-pointer lg:w-full" boyH={typeof innerHeight === 'undefined' ? 460 : Math.min(520, Math.max(300, innerHeight * 0.6))} />
           <p className="micro mt-2 text-snow/35">{h.hint}</p>
         </div>
 

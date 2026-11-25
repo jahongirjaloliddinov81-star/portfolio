@@ -89,17 +89,17 @@ export function CaseStudy({ id }: { id: string }) {
   return (
     <article aria-labelledby="case-title" className="relative">
       {/* Left facts column (fixed on desktop) */}
-      <aside className={`case-enter-facts case-fixed micro z-30 px-5 pt-24 lg:fixed lg:left-5 lg:top-[34%] lg:w-[min(24vw,340px)] lg:p-0 ${away ? 'is-away' : ''}`}>
-        <button type="button" onClick={() => navigate({ page: 'work' })} className="mb-8 inline-flex items-center gap-1.5 text-snow/55 hover:text-snow">
+      <aside className={`case-enter-facts case-fixed micro z-30 px-5 pt-24 lg:fixed lg:left-5 lg:top-[37%] lg:w-[min(22vw,300px)] lg:p-0 ${away ? 'is-away' : ''}`}>
+        <button type="button" onClick={() => navigate({ page: 'work' })} className="mb-8 inline-flex items-center gap-1.5 text-snow/55 hover:text-snow lg:hidden">
           <ArrowLeft size={12} /> {c.back}
         </button>
         <h1 id="case-title" className="serif-caps text-[clamp(48px,12vw,72px)] text-accent lg:hidden">
           {e.title}
         </h1>
-        <p className="mt-1 text-snow/50 lg:mt-0">{e.kind}</p>
-        <div className="mt-6 grid grid-cols-[75px_1fr] gap-x-3 gap-y-3 lg:gap-y-[22px]">
+        <p className="mt-1 text-snow/50 lg:hidden">{e.kind}</p>
+        <div className="mt-6 grid grid-cols-[66px_1fr] gap-x-3 gap-y-4 lg:mt-0">
           <span className="text-snow/45">{c.about}</span>
-          <p className="max-w-[260px] text-snow/85">{e.about}</p>
+          <p className="max-w-[230px] text-snow/90">{e.about}</p>
           {facts.map(([k, v]) => (
             <div key={k} className="contents">
               <span className="text-snow/45">{k}</span>
@@ -108,15 +108,15 @@ export function CaseStudy({ id }: { id: string }) {
           ))}
         </div>
         {e.url && (
-          <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-1.5 text-[17px] text-snow underline underline-offset-4 hover:text-accent lg:ml-[87px]">
+          <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-9 inline-flex items-center gap-1.5 text-[18px] text-snow underline underline-offset-4 hover:text-accent lg:ml-[78px]">
             {c.visit} <ArrowRight size={14} />
           </a>
         )}
       </aside>
 
       {/* Screens */}
-      <div className="case-enter-shots px-5 pb-24 pt-10 lg:px-0 lg:pt-[29vh]">
-        <div className="mx-auto lg:w-[45vw] lg:max-w-[980px]">
+      <div className="case-enter-shots px-5 pb-24 pt-10 lg:pl-[27.5vw] lg:pr-0 lg:pt-[47vh]">
+        <div className="lg:w-[45vw]">
           {e.shots.map((s, i) => {
             const tall = s.src.includes('mobile')
             return (
@@ -131,7 +131,7 @@ export function CaseStudy({ id }: { id: string }) {
                 <div className={`overflow-hidden border border-line bg-navy ${tall ? 'mx-auto max-w-[360px]' : ''}`}>
                   <img src={s.src} alt={s.caption} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" className="w-full" />
                 </div>
-                <figcaption className="micro mt-3 grid grid-cols-[36px_1fr] gap-x-2">
+                <figcaption className="micro mt-2 grid grid-cols-[36px_1fr] gap-x-2">
                   <span className="font-mono text-[10px] text-accent">{String(i + 1).padStart(2, '0')}</span>
                   <span>
                     <span className="text-snow">{s.label}</span>
@@ -203,8 +203,8 @@ export function CaseStudy({ id }: { id: string }) {
       </nav>
 
       {/* Big red title in the corner (desktop) */}
-      <div aria-hidden="true" className={`case-fixed pointer-events-none fixed bottom-[3vh] right-4 z-20 hidden max-w-[48vw] overflow-hidden text-right lg:block ${away ? 'is-away' : ''}`}>
-        <p className="case-enter-title serif-caps text-[clamp(64px,13vh,150px)] leading-[0.86] text-accent">{e.title}</p>
+      <div aria-hidden="true" className={`case-fixed pointer-events-none fixed bottom-3 right-5 z-20 hidden overflow-hidden text-right lg:block ${away ? 'is-away' : ''}`}>
+        <p className="case-enter-title serif-caps whitespace-nowrap text-[clamp(56px,7.6vw,140px)] leading-[0.86] text-accent">{e.title}</p>
       </div>
     </article>
   )

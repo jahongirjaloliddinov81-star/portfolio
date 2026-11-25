@@ -159,7 +159,7 @@ function Lightbox({ tiles, index, onIndex, onClose }: { tiles: Tile[]; index: nu
   // the panel shows this screen beside a companion from the same project, as in the reference
   const sibling = tile.entry.shots.length > 1 ? tile.entry.shots[(tile.entry.shots.indexOf(tile.shot) + 1) % tile.entry.shots.length] : null
   return (
-    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fixed inset-0 z-[120]" data-lenis-prevent>
+    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fixed inset-0 z-[190]" data-lenis-prevent>
       {/* the page stays visible behind, dimmed */}
       <button type="button" tabIndex={-1} aria-label={t.close} onClick={onClose} className="absolute inset-0 cursor-default bg-black/70 [animation:fade-in_0.5s_ease-out_both]" />
 
@@ -207,12 +207,10 @@ function Lightbox({ tiles, index, onIndex, onClose }: { tiles: Tile[]; index: nu
           </div>
         </div>
       </div>
-
-      {/* Previous / Next as plain words at the edges of the screen */}
-      <button type="button" onClick={() => go(-1)} className="micro absolute left-0 top-1/2 -translate-y-1/2 py-6 pl-4 pr-6 text-snow hover:text-accent">
+      <button type="button" onClick={() => go(-1)} className="micro absolute bottom-1 left-3 py-3 pr-6 text-snow hover:text-accent sm:bottom-auto sm:left-5 sm:top-1/2 sm:-translate-y-1/2 sm:py-6">
         {t.cards.prev}
       </button>
-      <button type="button" onClick={() => go(1)} className="micro absolute right-0 top-1/2 -translate-y-1/2 py-6 pl-6 pr-4 text-snow hover:text-accent">
+      <button type="button" onClick={() => go(1)} className="micro absolute bottom-1 right-3 py-3 pl-6 text-snow hover:text-accent sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:py-6">
         {t.cards.next}
       </button>
     </div>

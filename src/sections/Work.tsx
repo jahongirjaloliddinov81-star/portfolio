@@ -100,10 +100,9 @@ export function Work({ ready }: { ready: boolean }) {
       if (Math.abs(target - pos) < 0.0005) pos = target
       if (r.bottom < -50 || r.top > innerHeight + 50) return
 
-      // entrance: 0 while hidden, then a tight stack that opens over ~1.4s
-      const age = reduced ? 1 : born.current ? Math.min(1, (now - born.current - 450) / 1700) : 0
+      // entrance: while the curtain comes down the screens are a tight leaning stack, then they open out
+      const age = reduced ? 1 : born.current ? Math.min(1, (now - born.current - 520) / 1000) : 0
       const open = age <= 0 ? 0 : 1 - (1 - age) ** 3
-      const spread = 0.3 + 0.7 * open
 
       const w = items.current[0]?.offsetWidth ?? 340
       items.current.forEach((el, i) => {
@@ -111,24 +110,28 @@ export function Work({ ready }: { ready: boolean }) {
         // the ribbon is a loop: the last screens wait above the first one
         let d = (((i - pos) % n) + n) % n
         if (d > n / 2) d -= n
-        const dPos = d * spread
-        if (dPos < -4.2 || dPos > 3) {
+        const visible = open < 1 ? Math.abs(d) <= 6.5 : d >= -4.2 && d <= 3
+        if (!visible) {
           el.style.visibility = 'hidden'
           return
         }
         el.style.visibility = 'visible'
-        const p = poseAt(dPos)
-        // while stacked, every screen keeps the lean of its side so the pile reads as a fan
-        const q = open < 1 ? poseAt(Math.sign(d) * Math.min(1.4, Math.abs(d))) : p
-        const rx = lerp(q.rx, p.rx, open)
-        const ry = lerp(q.ry, p.ry, open)
-        const rz = lerp(q.rz, p.rz, open)
+        const p = poseAt(d)
+        const k = 1 - open
+        const x = lerp(p.x, -d * 0.11, k)
+        const y = lerp(p.y, d * 0.26 - 0.35, k)
+        const z = lerp(p.z, -Math.abs(d) * 18, k)
+        const rx = lerp(p.rx, 16, k)
+        const ry = lerp(p.ry, -22, k)
+        const rz = lerp(p.rz, -7, k)
+        const sc = lerp(p.s, 1.02, k)
         el.style.transform =
-          `translate3d(calc(-50% + ${(p.x * w).toFixed(1)}px), calc(-50% + ${(p.y * w).toFixed(1)}px), ${p.z.toFixed(1)}px) ` +
-          `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${p.s.toFixed(3)})`
-        const fade = dPos < -3.2 ? Math.max(0, (dPos + 4.2) / 1) : dPos > 2 ? Math.max(0, 3 - dPos) : 1
+          `translate3d(calc(-50% + ${(x * w).toFixed(1)}px), calc(-50% + ${(y * w).toFixed(1)}px), ${z.toFixed(1)}px) ` +
+          `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${sc.toFixed(3)})`
+        const dPos = d
+        const fade = open < 1 ? 1 : dPos < -3.2 ? Math.max(0, (dPos + 4.2) / 1) : dPos > 2 ? Math.max(0, 3 - dPos) : 1
         el.style.opacity = String(born.current || reduced ? fade : 0)
-        el.style.zIndex = String(dPos > 0 ? 200 + Math.round(dPos * 10) : 100 - Math.round(-dPos * 10))
+        el.style.zIndex = String(open < 1 ? 300 + Math.round(d * 10) : dPos > 0 ? 200 + Math.round(dPos * 10) : 100 - Math.round(-dPos * 10))
         // light falls from the front: screens turned away from you get darker
         const shade = el.lastElementChild as HTMLElement | null
         if (shade) shade.style.opacity = String(Math.min(0.6, Math.abs(rx) / 170 + Math.abs(ry) / 200))

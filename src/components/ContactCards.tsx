@@ -45,11 +45,11 @@ export function ContactCards() {
   const narrow = typeof innerWidth !== 'undefined' && innerWidth < 640
   return (
     <div className={`fixed inset-0 z-[170] ${isOpen ? '' : 'pointer-events-none'}`} aria-hidden={!isOpen}>
-      <button type="button" tabIndex={-1} aria-label={c.close} onClick={() => setContactOpen(false)} className={`absolute inset-0 cursor-default bg-black transition-opacity duration-500 ${isOpen ? 'opacity-40' : 'opacity-0'}`} />
+      <button type="button" tabIndex={-1} aria-label={c.close} onClick={() => setContactOpen(false)} className={`absolute inset-0 cursor-default bg-black transition-opacity duration-500 ${isOpen ? 'opacity-10' : 'opacity-0'}`} />
 
       {/* Credits card (behind) */}
       <div
-        className="absolute left-1/2 top-1/2 w-[min(88vw,340px)] bg-[#d9d6cf] p-6 text-[#111] shadow-[0_30px_80px_rgb(0_0_0/0.5)] sm:p-7"
+        className="absolute left-1/2 top-1/2 w-[min(88vw,26vw,400px)] min-w-[290px] bg-[#d9d6cf] p-6 text-[#111] shadow-[0_30px_80px_rgb(0_0_0/0.5)] sm:p-7"
         style={{
           transform: isOpen ? (narrow ? 'translate(-54%, 18%) rotate(-4deg)' : 'translate(-78%, 4%) rotate(-4deg)') : 'translate(-78%, 140vh) rotate(-14deg)',
           transition: `transform 900ms ${ease} ${isOpen ? 120 : 0}ms`,
@@ -74,13 +74,13 @@ export function ContactCards() {
         role="dialog"
         aria-modal="true"
         aria-label={c.hi}
-        className="absolute left-1/2 top-1/2 w-[min(90vw,380px)] bg-[#0b0b0b] p-6 text-snow shadow-[0_30px_90px_rgb(0_0_0/0.7)] ring-1 ring-white/10 sm:p-8"
+        className="absolute left-1/2 top-1/2 w-[min(90vw,26vw,420px)] min-w-[300px] bg-[#0b0b0b] p-6 text-snow shadow-[0_30px_90px_rgb(0_0_0/0.7)] ring-1 ring-white/10 sm:p-8"
         style={{
           transform: isOpen ? (narrow ? 'translate(-50%, -88%) rotate(-2deg)' : 'translate(-38%, -72%) rotate(-2deg)') : 'translate(-38%, 120vh) rotate(8deg)',
           transition: `transform 900ms ${ease}`,
         }}
       >
-        <p className="serif-caps text-[34px] leading-none">{c.hi}</p>
+        <p className="serif-caps text-[clamp(30px,2.6vw,40px)] leading-none">{c.hi}</p>
         <div className="micro mt-7 grid grid-cols-2 gap-x-6 gap-y-6">
           <div>
             <p className="text-snow/45">{c.line}</p>

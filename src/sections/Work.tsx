@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { site } from '../data/site'
 import { useEntries } from '../data/entries'
 import { getLenis } from '../lib/scroll'
@@ -9,11 +8,55 @@ import { navigate } from '../lib/router'
 import { sfx } from '../lib/sound'
 
 /** Scroll distance per screen, as a share of the viewport height. */
-const STEP = 0.5
+const STEP = 0.42
 
 /**
- * Selected work: a pinned stage. Screens float along a curved, slightly twisted ribbon through the centre.
- * Left: facts of the current entry and a big counter. Right: the list of entries. Under the screen: what it shows.
+ * Where a screen sits on the ribbon, by its distance from the current one (d).
+ * Earlier screens (d < 0) climb away to the top right, tilting back; later ones (d > 0)
+ * come toward you at the bottom left, almost edge-on. Values in card widths and degrees.
+ */
+interface Pose {
+  x: number
+  y: number
+  z: number
+  rx: number
+  ry: number
+  rz: number
+  s: number
+}
+const KEYS: [number, Pose][] = [
+  [-4, { x: 1.5, y: -1.62, z: -520, rx: 52, ry: -58, rz: -9, s: 0.6 }],
+  [-3, { x: 1.28, y: -1.45, z: -400, rx: 48, ry: -50, rz: -8, s: 0.7 }],
+  [-2, { x: 0.98, y: -1.22, z: -240, rx: 40, ry: -34, rz: -7, s: 0.84 }],
+  [-1, { x: 0.43, y: -0.93, z: -70, rx: 29, ry: -9, rz: -4, s: 0.96 }],
+  [0, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 }],
+  [1, { x: -0.7, y: 0.98, z: 70, rx: -62, ry: 7, rz: 7, s: 1.14 }],
+  [2, { x: -1.1, y: 1.55, z: 120, rx: -74, ry: 10, rz: 9, s: 1.2 }],
+  [3, { x: -1.4, y: 2.1, z: 160, rx: -84, ry: 12, rz: 10, s: 1.25 }],
+]
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+function poseAt(d: number): Pose {
+  const c = Math.max(KEYS[0][0], Math.min(KEYS[KEYS.length - 1][0], d))
+  let i = 0
+  while (i < KEYS.length - 2 && KEYS[i + 1][0] < c) i++
+  const [d0, p0] = KEYS[i]
+  const [d1, p1] = KEYS[i + 1]
+  const t = (c - d0) / (d1 - d0)
+  const e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
+  return {
+    x: lerp(p0.x, p1.x, e),
+    y: lerp(p0.y, p1.y, e),
+    z: lerp(p0.z, p1.z, e),
+    rx: lerp(p0.rx, p1.rx, e),
+    ry: lerp(p0.ry, p1.ry, e),
+    rz: lerp(p0.rz, p1.rz, e),
+    s: lerp(p0.s, p1.s, e),
+  }
+}
+
+/**
+ * Selected work: a pinned stage. Scrolling moves the screens along a twisted 3D ribbon through the centre.
+ * Left: facts of the current entry and a big counter. Right: the list of entries and the colours of the screen.
  */
 export function Work({ ready }: { ready: boolean }) {
   const { t } = useI18n()
@@ -33,7 +76,13 @@ export function Work({ ready }: { ready: boolean }) {
   const card = cards[Math.min(current, cards.length - 1)]
   const e = card.e
 
-  // Ribbon animation: read scroll, ease toward it, place every screen on a twisted drum
+  // the moment the site was uncovered: the ribbon starts as a tight stack and opens up
+  const born = useRef(0)
+  useEffect(() => {
+    if (ready && !born.current) born.current = performance.now()
+  }, [ready])
+
+  // Ribbon animation: read scroll, ease toward it, place every screen on the ribbon
   useEffect(() => {
     const sec = section.current
     if (!sec) return
@@ -42,39 +91,47 @@ export function Work({ ready }: { ready: boolean }) {
     let pos = 0
     let raf = 0
     let last = -1
-    const loop = () => {
+    const loop = (now: number) => {
       raf = requestAnimationFrame(loop)
       const r = sec.getBoundingClientRect()
       const span = r.height - innerHeight
       const target = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) * (n - 1) : 0
-      pos += (target - pos) * (reduced ? 1 : 0.1)
+      pos += (target - pos) * (reduced ? 1 : 0.09)
       if (Math.abs(target - pos) < 0.0005) pos = target
       if (r.bottom < -50 || r.top > innerHeight + 50) return
 
-      const first = items.current[0]
-      const h = first?.offsetHeight ?? 240
-      const R = h * 1.55
-      const step = (h * 1.2) / R
-      const wide = innerWidth >= 1024
+      // entrance: 0 while hidden, then a tight stack that opens over ~1.4s
+      const age = reduced ? 1 : born.current ? Math.min(1, (now - born.current - 450) / 1700) : 0
+      const open = age <= 0 ? 0 : 1 - (1 - age) ** 3
+      const spread = 0.3 + 0.7 * open
+
+      const w = items.current[0]?.offsetWidth ?? 340
       items.current.forEach((el, i) => {
         if (!el || i >= n) return
-        const d = i - pos
-        const a = d * step
-        if (Math.abs(a) > 1.7) {
+        // the ribbon is a loop: the last screens wait above the first one
+        let d = (((i - pos) % n) + n) % n
+        if (d > n / 2) d -= n
+        const dPos = d * spread
+        if (dPos < -4.2 || dPos > 3) {
           el.style.visibility = 'hidden'
           return
         }
         el.style.visibility = 'visible'
-        const y = R * Math.sin(a)
-        const z = R * (Math.cos(a) - 1)
-        // a gentle zig-zag and twist so the stack feels like loose prints, not a list
-        const sway = Math.sin(i * 1.7) * (wide ? 70 : 18) * Math.min(1, Math.abs(d) + 0.15)
-        const twist = Math.sin(i * 1.3) * 10 * Math.min(1, Math.abs(d))
-        el.style.transform = `translate3d(calc(-50% + ${sway.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), ${z.toFixed(1)}px) rotateX(${(-a).toFixed(4)}rad) rotateY(${twist.toFixed(2)}deg) rotateZ(${(Math.sin(i * 2.1) * 2.2 * Math.min(1, Math.abs(d))).toFixed(2)}deg)`
-        el.style.opacity = String(Math.max(0, Math.min(1, 1.85 - Math.abs(a))))
-        el.style.zIndex = String(100 - Math.round(Math.abs(d) * 4))
+        const p = poseAt(dPos)
+        // while stacked, every screen keeps the lean of its side so the pile reads as a fan
+        const q = open < 1 ? poseAt(Math.sign(d) * Math.min(1.4, Math.abs(d))) : p
+        const rx = lerp(q.rx, p.rx, open)
+        const ry = lerp(q.ry, p.ry, open)
+        const rz = lerp(q.rz, p.rz, open)
+        el.style.transform =
+          `translate3d(calc(-50% + ${(p.x * w).toFixed(1)}px), calc(-50% + ${(p.y * w).toFixed(1)}px), ${p.z.toFixed(1)}px) ` +
+          `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg) scale(${p.s.toFixed(3)})`
+        const fade = dPos < -3.2 ? Math.max(0, (dPos + 4.2) / 1) : dPos > 2 ? Math.max(0, 3 - dPos) : 1
+        el.style.opacity = String(born.current || reduced ? fade : 0)
+        el.style.zIndex = String(dPos > 0 ? 200 + Math.round(dPos * 10) : 100 - Math.round(-dPos * 10))
+        // light falls from the front: screens turned away from you get darker
         const shade = el.lastElementChild as HTMLElement | null
-        if (shade) shade.style.opacity = String(Math.min(0.85, Math.abs(a) * 0.6))
+        if (shade) shade.style.opacity = String(Math.min(0.6, Math.abs(rx) / 170 + Math.abs(ry) / 200))
         el.tabIndex = Math.abs(d) < 0.5 ? 0 : -1
       })
       const idx = Math.round(pos)
@@ -84,7 +141,7 @@ export function Work({ ready }: { ready: boolean }) {
         setCurrent(idx)
       }
     }
-    loop()
+    raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
   }, [cards])
 
@@ -104,7 +161,7 @@ export function Work({ ready }: { ready: boolean }) {
         const near = Math.round(raw)
         if (Math.abs(raw - near) < 0.02) return
         lenis.scrollTo(scrollY + ((near - raw) / (cards.length - 1)) * span, { duration: 0.7 })
-      }, 220)
+      }, 200)
     }
     addEventListener('scroll', onScroll, { passive: true })
     return () => {
@@ -128,9 +185,16 @@ export function Work({ ready }: { ready: boolean }) {
     navigate({ page: 'case', id })
   }
   const open = (i: number) => (i !== current ? goTo(i) : openCase(cards[i].e.id))
+  const palette = usePalette(card.shot.src)
 
   const show = ready ? 'opacity-100' : 'opacity-0'
   const pad = (n: number) => String(n).padStart(2, '0')
+  const facts = [
+    [t.work.role, e.role],
+    [t.work.year, e.year],
+    [t.work.stack, e.stack],
+    [t.work.status, e.status],
+  ].filter(([, v]) => v)
 
   return (
     <section ref={section} aria-label={t.work.selected} className="relative" style={{ height: `calc(100svh + ${(cards.length - 1) * STEP * 100}svh)` }}>
@@ -138,9 +202,9 @@ export function Work({ ready }: { ready: boolean }) {
         {site.name}: {site.role}
       </h1>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {/* Ribbon */}
-        <div className="absolute inset-x-0 top-[8%] bottom-[40%] [perspective:1300px] lg:inset-y-0 lg:left-[var(--rail)] lg:right-[clamp(300px,28vw,420px)]">
-          <div className="absolute left-1/2 top-1/2 h-0 w-0 [transform-style:preserve-3d]">
+        {/* Ribbon: centred on the screen */}
+        <div className="absolute inset-x-0 top-[4%] bottom-[34%] [perspective:1100px] [perspective-origin:50%_45%] lg:inset-0">
+          <div className="absolute left-1/2 top-1/2 h-0 w-0 [transform-style:preserve-3d] lg:top-[50.5%]">
             {cards.map((c, i) => (
               <button
                 key={c.shot.src + i}
@@ -151,139 +215,159 @@ export function Work({ ready }: { ready: boolean }) {
                 onClick={() => open(i)}
                 data-cursor={i === current ? 'open' : undefined}
                 aria-label={`${c.e.title}: ${c.shot.label}`}
-                className="absolute left-0 top-0 block aspect-[16/10] w-[72vw] overflow-hidden bg-navy outline-offset-8 [backface-visibility:hidden] will-change-transform sm:w-[54vw] lg:w-[clamp(300px,25vw,440px)]"
-                style={{ visibility: i < 4 ? 'visible' : 'hidden' }}
+                className="absolute left-0 top-0 block aspect-[5/4] w-[58vw] overflow-hidden bg-navy outline-offset-8 will-change-transform sm:w-[40vw] lg:w-[clamp(260px,23.5vw,420px)]"
+                style={{ visibility: 'hidden', opacity: 0 }}
               >
-                <img src={c.shot.src} alt={c.shot.caption} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="h-full w-full object-cover object-top" />
-                <span className="pointer-events-none absolute inset-0 bg-void" style={{ opacity: 0 }} />
+                <img src={c.shot.src} alt={c.shot.caption} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="h-full w-full object-cover object-top" />
+                <span className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: 0 }} />
               </button>
             ))}
           </div>
-          {/* What this screen shows (desktop) */}
-          <div key={current} className="fade-up micro pointer-events-none absolute inset-x-0 bottom-[7%] mx-auto hidden max-w-[440px] text-center lg:block">
-            <p className="text-snow">
-              <span className="font-mono text-[10px] text-accent">{pad(card.si + 1)}</span> {card.shot.label}
-              {card.shot.meta && <span className="text-snow/45"> · {card.shot.meta}</span>}
-            </p>
-            <p className="mt-1 text-snow/50">{card.shot.caption}</p>
-          </div>
         </div>
 
-        {/* Left column: tagline, facts and counter (desktop) */}
-        <div className={`micro absolute bottom-16 left-[68px] hidden w-[calc(var(--rail)-48px)] transition-opacity duration-700 lg:block ${show}`}>
-          <p className="mb-10 max-w-[230px] text-snow/60">{t.tagline}</p>
-          <dl key={e.id} className="fade-up grid grid-cols-[84px_1fr] gap-x-3 gap-y-2.5">
-            {e.role && (
-              <>
-                <dt className="text-snow/45">{t.work.role}</dt>
-                <dd className="text-snow">{e.role}</dd>
-              </>
-            )}
-            {e.year && (
-              <>
-                <dt className="text-snow/45">{t.work.year}</dt>
-                <dd className="text-snow">{e.year}</dd>
-              </>
-            )}
-            {e.status && (
-              <>
-                <dt className="text-snow/45">{t.work.status}</dt>
-                <dd className="flex items-center gap-1.5 text-snow">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-                  {e.status}
-                </dd>
-              </>
-            )}
-            {e.stack && (
-              <>
-                <dt className="text-snow/45">{t.work.stack}</dt>
-                <dd className="text-snow">{e.stack}</dd>
-              </>
-            )}
+        {/* Facts of the current entry, at mid height (desktop) */}
+        <div key={e.id} className={`blur-in micro absolute left-5 top-[43.5%] hidden w-[min(34vw,470px)] transition-opacity duration-700 lg:block ${show}`}>
+          <dl className="grid grid-cols-[clamp(120px,12.4vw,180px)_1fr] gap-y-[52px]">
+            {facts.map(([k, v], i) => (
+              <div key={k} className={`grid grid-cols-[clamp(50px,4.6vw,66px)_1fr] ${i % 2 ? '' : ''}`}>
+                <dt className="text-snow/45">{k}</dt>
+                <dd className="text-snow">{v}</dd>
+              </div>
+            ))}
           </dl>
-          <div className="mt-12 flex items-end gap-3">
-            <div>
-              <p className="text-snow/45">{t.work.selected}</p>
-              <p key={e.id} className="digit-in mt-1 text-[clamp(110px,10vw,170px)] font-light leading-[0.78] tracking-[-0.06em] tabular-nums">
-                {pad(card.ei + 1)}
-              </p>
-            </div>
-            <p className="pb-2 text-[12px] text-snow/45">/{pad(entries.length)}</p>
-          </div>
-          <p className="mt-4 text-snow/30">{t.work.hint}</p>
         </div>
+
+        {/* Counter, bottom left (desktop) */}
+        <div className={`pointer-events-none absolute bottom-0 left-[clamp(170px,13.4vw,200px)] z-[150] hidden transition-opacity duration-700 lg:block ${show}`}>
+          <div className="relative">
+            <p className="micro absolute -left-[0px] top-[2px] -translate-x-full pr-4 text-snow/45">{t.work.selected}</p>
+            <p key={current} className="blur-in text-[clamp(130px,12.5vw,190px)] font-normal leading-[0.74] tracking-[-0.06em] text-snow tabular-nums [margin-bottom:-0.06em]">
+              {pad(current + 1)}
+            </p>
+            <p className="micro absolute -right-10 top-[2px] text-snow">/{pad(cards.length)}</p>
+          </div>
+        </div>
+        <p className={`micro absolute bottom-5 left-5 hidden text-snow/60 transition-opacity duration-700 lg:block ${show}`}>{t.scroll}</p>
 
         {/* Right column: the list (desktop) */}
-        <div className={`absolute inset-y-0 right-0 hidden w-[clamp(300px,28vw,420px)] [mask-image:linear-gradient(transparent_6%,black_24%,black_76%,transparent_94%)] transition-opacity duration-700 lg:block ${show}`}>
-          <ol className="absolute inset-x-6 top-1/2 transition-transform duration-[900ms] ease-[var(--ease-cine)]" style={{ transform: `translateY(calc(-${card.ei} * 190px - 95px))` }}>
+        <div className={`absolute inset-y-0 right-[calc(10.5vw-20px)] hidden w-[clamp(220px,17vw,260px)] transition-opacity duration-700 lg:block ${show}`}>
+          <ol className="absolute inset-x-0 top-1/2 transition-transform duration-[900ms] ease-[var(--ease-cine)]" style={{ transform: `translateY(calc(-${card.ei} * 147px - 73px))` }}>
             {entries.map((en, i) => {
               const on = i === card.ei
+              const far = Math.abs(i - card.ei)
               return (
-                <li key={en.id} className="h-[190px]">
+                <li key={en.id} className="h-[147px]">
                   <button
                     type="button"
                     onMouseEnter={() => sfx('tick')}
                     onClick={() => (on ? openCase(en.id) : goTo(firstCardOf[i]))}
-                    className={`flex h-full w-full flex-col items-center justify-center text-center transition-[opacity,filter] duration-700 ${on ? 'opacity-100' : 'opacity-25 blur-[1.5px] hover:opacity-60 hover:blur-0'}`}
+                    className="flex h-full w-full flex-col items-center justify-center text-center transition-[opacity,filter] duration-700 hover:!opacity-80 hover:![filter:none]"
+                    style={{ opacity: on ? 1 : Math.max(0.08, 0.32 - far * 0.08), filter: on ? 'none' : `blur(${Math.min(3, far * 1.2)}px)` }}
                     aria-current={on ? 'true' : undefined}
                   >
-                    <span className="micro text-snow/50">{en.kind}</span>
-                    <span className="serif-caps mt-2 text-[clamp(26px,2.2vw,36px)]">{en.title}</span>
-                    <span className="my-3 h-px w-6 bg-snow/30" aria-hidden="true" />
-                    <span className="micro max-w-[270px] text-snow/70">{en.blurb}</span>
+                    <span className="micro text-snow/55">{en.kind}</span>
+                    <span className="serif-caps mt-1.5 text-[24px] leading-none text-snow">{en.title}</span>
+                    <span className="my-2 h-px w-2.5 bg-snow" aria-hidden="true" />
+                    <span className="micro line-clamp-3 text-snow/85">{en.blurb}</span>
                   </button>
                 </li>
               )
             })}
           </ol>
-          <div className="absolute right-5 top-1/2 flex -translate-y-1/2 flex-col gap-1.5" aria-hidden="true">
-            {cards.map((c, i) => (
-              <span key={c.shot.src + i} className={`block h-px transition-all duration-500 ${i === current ? 'w-4 bg-snow' : c.ei === card.ei ? 'w-2 bg-snow/50' : 'w-2 bg-snow/15'}`} />
-            ))}
-          </div>
         </div>
 
-        {/* Actions (desktop) */}
-        <div className={`micro absolute bottom-5 right-5 hidden items-center gap-5 transition-opacity duration-700 lg:flex ${show}`}>
-          <button type="button" onClick={() => openCase(e.id)} className="text-snow underline underline-offset-4 hover:text-accent">
-            {t.work.view}
-          </button>
-          {e.url && (
-            <a href={e.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-snow px-3.5 py-1.5 text-void hover:bg-accent">
-              {t.work.visit} <ArrowUpRight size={12} />
-            </a>
-          )}
+        {/* Colours of the current screen */}
+        <div className={`absolute right-4 top-1/2 hidden -translate-y-1/2 gap-[3px] transition-opacity duration-700 lg:flex ${show}`} aria-hidden="true">
+          {palette.map((c, i) => (
+            <span key={i} className="block h-[11px] w-[11px] transition-colors duration-700" style={{ background: c }} />
+          ))}
         </div>
 
-        {/* Mobile / tablet panel */}
-        <div className={`absolute inset-x-0 bottom-0 px-5 pb-6 transition-opacity duration-700 lg:hidden ${show}`}>
-          <p key={current} className="fade-up micro mb-3 line-clamp-2 text-snow/50">
-            <span className="text-snow">{card.shot.label}</span> · {card.shot.caption}
+        {/* Bottom right (desktop) */}
+        <button
+          type="button"
+          onClick={() => navigate({ page: 'playground' })}
+          className={`micro absolute bottom-5 right-5 hidden items-center gap-1.5 text-snow underline underline-offset-2 transition-opacity duration-700 hover:text-accent lg:flex ${show}`}
+        >
+          ’{String(new Date().getFullYear()).slice(2)} {t.nav.playground.toLowerCase()} <span aria-hidden="true" className="no-underline">▶</span>
+        </button>
+
+        {/* Phone and tablet */}
+        <div className={`pointer-events-none absolute inset-x-0 top-[64px] z-[300] flex items-start justify-center gap-1 transition-opacity duration-700 lg:hidden ${show}`}>
+          <p key={current} className="blur-in text-[clamp(64px,22vw,110px)] font-normal leading-[0.8] tracking-[-0.06em] tabular-nums">
+            {pad(current + 1)}
           </p>
-          <div className="flex items-end justify-between border-t border-line pt-4">
-            <div key={e.id} className="fade-up min-w-0">
-              <p className="micro text-snow/50">{e.kind}</p>
-              <p className="serif-caps mt-1.5 text-[clamp(36px,10vw,56px)]">{e.title}</p>
-            </div>
-            <p className="text-[12px] text-snow/50">
-              <span className="text-snow">{pad(card.ei + 1)}</span>/{pad(entries.length)}
-            </p>
-          </div>
-          <p key={`${e.id}-b`} className="fade-up micro mt-2 max-w-md text-snow/65">
-            {e.blurb}
-          </p>
-          <div className="micro mt-4 flex items-center gap-3">
-            <button type="button" onClick={() => openCase(e.id)} className="rounded-full border border-line px-4 py-2 text-snow">
-              {t.work.view}
+          <p className="micro mt-1 text-snow/60">/{pad(cards.length)}</p>
+        </div>
+        <div className={`absolute inset-x-0 bottom-0 z-[300] px-5 pb-6 text-center transition-opacity duration-700 lg:hidden ${show}`}>
+          <div key={e.id} className="blur-in">
+            <p className="micro text-snow/55">{e.kind}</p>
+            <button type="button" onClick={() => openCase(e.id)} className="serif-caps mt-1.5 text-[clamp(30px,9vw,46px)] leading-none">
+              {e.title}
             </button>
-            {e.url && (
-              <a href={e.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full bg-snow px-4 py-2 text-void">
-                {t.work.visit} <ArrowUpRight size={12} />
-              </a>
-            )}
+            <p className="micro mx-auto mt-3 line-clamp-3 max-w-[300px] text-snow/70">{e.blurb}</p>
+          </div>
+          <div className="mt-4 flex justify-center gap-[3px]" aria-hidden="true">
+            {palette.map((c, i) => (
+              <span key={i} className="block h-[11px] w-[11px] transition-colors duration-700" style={{ background: c }} />
+            ))}
           </div>
         </div>
       </div>
     </section>
   )
+}
+
+/** Three main colours of an image, read from a tiny copy of it. */
+const paletteCache = new Map<string, string[]>()
+const FALLBACK = ['#1d1d1d', '#3a3a3a', '#ff4d2e']
+function usePalette(src: string) {
+  const [colors, setColors] = useState(() => paletteCache.get(src) ?? FALLBACK)
+  useEffect(() => {
+    const hit = paletteCache.get(src)
+    if (hit) {
+      setColors(hit)
+      return
+    }
+    let live = true
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas')
+        c.width = c.height = 32
+        const ctx = c.getContext('2d', { willReadFrequently: true })
+        if (!ctx) return
+        ctx.drawImage(img, 0, 0, 32, 32)
+        const data = ctx.getImageData(0, 0, 32, 32).data
+        const buckets = new Map<string, { n: number; r: number; g: number; b: number }>()
+        for (let i = 0; i < data.length; i += 4) {
+          const key = `${data[i] >> 5}-${data[i + 1] >> 5}-${data[i + 2] >> 5}`
+          const bk = buckets.get(key) ?? { n: 0, r: 0, g: 0, b: 0 }
+          bk.n++
+          bk.r += data[i]
+          bk.g += data[i + 1]
+          bk.b += data[i + 2]
+          buckets.set(key, bk)
+        }
+        const sorted = [...buckets.values()].sort((a, b) => b.n - a.n).map((bk) => [bk.r / bk.n, bk.g / bk.n, bk.b / bk.n])
+        const picked: number[][] = []
+        for (const col of sorted) {
+          if (picked.every((p) => Math.hypot(p[0] - col[0], p[1] - col[1], p[2] - col[2]) > 60)) picked.push(col)
+          if (picked.length === 3) break
+        }
+        while (picked.length < 3) picked.push([40, 40, 40])
+        const out = picked.map(([r, g, b]) => `rgb(${r | 0} ${g | 0} ${b | 0})`)
+        paletteCache.set(src, out)
+        if (live) setColors(out)
+      } catch {
+        /* keep the fallback colours */
+      }
+    }
+    img.src = src
+    return () => {
+      live = false
+    }
+  }, [src])
+  return colors
 }

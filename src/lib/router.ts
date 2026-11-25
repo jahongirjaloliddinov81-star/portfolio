@@ -27,10 +27,12 @@ export function href(r: Route) {
 
 let route: Route = typeof location !== 'undefined' ? parse(location.hash) : { page: 'work' }
 let wipe: 'idle' | 'in' | 'out' = 'idle'
+/** Where the current wipe is heading, so the panel can name it. */
+let pending: Route = route
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
-const WIPE_MS = 650
+const WIPE_MS = 750
 
 function apply(r: Route) {
   route = r
@@ -45,6 +47,7 @@ if (typeof window !== 'undefined') {
   addEventListener('hashchange', () => {
     const next = parse(location.hash)
     if (next.page === route.page && next.id === route.id) return
+    pending = next
     runWipe(() => apply(next))
   })
 }
@@ -82,3 +85,4 @@ const subscribe = (l: () => void) => {
 }
 export const useRoute = () => useSyncExternalStore(subscribe, () => route)
 export const useWipe = () => useSyncExternalStore(subscribe, () => wipe)
+export const usePending = () => useSyncExternalStore(subscribe, () => pending)

@@ -6,15 +6,18 @@ import { Work } from './sections/Work'
 import { CaseStudy } from './sections/CaseStudy'
 import { About } from './sections/About'
 import { Playground } from './sections/Playground'
-import { Contact } from './sections/Contact'
+import { ContactCards, setContactOpen } from './components/ContactCards'
 import { initSmoothScroll, ScrollTrigger } from './lib/scroll'
 import { useI18n } from './lib/i18n'
-import { useRoute, useWipe } from './lib/router'
+import { usePending, useRoute, useWipe } from './lib/router'
+import { useEntries } from './data/entries'
 
 export default function App() {
   const { t } = useI18n()
   const [ready, setReady] = useState(false)
-  const done = useCallback(() => setReady(true), [])
+  const [introGone, setIntroGone] = useState(false)
+  const reveal = useCallback(() => setReady(true), [])
+  const done = useCallback(() => setIntroGone(true), [])
   const route = useRoute()
   const wipe = useWipe()
 
@@ -24,27 +27,35 @@ export default function App() {
     ScrollTrigger.refresh()
   }, [ready])
 
-  const label = route.page === 'case' ? t.nav.work : t.nav[route.page]
+  const pending = usePending()
+  const entries = useEntries()
+  // the wipe names where you are going: a project's title, or the page
+  const label = pending.page === 'case' ? (entries.find((e) => e.id === pending.id)?.title ?? t.nav.work) : t.nav[pending.page]
+
+  // contact is a pair of cards over the work page, also when opened from a link
+  useEffect(() => {
+    if (route.page === 'contact' && ready) setContactOpen(true)
+  }, [route.page, ready])
 
   return (
     <>
-      {!ready && <Intro onDone={done} />}
+      {!introGone && <Intro onReveal={reveal} onDone={done} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-void">
         {t.skip}
       </a>
       <Cursor />
       <Chrome ready={ready} />
       <main id="main" key={route.page + (route.id ?? '')} className="relative z-[1]">
-        {route.page === 'work' && <Work ready={ready} />}
+        {(route.page === 'work' || route.page === 'contact') && <Work ready={ready} />}
         {route.page === 'case' && route.id && <CaseStudy id={route.id} />}
         {route.page === 'about' && <About />}
         {route.page === 'playground' && <Playground />}
-        {route.page === 'contact' && <Contact />}
       </main>
       {/* page wipe */}
-      <div data-state={wipe} className="wipe pointer-events-none fixed inset-0 z-[180] flex items-center justify-center bg-[#151515]" aria-hidden="true">
-        <span className="serif-caps text-[clamp(64px,12vw,200px)] text-accent">{label}</span>
+      <div data-state={wipe} className="wipe pointer-events-none fixed inset-0 z-[180] flex items-center justify-center bg-black" aria-hidden="true">
+        <span className="wipe-label serif-caps text-[clamp(30px,3.2vw,48px)] text-snow">{label}</span>
       </div>
+      <ContactCards />
       <div className="grain-overlay pointer-events-none fixed inset-0 z-[150]" aria-hidden="true" />
     </>
   )

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { isTouch, prefersReducedMotion } from '../lib/env'
 import { sfx } from '../lib/sound'
+import { useI18n } from '../lib/i18n'
 
 /**
  * Front-facing portrait of the same character as the intro.
@@ -33,18 +34,21 @@ const icons: { x: number; y: number; r: number; el: ReactElement }[] = [
   { x: -120, y: -230, r: 6, el: (<g><ellipse cx={0} cy={-14} rx={20} ry={7} {...s} fill={INK} /><path d="M-20 -14 V14 a20 7 0 0 0 40 0 V-14" {...s} /><path d="M-20 0 a20 7 0 0 0 40 0" {...s} stroke={CAP} /></g>) },
 ]
 
-export function HeadPortrait({ className = '' }: { className?: string }) {
+export function HeadPortrait({ className = '', still = false }: { className?: string; still?: boolean }) {
+  const { t } = useI18n()
   const ref = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
+  // a little black note follows the pointer before the head opens
+  const [tip, setTip] = useState<{ x: number; y: number } | null>(null)
 
   // Touch screens have no hover: open when it comes into view, close when it leaves
   useEffect(() => {
     const el = ref.current
-    if (!el || !isTouch()) return
+    if (!el || still || !isTouch()) return
     const io = new IntersectionObserver(([e]) => setOpen(e.intersectionRatio > 0.6), { threshold: [0, 0.6, 1] })
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [still])
 
   const toggle = (v: boolean) => {
     if (v && !open) sfx('click')
@@ -53,7 +57,28 @@ export function HeadPortrait({ className = '' }: { className?: string }) {
   const reduced = prefersReducedMotion()
 
   return (
-    <div ref={ref} className={className} onMouseEnter={() => toggle(true)} onMouseLeave={() => toggle(false)} onClick={() => toggle(!open)}>
+    <div
+      ref={ref}
+      className={`relative ${className}`}
+      onMouseMove={still ? undefined : (e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        setTip({ x: e.clientX - r.left, y: e.clientY - r.top })
+      }}
+      onMouseLeave={still ? undefined : () => {
+        setTip(null)
+        toggle(false)
+      }}
+      onClick={still ? undefined : () => toggle(!open)}
+    >
+      {tip && !open && (
+        <span
+          className="pointer-events-none absolute z-10 w-[150px] -translate-x-full -translate-y-full bg-black px-2.5 py-2 text-[12px] font-medium uppercase leading-[1.1] text-snow ring-1 ring-white/15"
+          style={{ left: tip.x - 10, top: tip.y - 10 }}
+          aria-hidden="true"
+        >
+          {t.cards.head}
+        </span>
+      )}
       <svg viewBox="-260 -300 520 560" className="h-full w-full overflow-visible" role="img" aria-label="Illustrated portrait of Jahongir">
         {/* things that fly out */}
         {icons.map((ic, i) => (

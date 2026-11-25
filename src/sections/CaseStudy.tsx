@@ -29,8 +29,37 @@ export function CaseStudy({ id }: { id: string }) {
       { rootMargin: '-45% 0px -50% 0px' },
     )
     shots.current.forEach((el) => el && io.observe(el))
-    return () => io.disconnect()
+    // screens arrive out of focus and sharpen as they come into view
+    const sharpen = new IntersectionObserver(
+      (list) => list.forEach((en) => en.isIntersecting && en.target.classList.add('is-in')),
+      { rootMargin: '0px 0px -12% 0px' },
+    )
+    shots.current.forEach((el) => el && sharpen.observe(el))
+    return () => {
+      io.disconnect()
+      sharpen.disconnect()
+    }
   }, [e.id])
+
+  // reaching the end opens the next project, the way turning a page would
+  const nextRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const el = nextRef.current
+    if (!el || next.id === e.id) return
+    let timer = 0
+    const io = new IntersectionObserver(
+      ([en]) => {
+        clearTimeout(timer)
+        if (en.intersectionRatio > 0.95) timer = window.setTimeout(() => navigate({ page: 'case', id: next.id }), 700)
+      },
+      { threshold: [0, 0.95, 1] },
+    )
+    io.observe(el)
+    return () => {
+      clearTimeout(timer)
+      io.disconnect()
+    }
+  }, [e.id, next.id])
 
   const jump = (i: number) => {
     const el = shots.current[i]
@@ -87,7 +116,7 @@ export function CaseStudy({ id }: { id: string }) {
                   shots.current[i] = el
                 }}
                 data-i={i}
-                className="mb-16"
+                className="shot-in mb-16"
               >
                 <div className={`overflow-hidden border border-line bg-navy ${tall ? 'mx-auto max-w-[360px]' : ''}`}>
                   <img src={s.src} alt={s.caption} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" className="w-full" />
@@ -132,17 +161,16 @@ export function CaseStudy({ id }: { id: string }) {
 
           {next.id !== e.id && (
             <button
+              ref={nextRef}
               type="button"
               onClick={() => {
                 sfx('click')
                 navigate({ page: 'case', id: next.id })
               }}
-              className="group mt-24 block w-full border-t border-line pt-8 text-left"
+              className="group mt-24 flex min-h-[78svh] w-full flex-col items-center justify-center text-center"
             >
-              <span className="micro text-snow/45">{c.next}</span>
-              <span className="serif-caps mt-3 flex items-center justify-between text-[clamp(48px,8vw,120px)] transition-colors group-hover:text-accent">
-                {next.title} <ArrowRight className="h-[0.4em] w-[0.4em]" />
-              </span>
+              <span className="micro text-snow/55">{c.next}</span>
+              <span className="serif-caps mt-4 text-[clamp(48px,7vw,110px)] leading-[0.9] text-accent transition-transform duration-500 group-hover:scale-[1.03]">{next.title}</span>
             </button>
           )}
         </div>

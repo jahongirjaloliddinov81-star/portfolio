@@ -7,6 +7,8 @@ import { isSoundOn, onSoundChange, setSound, sfx } from '../lib/sound'
 import { LANGS, useI18n } from '../lib/i18n'
 import { prefersReducedMotion } from '../lib/env'
 import { Assistant } from './Assistant'
+import { setContactOpen } from './ContactCards'
+import { HeadPortrait } from './HeadPortrait'
 
 export const sections = ['work', 'about', 'playground', 'contact'] as const
 type SectionId = (typeof sections)[number]
@@ -86,39 +88,6 @@ function SoundSwitch() {
   )
 }
 
-function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t } = useI18n()
-  useEffect(() => {
-    if (!open) return
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    addEventListener('keydown', k)
-    return () => removeEventListener('keydown', k)
-  }, [open, onClose])
-  return (
-    <div
-      role="dialog"
-      aria-label={t.credits.title}
-      aria-hidden={!open}
-      className={`micro fixed bottom-0 left-0 z-[95] w-full border-t border-line bg-void p-5 transition-transform duration-700 ease-[var(--ease-cine)] sm:w-[420px] sm:border-r ${open ? 'translate-y-0' : 'pointer-events-none translate-y-full'}`}
-    >
-      <div className="mb-5 flex items-center justify-between">
-        <p className="serif-caps text-[28px] text-accent">{t.credits.title}</p>
-        <button type="button" onClick={onClose} tabIndex={open ? 0 : -1} className="text-snow">
-          {t.close}
-        </button>
-      </div>
-      <dl className="grid grid-cols-[130px_1fr] gap-y-2">
-        {t.credits.rows.map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="text-snow/45">{k}</dt>
-            <dd className="text-snow">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  )
-}
-
 function Clock() {
   const { t } = useI18n()
   const fmt = () =>
@@ -157,6 +126,7 @@ function LangSwitch({ className = '' }: { className?: string }) {
 export function Chrome({ ready }: { ready: boolean }) {
   const { t } = useI18n()
   const active = useActiveSection()
+  const isCase = useRoute().page === 'case'
   const [menu, setMenu] = useState(false)
   const [ai, setAi] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -182,11 +152,11 @@ export function Chrome({ ready }: { ready: boolean }) {
     }
   }, [menu])
 
-  const [credits, setCredits] = useState(false)
   const go = (id: SectionId) => {
     setMenu(false)
     sfx('click')
-    navigate({ page: id })
+    if (id === 'contact') setContactOpen(true)
+    else navigate({ page: id })
   }
 
   const show = ready ? 'opacity-100' : 'opacity-0'
@@ -203,71 +173,86 @@ export function Chrome({ ready }: { ready: boolean }) {
         aria-label={`${site.name}, back to the start`}
         className={`fixed left-5 top-5 z-50 hidden transition-opacity duration-700 lg:block ${show}`}
       >
-        <span className="block whitespace-nowrap text-[28px] font-bold uppercase leading-none tracking-[-0.03em] text-snow [writing-mode:vertical-rl] rotate-180">
-          Jahongir<sup className="text-[11px] text-accent">®</sup>
+        <span className="flex items-start gap-1.5">
+          {active !== 'work' && (
+            <span className="block h-[92px] w-[52px] overflow-hidden border border-snow/80 bg-void" aria-hidden="true">
+              <HeadPortrait className="-ml-[18px] -mt-[2px] aspect-[520/560] w-[88px]" still />
+            </span>
+          )}
+          <span className="block whitespace-nowrap text-[30px] font-bold uppercase leading-none tracking-[-0.03em] text-snow [writing-mode:vertical-rl] rotate-180">
+            Jahongir<sup className="text-[11px] text-accent">©</sup>
+          </span>
+          <span className="block whitespace-nowrap text-[8px] font-medium uppercase leading-[1.25] tracking-[0.02em] text-snow/60 [writing-mode:vertical-rl] rotate-180">
+            copyright {new Date().getFullYear()}
+            <br />
+            {t.city}, uz
+            <br />
+            +998
+          </span>
         </span>
       </a>
-      <div className={`micro fixed bottom-5 left-5 z-50 hidden flex-col items-start gap-1 text-snow/40 transition-opacity duration-700 lg:flex ${show}`}>
-        <button type="button" onClick={() => setCredits(true)} className="text-snow/60 hover:text-snow">
-          {t.credits.open}
-        </button>
-        <span className="font-mono text-[10px]">©{new Date().getFullYear()}</span>
-      </div>
-      <Credits open={credits} onClose={() => setCredits(false)} />
 
       {/* Soft fade so content scrolling under the top bar stays out of the way */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-20 bg-gradient-to-b from-void via-void/90 to-transparent lg:h-24" aria-hidden="true" />
 
       {/* Top bar */}
-      <header className={`micro pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-start justify-between px-5 pt-5 transition-opacity duration-700 lg:pl-[calc(20px+48px)] ${show}`}>
-        {/* Mobile wordmark */}
-        <a
-          href="#/work"
-          onClick={(e) => {
-            e.preventDefault()
-            go('work')
-          }}
-          className="pointer-events-auto text-[20px] font-bold uppercase leading-none tracking-[-0.03em] text-snow lg:hidden"
-        >
-          Jahongir<sup className="ml-0.5 text-[9px] text-accent">®</sup>
-        </a>
-
-        {/* Desktop menu column */}
-        <div className="pointer-events-auto hidden lg:block">
-          <p className="text-snow/45">{t.menu}</p>
-          <nav aria-label="Main" className="mt-4 flex flex-col">
-            {sections.map((id) => (
-              <ScrambleLink key={id} label={t.nav[id]} active={active === id} onClick={() => go(id)} onHover={() => sfx('tick')} className="menu-item text-[22px] xl:text-[24px]" />
-            ))}
-          </nav>
-        </div>
-
-        <div className="hidden items-center gap-2 text-snow/45 md:flex">
-          <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
-            <span className="absolute inset-0 rounded-full bg-emerald-400 [animation:pulse-dot_2s_ease-in-out_infinite]" />
-          </span>
-          <span className="text-snow">{t.online}</span>
-          <span>·</span>
-          <Clock />
-          <span>·</span>
-          <span>{t.worldwide}</span>
-        </div>
-
-        <div className="pointer-events-auto flex items-center gap-5">
-          <span className="hidden lg:inline-flex">
-            <SoundSwitch />
-          </span>
-          <LangSwitch className="hidden sm:flex" />
-          <button type="button" onClick={() => setAi((o) => !o)} aria-expanded={ai} className="hidden text-snow hover:text-accent sm:block">
-            {ai ? t.closeAi : t.askAi}
+      <header className={`micro pointer-events-none fixed inset-x-0 top-0 z-[60] px-5 pt-5 transition-opacity duration-700 ${show}`}>
+        {/* Phone: menu bars, centred wordmark, languages */}
+        <div className="flex items-center justify-between lg:hidden">
+          <button type="button" onClick={() => setMenu(true)} className="pointer-events-auto flex h-8 w-8 flex-col justify-center gap-[5px]" aria-label={t.menu} aria-controls="mobile-menu" aria-expanded={menu}>
+            <span className="block h-[1.5px] w-6 bg-snow" />
+            <span className="block h-[1.5px] w-6 bg-snow" />
           </button>
-          <span className="hidden text-snow/45 xl:inline">{t.inquiries}</span>
-          <a href={site.contact.github} target="_blank" rel="noopener noreferrer" className="hidden items-center gap-1 text-snow underline underline-offset-4 hover:text-accent lg:inline-flex">
-            GitHub <ArrowUpRight size={11} />
+          <a
+            href="#/work"
+            onClick={(e) => {
+              e.preventDefault()
+              go('work')
+            }}
+            className="pointer-events-auto absolute left-1/2 top-6 -translate-x-1/2 text-[20px] font-bold uppercase leading-none tracking-[-0.03em] text-snow"
+          >
+            Jahongir<sup className="ml-0.5 text-[9px] text-accent">©</sup>
           </a>
-          <button type="button" onClick={() => setMenu(true)} className="text-snow lg:hidden" aria-controls="mobile-menu" aria-expanded={menu}>
-            {t.menu}
-          </button>
+          <LangSwitch className="pointer-events-auto" />
+        </div>
+
+        {/* Desktop: columns placed across the width */}
+        <div className="relative hidden lg:block">
+          <div className="pointer-events-auto absolute left-[clamp(170px,13.5vw,200px)] top-0">
+            <p className="text-snow/45">{t.menu}</p>
+            <nav aria-label="Main" className="mt-3 flex flex-col">
+              {sections.map((id) => (
+                <ScrambleLink key={id} label={t.nav[id]} active={active === id} onClick={() => go(id)} onHover={() => sfx('tick')} className="menu-item text-[22px] leading-[1.02]" />
+              ))}
+            </nav>
+          </div>
+          <div className="pointer-events-auto absolute left-[38.5%] top-0">
+            <SoundSwitch />
+          </div>
+          <div className="absolute left-[50.5%] top-0 leading-[1.35]">
+            <p className="text-snow/45">{t.worldwide}</p>
+            <p className="text-snow">
+              <Clock />
+            </p>
+          </div>
+          <div className="pointer-events-auto absolute right-0 top-0 flex items-start gap-8">
+            <LangSwitch />
+            <button type="button" onClick={() => setAi((o) => !o)} aria-expanded={ai} className="text-snow hover:text-accent">
+              {ai ? t.closeAi : t.askAi}
+            </button>
+            <div className="text-right leading-[1.35]">
+              <p className="text-snow/45">{t.inquiries}</p>
+              {site.contact.email ? (
+                <a href={`mailto:${site.contact.email}`} className="text-snow hover:text-accent">
+                  {site.contact.email}
+                </a>
+              ) : (
+                <a href={site.contact.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-snow hover:text-accent">
+                  GitHub <ArrowUpRight size={11} />
+                </a>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
@@ -275,7 +260,7 @@ export function Chrome({ ready }: { ready: boolean }) {
       <button
         type="button"
         onClick={() => (progress > 95 ? navigate({ page: 'work' }) : undefined)}
-        className={`micro fixed bottom-5 z-50 hidden items-center gap-3 text-snow/45 transition-opacity duration-700 lg:flex ${show}`}
+        className={`micro fixed bottom-5 z-50 hidden items-center gap-3 text-snow/45 transition-opacity duration-700 ${active === 'work' && !isCase ? '' : 'lg:flex'} ${show}`}
         style={{ left: 'calc(20px + 48px)' }}
         aria-label={progress > 95 ? t.backTop : t.scroll}
         tabIndex={progress > 95 ? 0 : -1}

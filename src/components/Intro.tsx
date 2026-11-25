@@ -9,7 +9,7 @@ import { Walker, STRIDE, type WalkerApi } from './Walker'
  * leans into the wall and pushes it off to the right, uncovering the name.
  * Then the whole scene lifts away to show the site. Click, tap or press a key to skip.
  */
-export function Intro({ onDone }: { onDone: () => void }) {
+export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
   const { t } = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const wall = useRef<HTMLDivElement>(null)
@@ -26,9 +26,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
       done.current = true
       onDone()
     }
-    const leave = (ms = 900) => {
+    // the site comes down from the top like a curtain over the name
+    const leave = (ms = 1100) => {
+      onReveal()
       el.style.transition = `clip-path ${ms}ms cubic-bezier(0.7,0,0.2,1)`
-      el.style.clipPath = 'inset(0 0 100% 0)'
+      el.style.clipPath = 'inset(100% 0 0 0)'
       setTimeout(finish, ms)
     }
     if (prefersReducedMotion()) {
@@ -46,7 +48,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
     let shown = 0
     const W = () => innerWidth
     const s = () => Math.min(1.4, Math.max(0.6, innerHeight / 720))
-    const T = 3600 // push duration
+    const T = 3000 // push duration
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       if (!start) start = now
@@ -71,7 +73,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
         ended = true
         setLog(3)
         cancelAnimationFrame(raf)
-        setTimeout(() => leave(), 700)
+        setTimeout(() => leave(), 900)
       }
     }
     const kick = setTimeout(() => {
@@ -94,10 +96,10 @@ export function Intro({ onDone }: { onDone: () => void }) {
       removeEventListener('keydown', skip)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onDone])
+  }, [onDone, onReveal])
 
   return (
-    <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#111]" style={{ clipPath: 'inset(0 0 0% 0)' }} role="status" aria-label="Loading">
+    <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#111]" style={{ clipPath: 'inset(0% 0 0 0)' }} role="status" aria-label="Loading">
       {/* what the wall uncovers */}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-5">
         <div className="serif-caps text-center text-[clamp(72px,16vw,250px)] leading-[0.8] text-accent">

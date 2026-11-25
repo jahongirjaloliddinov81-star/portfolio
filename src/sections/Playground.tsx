@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
 import { useEntries, type Entry, type Shot } from '../data/entries'
 import { useI18n } from '../lib/i18n'
 import { navigate } from '../lib/router'
@@ -157,7 +157,7 @@ function Lightbox({ tiles, index, onIndex, onClose }: { tiles: Tile[]; index: nu
     }
   })
   return (
-    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fixed inset-0 z-[120] flex flex-col bg-void/95 backdrop-blur-md" data-lenis-prevent>
+    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fade-up fixed inset-0 z-[120] flex flex-col bg-[#1c1c1c]/90 backdrop-blur-sm" data-lenis-prevent>
       <div className="micro flex items-center justify-between px-5 py-4">
         <span className="text-snow/50">
           {String(index + 1).padStart(2, '0')} / {String(tiles.length).padStart(2, '0')}
@@ -167,12 +167,12 @@ function Lightbox({ tiles, index, onIndex, onClose }: { tiles: Tile[]; index: nu
         </button>
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-5">
-        <img key={tile.shot.src} src={tile.shot.src} alt={tile.shot.caption} className="fade-up max-h-full max-w-full object-contain" />
-        <button type="button" onClick={() => go(-1)} aria-label="Previous" className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-void/60 text-snow">
-          <ArrowLeft size={16} />
+        <img key={tile.shot.src} src={tile.shot.src} alt={tile.shot.caption} className="blur-in max-h-full max-w-[min(100%,1100px)] object-contain shadow-[0_30px_80px_rgb(0_0_0/0.6)]" />
+        <button type="button" onClick={() => go(-1)} className="micro absolute left-5 top-1/2 -translate-y-1/2 py-4 pr-6 text-snow/70 hover:text-snow">
+          {t.cards.prev}
         </button>
-        <button type="button" onClick={() => go(1)} aria-label="Next" className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-void/60 text-snow">
-          <ArrowRight size={16} />
+        <button type="button" onClick={() => go(1)} className="micro absolute right-5 top-1/2 -translate-y-1/2 py-4 pl-6 text-snow/70 hover:text-snow">
+          {t.cards.next}
         </button>
       </div>
       <div className="micro flex flex-wrap items-end justify-between gap-4 px-5 py-5">

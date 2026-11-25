@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/env'
 import { useI18n } from '../lib/i18n'
 import { sfx } from '../lib/sound'
-import { RIGS, drawPose, loadRigs, type Pose } from '../lib/puppet'
+import { PUSH, drawFrame, loadSheets } from '../lib/sprites'
 
 /** The word the wall uncovers. */
 export const INTRO_WORD = 'zrVrix'
@@ -58,10 +58,11 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     fit()
     addEventListener('resize', fit)
 
-    // one scale for every drawing (they come from the same sheet): standing height = 46% of the screen
-    const u = () => Math.min((H * 0.46) / 483, (W * 0.55) / 387) // narrow phones: keep him to about half the width
-    const ground = () => H * 0.7 // where the ankles meet the floor
-    const push = RIGS.push
+    // his own drawn push frames: about 38% of the screen tall like the reference (feet at 70%),
+    // and no more than about half the width on a narrow phone
+    const PW = 320 // widest push frame, sheet px
+    const u = () => Math.min((H * 0.38) / 290, (W * 0.55) / PW)
+    const ground = () => H * 0.7 // floor line
 
     // ---- timeline, measured frame by frame from the reference recording (seconds since the wall
     // starts to give → where its left edge is, as a share of the screen width). He is pushing from
@@ -92,7 +93,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       [2.75, 0.847],
       [2.85, 0.985],
     ]
-    const OFF = () => W + push.w * u() + 40 // wall edge once he is fully off-screen too
+    const OFF = () => W + PW * u() + 40 // wall edge once he is fully off-screen too
     const PUSH_T = 3.0
     const HOLD = 1.6 // the word on its own before the site drops over it
     const edgeAt = (t: number) => {
@@ -107,32 +108,20 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       return vl * W + k * (OFF() - vl * W)
     }
 
-    // while the wall gives he drives it with steps (the back foot swings up under him and reaches
-    // back again); while it holds he braces on planted feet and strains, with sweat and sparkles
-    let stepAcc = 0
+    // the drawn frames go from just stepped in (0) to the deepest lean (3) with the feet planted, so
+    // as the wall gives he leans 0→3 and then steps in again (back to 0); while it holds he stays
+    // in the deepest lean, trembling, with sweat and a sparkle
+    let phase = 0
     let lastEdge = 0
     let strainLvl = 0
-    const pushPose = (dx: number, dt: number, t: number): { pose: Pose; shake: number; strain: number } => {
-      const speed = dx / dt / W // screen widths per second
+    const CYCLE = 220 // sheet px of wall travel per lean-and-step
+    const pushFrame = (dx: number, dt: number) => {
+      const speed = dx / dt / W
       const moving = speed > 0.04
-      if (moving) stepAcc += dx / u() / 240
-      else if (stepAcc % 1 > 0.001) stepAcc = Math.min(Math.floor(stepAcc) + 1, stepAcc + dt * 4) // land the step, then plant
-      const n = Math.floor(stepAcc)
-      const k = Math.sin(Math.PI * (stepAcc - n))
-      const backStep = n % 2 === 0 // alternate: back foot comes through, then the front foot re-plants
+      if (moving) phase += (dx / u() / CYCLE) * 4
+      else if (Math.floor(phase) % 4 !== 3) phase = Math.min(Math.floor(phase) + 1, phase + dt * 10) // lean in, then hold
       strainLvl += ((moving ? 0 : 1) - strainLvl) * Math.min(1, dt * 6)
-      return {
-        pose: {
-          rig: 'push',
-          back: backStep ? -24 * k : 0,
-          backKnee: backStep ? 34 * k : 0,
-          front: backStep ? 0 : -10 * k,
-          frontKnee: backStep ? 0 : 26 * k,
-          body: strainLvl * Math.sin(t * 23) * 0.5 - (moving ? 1.4 : 0) + 0.8 * k,
-        },
-        shake: strainLvl * Math.sin(t * 71) * 1.2,
-        strain: strainLvl,
-      }
+      return { f: PUSH.frames[((Math.floor(phase) % 4) + 4) % 4], strain: strainLvl }
     }
 
     // sweat drops and effort sparkles by his face while he strains (sprite coordinates)
@@ -146,7 +135,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       ctx.strokeStyle = '#111'
       ctx.fillStyle = '#ffffff'
       // two drops that pop out and slide off, on a loop
-      for (const [dx0, dy0, ph] of [[338, 26, 0], [326, 4, 0.5]] as const) {
+      for (const [dx0, dy0, ph] of [[30, 22, 0], [20, 2, 0.5]] as const) {
         const c = (t * 1.6 + ph) % 1
         const x = dx0 + c * 10
         const y = dy0 - 6 + c * 14
@@ -160,8 +149,8 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       }
       // a little four-point sparkle that blinks above his head
       const sp = 0.5 + 0.5 * Math.sin(t * 13)
-      const sx = 248
-      const sy = -6
+      const sx = -26
+      const sy = -4
       const L = 4 + 6 * sp
       ctx.lineWidth = 2.4
       ctx.beginPath()
@@ -193,11 +182,11 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       const dx = wallX - (lastEdge || wallX)
       lastEdge = wallX
       if (t < PUSH_T) {
-        const { pose, shake, strain } = pushPose(Math.max(0, dx), dt, t)
-        const bx = wallX - push.w * U + shake
-        const by = G - push.back.ankle[1] * U
-        drawPose(ctx, pose, bx, by, U)
-        effort(bx, by, U, t, strain)
+        const { f, strain } = pushFrame(Math.max(0, dx), dt)
+        const shake = strain * Math.sin(t * 71) * 1.2
+        drawFrame(ctx, PUSH.src, f, wallX + shake, G, U)
+        // effects are placed relative to the centre of his head (top of the frame)
+        effort(wallX + shake + (f.hx - f.ax) * U, G - f.ay * U, U, t, strain)
       }
       if (wall.current) wall.current.style.transform = `translateX(${wallX.toFixed(1)}px)`
 
@@ -210,7 +199,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       }
     }
     let kick = 0
-    loadRigs().then(() => {
+    loadSheets().then(() => {
       if (ended) return
       kick = window.setTimeout(() => {
         sfx('whoosh')

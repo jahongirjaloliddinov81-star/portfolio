@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { prefersReducedMotion } from '../lib/env'
-import { RIGS, drawPose, loadRigs, walkAt } from '../lib/puppet'
+import { SHEET_STAND, WALK, drawFrame, loadSheets } from '../lib/sprites'
 
 /**
  * Jahongir's character, cut out of his own character sheet (public/boy/*.webp).
@@ -88,8 +88,9 @@ export function Boy({
 }
 
 /**
- * Walks across its box for real: the cut-out puppet steps with planted feet (see lib/puppet),
- * enters on the left, leaves on the right, and comes round again.
+ * Walks across its box frame by frame, using the walk cycle from Jahongir's own drawing sheet
+ * (two steps that loop). The head moves forward at an even pace so the stride matches the drawings.
+ * Enters on the left, leaves on the right, and comes round again.
  */
 export function WalkingBoy({ height, className = '', rim = true }: { height: number; className?: string; rim?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -97,7 +98,7 @@ export function WalkingBoy({ height, className = '', rim = true }: { height: num
     const cv = ref.current
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
-    const u = height / POSES.stand[1]
+    const u = height / SHEET_STAND
     const dpr = Math.min(2, devicePixelRatio || 1)
     let W = 0
     const fit = () => {
@@ -108,8 +109,10 @@ export function WalkingBoy({ height, className = '', rim = true }: { height: num
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(cv)
-    const STEP = 0.36 // seconds per step: an unhurried stroll
-    const startPlant = -RIGS.walk2.w // begins just off the left edge
+    const FRAME = 0.075 // seconds per drawing: an unhurried stroll
+    const N = WALK.frames.length
+    const perFrame = WALK.stride / N // sheet px the head moves per drawing
+    const startX = -120 // head starts just off the left edge (sheet px)
     let t = 0
     let last = 0
     let raf = 0
@@ -121,17 +124,18 @@ export function WalkingBoy({ height, className = '', rim = true }: { height: num
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0
       last = now
       if (!visible) return
-      if (!prefersReducedMotion()) t += dt / STEP
-      let f = walkAt(startPlant, t).frame(height * 0.97 / u - 36)
-      if (f.x * u > W + 20) {
+      if (!prefersReducedMotion()) t += dt / FRAME
+      let x = (startX + t * perFrame) * u
+      if (x > W + 120 * u) {
         t = 0
-        f = walkAt(startPlant, 0).frame(height * 0.97 / u - 36)
+        x = startX * u
       }
+      const f = WALK.frames[Math.floor(t) % N]
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, height * 1.04)
-      drawPose(ctx, f.pose, f.x * u, f.y * u, u)
+      drawFrame(ctx, WALK.src, f, x, height * 1.0, u)
     }
-    loadRigs().then(() => (raf = requestAnimationFrame(draw)))
+    loadSheets().then(() => (raf = requestAnimationFrame(draw)))
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()

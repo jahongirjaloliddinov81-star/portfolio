@@ -70,10 +70,10 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     // goes with it, still pushing.
     const KEYS: [number, number][] = [
       [0, 0],
-      [0.05, 0.03],
-      [0.15, 0.09],
-      [0.25, 0.24],
-      [0.35, 0.284],
+      [0.02, 0.03],
+      [0.1, 0.092],
+      [0.2, 0.24],
+      [0.3, 0.286],
       [0.45, 0.299],
       [0.75, 0.3],
       [0.85, 0.325],
@@ -82,7 +82,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       [1.15, 0.547],
       [1.25, 0.594],
       [1.35, 0.599],
-      [2.0, 0.603],
+      [1.9, 0.603],
       [2.15, 0.613],
       [2.25, 0.629],
       [2.35, 0.64],

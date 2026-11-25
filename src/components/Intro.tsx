@@ -59,8 +59,8 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     addEventListener('resize', fit)
 
     // one scale for every drawing (they come from the same sheet): standing height = 46% of the screen
-    const u = () => (H * 0.46) / 483
-    const ground = () => H * 0.76 // where the ankles meet the floor
+    const u = () => Math.min((H * 0.46) / 483, (W * 0.55) / 387) // narrow phones: keep him to about half the width
+    const ground = () => H * 0.7 // where the ankles meet the floor
     const push = RIGS.push
 
     // ---- timeline, measured frame by frame from the reference recording (seconds since the wall
@@ -240,7 +240,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#efeeea]" style={{ clipPath: 'inset(0% 0 0 0)' }} role="status" aria-label="Loading">
       {/* what the wall uncovers */}
       <div className="absolute inset-0 flex items-center justify-center px-5">
-        <p className="text-center font-[family-name:var(--font-display)] text-[clamp(72px,22vh,240px)] leading-none tracking-[-0.02em] text-accent">{INTRO_WORD}</p>
+        <p className="text-center font-[family-name:var(--font-display)] text-[min(30vh,25vw)] leading-none tracking-[-0.02em] text-accent">{INTRO_WORD}</p>
       </div>
       <div className="grain-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
 

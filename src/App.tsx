@@ -14,7 +14,9 @@ import { useRoute, useWipe } from './lib/router'
 export default function App() {
   const { t } = useI18n()
   const [ready, setReady] = useState(false)
-  const done = useCallback(() => setReady(true), [])
+  const [introGone, setIntroGone] = useState(false)
+  const reveal = useCallback(() => setReady(true), [])
+  const done = useCallback(() => setIntroGone(true), [])
   const route = useRoute()
   const wipe = useWipe()
 
@@ -28,7 +30,7 @@ export default function App() {
 
   return (
     <>
-      {!ready && <Intro onDone={done} />}
+      {!introGone && <Intro onReveal={reveal} onDone={done} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-void">
         {t.skip}
       </a>

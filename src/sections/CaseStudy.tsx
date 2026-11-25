@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { WalkingBoy } from '../components/Boy'
 import { useEntries } from '../data/entries'
 import { useI18n } from '../lib/i18n'
-import { navigate, useWipe } from '../lib/router'
+import { HOLD_MS, LIFT_MS, navigate, useWipe } from '../lib/router'
 import { getLenis } from '../lib/scroll'
 import { sfx } from '../lib/sound'
 
@@ -66,7 +66,7 @@ export function CaseStudy({ id }: { id: string }) {
   const [away, setAway] = useState(false)
   // arriving through the wipe: hold the entrance until the black panel has lifted
   const wipe = useWipe()
-  const [lag] = useState(() => (wipe === 'idle' ? 0 : 2.05))
+  const [lag] = useState(() => (wipe === 'idle' ? 0 : (HOLD_MS + LIFT_MS * 0.7) / 1000))
   const at = (s: number) => ({ animationDelay: `${(lag + s).toFixed(2)}s` })
   useEffect(() => {
     const el = nextRef.current
@@ -74,6 +74,24 @@ export function CaseStudy({ id }: { id: string }) {
     const io = new IntersectionObserver(([en]) => setAway(en.isIntersecting), { rootMargin: '0px 0px -35% 0px' })
     io.observe(el)
     return () => io.disconnect()
+  }, [e.id])
+
+  // the corner title fades and blurs as the screens scroll up over it
+  const titleRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = titleRef.current
+    if (!el) return
+    const on = () => {
+      const k = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.9)))
+      const inner = el.firstElementChild as HTMLElement | null
+      if (inner) {
+        inner.style.opacity = String(1 - k)
+        inner.style.filter = k > 0 ? `blur(${(k * 10).toFixed(1)}px)` : ''
+      }
+    }
+    on()
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
   }, [e.id])
 
   const jump = (i: number) => {
@@ -120,7 +138,7 @@ export function CaseStudy({ id }: { id: string }) {
       </aside>
 
       {/* Screens */}
-      <div style={at(0.95)} className="case-enter-shots px-5 pb-24 pt-10 lg:pl-[27.5vw] lg:pr-0 lg:pt-[47vh]">
+      <div style={at(0.95)} className="case-enter-shots relative z-10 px-5 pb-24 pt-10 lg:pl-[27.5vw] lg:pr-0 lg:pt-[47vh]">
         <div className="lg:w-[45vw]">
           {e.shots.map((s, i) => {
             const tall = s.src.includes('mobile')
@@ -211,9 +229,12 @@ export function CaseStudy({ id }: { id: string }) {
         ))}
       </nav>
 
-      {/* Big red title in the corner (desktop) */}
-      <div aria-hidden="true" className={`case-fixed pointer-events-none fixed bottom-3 right-5 z-20 hidden overflow-hidden text-right lg:block ${away ? 'is-away' : ''}`}>
-        <p style={at(0.3)} className="case-enter-title serif-caps whitespace-nowrap text-[clamp(56px,7.6vw,140px)] leading-[0.86] text-accent">{e.title}</p>
+      {/* Big red title in the corner (desktop): behind the screens, which scroll up over it while
+          it fades and blurs out over the first screen of scrolling */}
+      <div ref={titleRef} aria-hidden="true" className={`case-fixed pointer-events-none fixed bottom-3 right-5 z-0 hidden overflow-hidden text-right lg:block ${away ? 'is-away' : ''}`}>
+        <div>
+          <p style={at(0.3)} className="case-enter-title serif-caps whitespace-nowrap text-[clamp(56px,7.6vw,140px)] leading-[0.86] text-accent">{e.title}</p>
+        </div>
       </div>
     </article>
   )

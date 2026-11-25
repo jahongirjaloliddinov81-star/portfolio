@@ -32,10 +32,10 @@ let pending: Route = route
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
-/** Wipe timing from the reference: cover, hold while the name fades in, lift away. */
-const COVER_MS = 550
-const HOLD_MS = 1500
-const LIFT_MS = 800
+/** Wipe timing from the reference: cover from the bottom, ~2s of black then the name, drop away. */
+export const COVER_MS = 550
+export const HOLD_MS = 2900
+export const LIFT_MS = 800
 
 /** Contact is not a page: #/contact opens the cards over the current page, without a wipe. */
 let onContact: (() => void) | null = null
@@ -85,6 +85,27 @@ function runWipe(swap: () => void) {
       }, LIFT_MS)
     }, HOLD_MS)
   }, COVER_MS)
+}
+
+/** The logo replays the opening scene (the reference does this); the site goes back to Work under it. */
+let onReplay: (() => void) | null = null
+export function setReplayHandler(fn: (() => void) | null) {
+  onReplay = fn
+}
+export function replayIntro() {
+  if (!onReplay) return navigate({ page: 'work' })
+  onReplay()
+  // swap to Work underneath while the intro covers the screen
+  setTimeout(() => {
+    if (route.page !== 'work') {
+      pending = { page: 'work' }
+      history.replaceState(null, '', '#/work')
+      apply({ page: 'work' })
+    } else {
+      const lenis = getLenis()
+      if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
+    }
+  }, 120)
 }
 
 export function navigate(r: Route) {

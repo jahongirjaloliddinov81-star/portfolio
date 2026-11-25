@@ -50,10 +50,15 @@ export function HeadPortrait({ className = '', still = false, boyH = 420 }: { cl
     return () => io.disconnect()
   }, [still])
 
+  // a click opens the head; like the reference it closes again by itself
+  const shut = useRef(0)
   const toggle = (v: boolean) => {
     if (v && !open) sfx('click')
     setOpen(v)
+    clearTimeout(shut.current)
+    if (v && !isTouch()) shut.current = window.setTimeout(() => setOpen(false), 1600)
   }
+  useEffect(() => () => clearTimeout(shut.current), [])
   const reduced = prefersReducedMotion()
 
   return (
@@ -73,12 +78,13 @@ export function HeadPortrait({ className = '', still = false, boyH = 420 }: { cl
       {tip && !open && (
         <span
           className="cond-caps pointer-events-none absolute z-10 w-[clamp(190px,19vw,300px)] bg-[#050505] px-[clamp(12px,1.2vw,18px)] py-[clamp(10px,1.1vw,16px)] text-[clamp(18px,3.4vh,31px)] leading-[1.06] text-snow shadow-[0_18px_50px_rgb(0_0_0/0.55)] ring-1 ring-white/15"
-          style={{ left: tip.x - 64, top: tip.y + 8, transform: 'translate(-100%, -78%)' }}
+          // a fixed spot: left of his head, at cap height
+          style={{ left: `calc(50% - ${Math.round(boyH * 0.1)}px)`, bottom: Math.round(boyH * 0.72), transform: 'translateX(-100%)' }}
           aria-hidden="true"
         >
           {t.cards.head}
-          {/* little pointer toward the cursor */}
-          <span className="absolute -right-[9px] top-[78%] h-0 w-0 -translate-y-1/2 border-y-[8px] border-l-[9px] border-y-transparent border-l-[#050505]" />
+          {/* little pointer toward his head */}
+          <span className="absolute -right-[9px] top-1/2 h-0 w-0 -translate-y-1/2 border-y-[8px] border-l-[9px] border-y-transparent border-l-[#050505]" />
         </span>
       )}
       {/* the boy: hands in pockets, a hand behind the head while you hover, arms crossed once you click */}

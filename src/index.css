@@ -242,12 +242,13 @@ html.lenis body {
   to { height: 10px; }
 }
 
-/* Page wipe, timed from the reference recording:
- * in    a black panel drops from the top and covers the page (0.55s)
- * hold  the page swaps underneath; the destination's name fades in from grey to white
- * out   the panel lifts back up and off the top, so the new page shows from the bottom up (0.8s) */
+/* Page wipe, timed frame by frame from the reference recording:
+ * in    a black panel rises from the bottom and covers the page (0.55s)
+ * hold  about 2s of plain black while the page swaps underneath, then the destination's name
+ *       fades in from grey to white
+ * out   the panel drops away through the bottom, so the new page shows from the top down (0.8s) */
 .wipe {
-  transform: translateY(-100%);
+  transform: translateY(100%);
   visibility: hidden;
 }
 .wipe[data-state='in'],
@@ -257,9 +258,9 @@ html.lenis body {
   transition: transform 550ms cubic-bezier(0.76, 0, 0.24, 1);
 }
 .wipe[data-state='out'] {
-  transform: translateY(-100%);
+  transform: translateY(100%);
   visibility: visible;
-  transition: transform 800ms cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 800ms cubic-bezier(0.7, 0, 0.84, 0);
 }
 .wipe .wipe-label {
   opacity: 0;
@@ -268,7 +269,7 @@ html.lenis body {
 .wipe[data-state='hold'] .wipe-label {
   opacity: 1;
   color: rgb(242 239 232 / 1);
-  transition: opacity 450ms 300ms ease-out, color 800ms 450ms ease-out;
+  transition: opacity 500ms 1900ms ease-out, color 800ms 2050ms ease-out;
 }
 .wipe[data-state='out'] .wipe-label {
   opacity: 1;
@@ -277,8 +278,9 @@ html.lenis body {
 
 /* Case page entrance: the facts sharpen, the red title rises from under the bottom edge, then the screens */
 @keyframes rise-in {
-  from { transform: translateY(110%); }
-  to { transform: translateY(0); }
+  from { transform: translateY(110%); filter: blur(12px); opacity: 0.35; }
+  60% { filter: blur(3px); opacity: 0.9; }
+  to { transform: translateY(0); filter: blur(0); opacity: 1; }
 }
 .case-enter-facts {
   animation: blur-in 0.8s var(--ease-cine) 0.5s backwards;

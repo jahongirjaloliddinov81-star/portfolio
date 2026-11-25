@@ -9,13 +9,14 @@ import { Playground } from './sections/Playground'
 import { ContactCards, setContactOpen } from './components/ContactCards'
 import { initSmoothScroll, ScrollTrigger } from './lib/scroll'
 import { useI18n } from './lib/i18n'
-import { setContactHandler, usePending, useRoute, useWipe } from './lib/router'
+import { setContactHandler, setReplayHandler, usePending, useRoute, useWipe } from './lib/router'
 import { useEntries } from './data/entries'
 
 export default function App() {
   const { t } = useI18n()
   const [ready, setReady] = useState(false)
   const [introGone, setIntroGone] = useState(false)
+  const [introRun, setIntroRun] = useState(0)
   const reveal = useCallback(() => setReady(true), [])
   const done = useCallback(() => setIntroGone(true), [])
   const route = useRoute()
@@ -36,6 +37,15 @@ export default function App() {
   useEffect(() => {
     if (route.page === 'contact' && ready) setContactOpen(true)
   }, [route.page, ready])
+  // the logo plays the opening scene again
+  useEffect(() => {
+    setReplayHandler(() => {
+      setContactOpen(false)
+      setIntroRun((n) => n + 1)
+      setIntroGone(false)
+    })
+    return () => setReplayHandler(null)
+  }, [])
   useEffect(() => {
     setContactHandler(() => setContactOpen(true))
     return () => setContactHandler(null)
@@ -47,7 +57,7 @@ export default function App() {
 
   return (
     <>
-      {!introGone && <Intro onReveal={reveal} onDone={done} />}
+      {!introGone && <Intro key={introRun} onReveal={reveal} onDone={done} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-snow focus:px-4 focus:py-2 focus:text-void">
         {t.skip}
       </a>

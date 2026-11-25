@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { site } from '../data/site'
 import { lockScroll } from '../lib/scroll'
-import { navigate, useRoute } from '../lib/router'
+import { navigate, useRoute, replayIntro } from '../lib/router'
 import { isSoundOn, onSoundChange, setSound, sfx } from '../lib/sound'
 import { LANGS, useI18n } from '../lib/i18n'
 import { prefersReducedMotion } from '../lib/env'
@@ -179,7 +179,7 @@ export function Chrome({ ready }: { ready: boolean }) {
         href="#/work"
         onClick={(e) => {
           e.preventDefault()
-          go('work')
+          replayIntro()
         }}
         aria-label={`${site.name}, back to the start`}
         className={`fixed left-5 top-5 z-[61] hidden transition-opacity duration-700 lg:block ${show}`}

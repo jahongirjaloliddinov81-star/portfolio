@@ -100,10 +100,6 @@ export function HeadPortrait({ className = '', still = false }: { className?: st
         <path d="M-150 260 Q-140 150 -60 128 L60 128 Q140 150 150 260 Z" fill="#1d1d1d" stroke={BONE} strokeWidth={4} strokeLinejoin="round" />
         <path d="M-60 128 Q0 175 60 128" fill="none" stroke={BONE} strokeWidth={4} />
         <path d="M-18 150 L-22 200 M18 150 L22 200" stroke={BONE} strokeWidth={3} strokeLinecap="round" />
-        {/* headphones resting on the neck */}
-        <path d="M-74 118 Q0 160 74 118" fill="none" stroke={BONE} strokeWidth={6} />
-        <ellipse cx={-78} cy={112} rx={18} ry={24} fill={INK} stroke={BONE} strokeWidth={4} />
-        <ellipse cx={78} cy={112} rx={18} ry={24} fill={INK} stroke={BONE} strokeWidth={4} />
         {/* neck */}
         <rect x={-24} y={70} width={48} height={50} fill={SKIN} stroke={INK} strokeWidth={4} />
         {/* head */}
@@ -142,6 +138,37 @@ export function HeadPortrait({ className = '', still = false }: { className?: st
         </g>
         {/* open head: a dark opening when the cap is off */}
         <ellipse cx={0} cy={-46} rx={66} ry={14} fill={INK} style={{ opacity: open ? 1 : 0, transition: 'opacity 200ms' }} />
+
+        {/* over-ear headphones, worn properly: the band runs over the cap, the cups sit on the ears.
+            When the cap pops off, the band settles down onto the head. */}
+        <g>
+          {(() => {
+            const band = open ? 'M-104 -8 C-112 -112 112 -112 104 -8' : 'M-104 -8 C-118 -196 118 -196 104 -8'
+            const t = reduced ? 'none' : 'd 650ms cubic-bezier(.2,1.3,.4,1)'
+            return (
+              <>
+                <path d={band} fill="none" stroke={INK} strokeWidth={17} strokeLinecap="round" style={{ transition: t }} />
+                <path d={band} fill="none" stroke={BONE} strokeWidth={11} strokeLinecap="round" style={{ transition: t }} />
+                <path d={band} fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" strokeDasharray="2 9" opacity={0.55} style={{ transition: t }} />
+              </>
+            )
+          })()}
+          {[-1, 1].map((side) => (
+            <g key={side} transform={`scale(${side} 1)`}>
+              {/* slider from the band into the cup */}
+              <rect x={97} y={-22} width={12} height={26} rx={3} fill="#2a2a2a" stroke={INK} strokeWidth={4} />
+              <path d="M100 -16 H106 M100 -9 H106" stroke={BONE} strokeWidth={1.6} opacity={0.6} />
+              {/* cushion against the ear */}
+              <rect x={86} y={-4} width={20} height={58} rx={9} fill="#3a3a3a" stroke={INK} strokeWidth={4.5} />
+              {/* outer shell */}
+              <rect x={100} y={-10} width={30} height={70} rx={14} fill="#161616" stroke={INK} strokeWidth={5} />
+              <rect x={106} y={0} width={18} height={50} rx={8} fill="none" stroke={BONE} strokeWidth={2.4} opacity={0.85} />
+              <circle cx={115} cy={25} r={5} fill={CAP} stroke={INK} strokeWidth={2} />
+              {/* a highlight so the shell reads as hard plastic */}
+              <path d="M110 4 Q108 14 109 22" fill="none" stroke={BONE} strokeWidth={2.2} strokeLinecap="round" opacity={0.7} />
+            </g>
+          ))}
+        </g>
       </svg>
     </div>
   )

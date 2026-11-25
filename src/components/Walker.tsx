@@ -6,13 +6,15 @@ import { useEffect, useRef, type MutableRefObject } from 'react'
  * (which makes the body bob naturally), the torso leans into the push and the hands stay on the wall.
  */
 
+// Ink drawing on the light scene the wall uncovers: black outlines, a dotted grey shirt, light shorts, white socks and sneakers.
 const INK = '#0a0a0a'
-const BONE = '#ece7dd'
-const SKIN = '#e6c9a5'
-const HOODIE = '#1d1d1d'
-const HOODIE_BACK = '#141414'
-const PANTS = '#2b2f36'
-const PANTS_BACK = '#1f2228'
+const WHITE = '#f6f5f2'
+const SKIN = '#ecd3b4'
+const SKIN_BACK = '#dcbf9c'
+const HOODIE = 'url(#walker-shirt)'
+const HOODIE_BACK = '#5c5c5c'
+const PANTS = '#d6d5d0'
+const PANTS_BACK = '#bdbcb7'
 const CAP = '#ff4d2e'
 
 const L1 = 58 // thigh
@@ -100,17 +102,24 @@ export function Walker({ api }: { api: MutableRefObject<WalkerApi | null> }) {
   })
 
   const thigh = (back: boolean) => (
-    <rect x={-12} y={-8} width={24} height={L1 + 12} rx={11} fill={back ? PANTS_BACK : PANTS} stroke={BONE} strokeWidth={2.6} />
+    <>
+      <rect x={-9} y={10} width={18} height={L1 - 4} rx={8} fill={back ? SKIN_BACK : SKIN} stroke={INK} strokeWidth={2.4} />
+      {/* shorts */}
+      <path d={`M-14 -10 H14 L15 ${L1 * 0.62} Q0 ${L1 * 0.7} -15 ${L1 * 0.62} Z`} fill={back ? PANTS_BACK : PANTS} stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+      <path d={`M-10 ${L1 * 0.5} Q-2 ${L1 * 0.54} 6 ${L1 * 0.48}`} fill="none" stroke={INK} strokeWidth={1.4} opacity={0.5} />
+    </>
   )
   const shin = (back: boolean) => (
     <>
-      <rect x={-10} y={-6} width={20} height={L2 + 4} rx={9} fill={back ? PANTS_BACK : PANTS} stroke={BONE} strokeWidth={2.6} />
-      <rect x={-7} y={L2 - 8} width={14} height={9} rx={2} fill={BONE} stroke={INK} strokeWidth={1.6} />
+      <rect x={-8} y={-6} width={16} height={L2 + 2} rx={7} fill={back ? SKIN_BACK : SKIN} stroke={INK} strokeWidth={2.4} />
+      {/* sock, scrunched */}
+      <path d={`M-8.5 ${L2 - 20} H8.5 V${L2 + 1} H-8.5 Z`} fill={WHITE} stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
+      <path d={`M-7 ${L2 - 14} q3 -2 6 0 t6 0 M-7 ${L2 - 8} q3 -2 6 0 t6 0`} fill="none" stroke={INK} strokeWidth={1.2} opacity={0.6} />
     </>
   )
   const shoe = (
     <g>
-      <path d="M-11 -6 H10 Q22 -6 30 2 Q34 8 28 10 H-13 Q-15 2 -11 -6 Z" fill={BONE} stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
+      <path d="M-11 -6 H10 Q22 -6 30 2 Q34 8 28 10 H-13 Q-15 2 -11 -6 Z" fill={WHITE} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
       <path d="M-13 6 H30" stroke={INK} strokeWidth={2} />
       <path d="M2 -6 L8 2 M8 -6 L14 1" stroke={CAP} strokeWidth={2.2} strokeLinecap="round" />
     </g>
@@ -119,10 +128,13 @@ export function Walker({ api }: { api: MutableRefObject<WalkerApi | null> }) {
     const fill = i === 0 ? HOODIE : HOODIE_BACK
     return (
       <g ref={uppers[i]}>
-        <rect x={-10} y={-6} width={20} height={UPPER + 10} rx={10} fill={fill} stroke={BONE} strokeWidth={2.6} />
+        <rect x={-8} y={0} width={16} height={UPPER + 6} rx={8} fill={i === 0 ? SKIN : SKIN_BACK} stroke={INK} strokeWidth={2.4} />
+        {/* short sleeve */}
+        <path d={`M-12 -8 H12 L13 ${UPPER * 0.55} H-13 Z`} fill={fill} stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
         <g ref={fores[i]}>
-          <rect x={-9} y={-4} width={18} height={FORE} rx={9} fill={fill} stroke={BONE} strokeWidth={2.6} />
-          <path d={`M-9 ${FORE - 8} H9`} stroke={BONE} strokeWidth={2} />
+          <rect x={-7.5} y={-4} width={15} height={FORE} rx={7.5} fill={i === 0 ? SKIN : SKIN_BACK} stroke={INK} strokeWidth={2.4} />
+          {/* a watch on the front wrist */}
+          {i === 0 && <rect x={-8.5} y={FORE - 14} width={17} height={6} rx={2} fill={INK} />}
           {/* hand, flat against the wall */}
           <path d={`M-8 ${FORE - 2} Q-9 ${FORE + 12} 0 ${FORE + 14} Q10 ${FORE + 12} 9 ${FORE - 2} Z`} fill={SKIN} stroke={INK} strokeWidth={2} />
         </g>
@@ -132,7 +144,14 @@ export function Walker({ api }: { api: MutableRefObject<WalkerApi | null> }) {
 
   return (
     <g ref={root}>
-      <ellipse ref={shadow} rx={46} ry={6} fill="#000" opacity={0.55} />
+      <defs>
+        <pattern id="walker-shirt" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#6b6b6b" />
+          <circle cx="3" cy="3" r="2.2" fill={WHITE} />
+          <circle cx="9" cy="9" r="1.4" fill={WHITE} opacity={0.75} />
+        </pattern>
+      </defs>
+      <ellipse ref={shadow} rx={46} ry={6} fill="#000" opacity={0.18} />
       {/* back limbs */}
       <g ref={legs[1]}>
         {thigh(true)}
@@ -143,19 +162,16 @@ export function Walker({ api }: { api: MutableRefObject<WalkerApi | null> }) {
       </g>
       <g ref={torso}>
         {arm(1)}
-        {/* hoodie */}
-        <path d="M-27 8 L-31 -66 Q-31 -98 -6 -101 L16 -101 Q34 -99 33 -68 L29 8 Z" fill={HOODIE} stroke={BONE} strokeWidth={2.8} strokeLinejoin="round" />
-        <path d="M-20 -99 Q-34 -112 -16 -120 Q-2 -124 4 -110" fill={HOODIE} stroke={BONE} strokeWidth={2.6} />
-        <path d="M-15 -22 H17 L21 -2 H-19 Z" fill="none" stroke={BONE} strokeWidth={2} strokeLinejoin="round" />
-        <path d="M2 -98 L0 -76 M12 -98 L13 -78" stroke={BONE} strokeWidth={1.8} strokeLinecap="round" />
-        <path d="M-27 2 H29" stroke={BONE} strokeWidth={2} />
-        {/* code on the back: a small nod */}
-        <text x={-22} y={-50} fill={CAP} fontFamily="JetBrains Mono, monospace" fontSize={11} fontWeight={600}>
-          {'</>'}
-        </text>
-        {/* headphones around the neck */}
-        <path d="M-6 -104 Q8 -92 24 -102" fill="none" stroke={BONE} strokeWidth={3} />
-        <ellipse cx={-6} cy={-103} rx={6} ry={8} fill={INK} stroke={BONE} strokeWidth={2.2} />
+        {/* short-sleeved shirt, worn loose */}
+        <path d="M-27 12 L-30 -66 Q-30 -98 -6 -101 L16 -101 Q34 -99 33 -68 L31 12 Q2 18 -27 12 Z" fill={HOODIE} stroke={INK} strokeWidth={2.8} strokeLinejoin="round" />
+        {/* collar and placket */}
+        <path d="M-4 -101 L6 -88 L16 -101" fill={WHITE} stroke={INK} strokeWidth={2.2} strokeLinejoin="round" />
+        <path d="M6 -88 V8" stroke={INK} strokeWidth={1.6} opacity={0.6} />
+        <circle cx={9} cy={-70} r={1.6} fill={INK} />
+        <circle cx={9} cy={-48} r={1.6} fill={INK} />
+        <circle cx={9} cy={-26} r={1.6} fill={INK} />
+        {/* folds where he leans into the push */}
+        <path d="M-22 -40 Q-12 -36 -6 -44 M-18 -10 Q-8 -6 0 -14" fill="none" stroke={INK} strokeWidth={1.6} opacity={0.55} />
         <g ref={head}>
           {/* neck + head */}
           <rect x={2} y={-112} width={14} height={14} fill={SKIN} stroke={INK} strokeWidth={2} />
@@ -174,8 +190,8 @@ export function Walker({ api }: { api: MutableRefObject<WalkerApi | null> }) {
           <path d="M12 -157 V-134" stroke={INK} strokeWidth={1.6} opacity={0.5} />
           <circle cx={12} cy={-157} r={2.4} fill={INK} />
           <g ref={sweat} style={{ transition: 'opacity .3s' }}>
-            <path d="M44 -150 q3 5 0 7 q-3 -2 0 -7z" fill={BONE} />
-            <path d="M50 -142 q2.5 4 0 6 q-2.5 -2 0 -6z" fill={BONE} />
+            <path d="M44 -150 q3 5 0 7 q-3 -2 0 -7z" fill="#7fb7ff" stroke={INK} strokeWidth={1} />
+            <path d="M50 -142 q2.5 4 0 6 q-2.5 -2 0 -6z" fill="#7fb7ff" stroke={INK} strokeWidth={1} />
           </g>
         </g>
         {arm(0)}

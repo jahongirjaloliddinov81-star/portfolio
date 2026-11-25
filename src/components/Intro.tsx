@@ -44,7 +44,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     let lastX = 0
     let ended = false
     const W = () => innerWidth
-    const s = () => Math.min(1.4, Math.max(0.6, innerHeight / 720))
+    const s = () => Math.min(1.6, Math.max(0.7, innerHeight / 620))
     // Where the wall's edge is (share of the screen width) over time, read frame by frame from the reference:
     // a quick first shove, a pause, a second shove, a long strain against the name, then one big push off the screen.
     const KEYS: [number, number][] = [
@@ -118,7 +118,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
   }, [onDone, onReveal])
 
   return (
-    <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#1a1a19]" style={{ clipPath: 'inset(0% 0 0 0)' }} role="status" aria-label="Loading">
+    <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#efeeea]" style={{ clipPath: 'inset(0% 0 0 0)' }} role="status" aria-label="Loading">
       {/* what the wall uncovers */}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-5">
         <div className="serif-caps text-center text-[clamp(44px,11vh,120px)] leading-[0.86] tracking-[-0.01em] text-accent">
@@ -129,9 +129,8 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       <div className="grain-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {/* the wall */}
-      <div ref={wall} className="absolute inset-y-0 left-0 w-[140vw] bg-black shadow-[-40px_0_80px_rgb(0_0_0/0.85)]" style={{ transform: 'translateX(0px)' }} aria-hidden="true">
-        <div className="absolute inset-y-0 left-0 w-px bg-snow/40" />
-        <div className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-white/[0.06] to-transparent" />
+      <div ref={wall} className="absolute inset-y-0 left-0 w-[140vw] bg-black" style={{ transform: 'translateX(0px)' }} aria-hidden="true">
+
       </div>
 
       {/* the character */}
@@ -139,7 +138,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
         <Walker api={walker} />
       </svg>
 
-      <button type="button" className="micro absolute bottom-5 right-5 z-10 text-snow/50 hover:text-snow">
+      <button type="button" className="micro absolute bottom-5 right-5 z-10 text-[#8a8a86] hover:text-accent">
         {t.skipIntro} →
       </button>
     </div>

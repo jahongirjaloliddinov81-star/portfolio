@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import { useEntries } from '../data/entries'
+import { useI18n } from '../lib/i18n'
+import { navigate } from '../lib/router'
+import { getLenis } from '../lib/scroll'
+import { sfx } from '../lib/sound'
+
+/**
+ * A project (or a collection) on its own page: facts on the left, every screen stacked in the middle
+ * with what it shows, a thumbnail map on the right, and the title in big red letters in the corner.
+ */
+export function CaseStudy({ id }: { id: string }) {
+  const { t } = useI18n()
+  const c = t.caseStudy
+  const entries = useEntries()
+  const idx = Math.max(0, entries.findIndex((e) => e.id === id))
+  const e = entries[idx]
+  const next = entries[(idx + 1) % entries.length]
+  const shots = useRef<(HTMLElement | null)[]>([])
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (list) =>
+        list.forEach((en) => {
+          if (en.isIntersecting) setActive(Number((en.target as HTMLElement).dataset.i))
+        }),
+      { rootMargin: '-45% 0px -50% 0px' },
+    )
+    shots.current.forEach((el) => el && io.observe(el))
+    return () => io.disconnect()
+  }, [e.id])
+
+  const jump = (i: number) => {
+    const el = shots.current[i]
+    if (!el) return
+    const lenis = getLenis()
+    if (lenis) lenis.scrollTo(el, { offset: -120, duration: 1.1 })
+    else el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
+  const facts = [
+    [c.role, e.role],
+    [c.launch, e.year],
+    [c.status, e.status],
+    [c.stack, e.stack],
+  ].filter(([, v]) => v)
+
+  return (
+    <article aria-labelledby="case-title" className="relative">
+      {/* Left facts column (fixed on desktop) */}
+      <aside className="micro z-30 px-5 pt-24 lg:fixed lg:bottom-16 lg:left-[68px] lg:w-[calc(var(--rail)-52px)] lg:p-0">
+        <button type="button" onClick={() => navigate({ page: 'work' })} className="mb-8 inline-flex items-center gap-1.5 text-snow/55 hover:text-snow">
+          <ArrowLeft size={12} /> {c.back}
+        </button>
+        <h1 id="case-title" className="serif-caps text-[clamp(48px,12vw,72px)] text-accent lg:hidden">
+          {e.title}
+        </h1>
+        <p className="mt-1 text-snow/50 lg:mt-0">{e.kind}</p>
+        <div className="mt-6 grid grid-cols-[84px_1fr] gap-x-3 gap-y-2.5">
+          <span className="text-snow/45">{c.about}</span>
+          <p className="max-w-[260px] text-snow/85">{e.about}</p>
+          {facts.map(([k, v]) => (
+            <div key={k} className="contents">
+              <span className="text-snow/45">{k}</span>
+              <span className="text-snow">{v}</span>
+            </div>
+          ))}
+        </div>
+        {e.url && (
+          <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-1.5 text-[15px] text-snow underline underline-offset-4 hover:text-accent">
+            {c.visit} <ArrowRight size={14} />
+          </a>
+        )}
+      </aside>
+
+      {/* Screens */}
+      <div className="with-rail pb-24 pr-5 pt-10 lg:pr-[120px] lg:pt-32">
+        <div className="mx-auto max-w-[920px]">
+          {e.shots.map((s, i) => {
+            const tall = s.src.includes('mobile')
+            return (
+              <figure
+                key={s.src + i}
+                ref={(el) => {
+                  shots.current[i] = el
+                }}
+                data-i={i}
+                className="mb-16"
+              >
+                <div className={`overflow-hidden border border-line bg-navy ${tall ? 'mx-auto max-w-[360px]' : ''}`}>
+                  <img src={s.src} alt={s.caption} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" className="w-full" />
+                </div>
+                <figcaption className="micro mt-3 grid grid-cols-[36px_1fr] gap-x-2">
+                  <span className="font-mono text-[10px] text-accent">{String(i + 1).padStart(2, '0')}</span>
+                  <span>
+                    <span className="text-snow">{s.label}</span>
+                    {s.meta && <span className="text-snow/45"> · {s.meta}</span>}
+                    <span className="mt-0.5 block text-snow/50">{s.caption}</span>
+                    {s.url && (
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-snow underline underline-offset-4">
+                        Link <ArrowUpRight size={11} />
+                      </a>
+                    )}
+                  </span>
+                </figcaption>
+              </figure>
+            )
+          })}
+
+          {e.project && (
+            <section aria-label={c.features} className="mt-24 border-t border-line pt-10">
+              <p className="micro text-snow/45">({c.features})</p>
+              <div className="mt-8 grid gap-10 sm:grid-cols-2">
+                {e.project.featureGroups.map((g) => (
+                  <div key={g.title}>
+                    <h3 className="serif-caps text-[24px]">{g.title}</h3>
+                    <ul className="mt-3 space-y-1.5 text-[14px] leading-snug text-snow/65">
+                      {g.items.map((it) => (
+                        <li key={it} className="flex gap-2">
+                          <span className="text-accent">/</span>
+                          {it}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {next.id !== e.id && (
+            <button
+              type="button"
+              onClick={() => {
+                sfx('click')
+                navigate({ page: 'case', id: next.id })
+              }}
+              className="group mt-24 block w-full border-t border-line pt-8 text-left"
+            >
+              <span className="micro text-snow/45">{c.next}</span>
+              <span className="serif-caps mt-3 flex items-center justify-between text-[clamp(48px,8vw,120px)] transition-colors group-hover:text-accent">
+                {next.title} <ArrowRight className="h-[0.4em] w-[0.4em]" />
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Thumbnail map (desktop) */}
+      <nav aria-label={`${e.title} ${c.screens}`} className="fixed right-5 top-1/2 z-30 hidden max-h-[70vh] -translate-y-1/2 flex-col gap-1.5 overflow-hidden lg:flex">
+        {e.shots.map((s, i) => (
+          <button
+            key={s.src + i}
+            type="button"
+            onClick={() => jump(i)}
+            aria-label={s.label}
+            aria-current={i === active ? 'true' : undefined}
+            className={`h-[26px] w-[42px] shrink-0 overflow-hidden border transition-all duration-300 ${i === active ? 'border-snow opacity-100' : 'border-transparent opacity-40 hover:opacity-80'}`}
+          >
+            <img src={s.src} alt="" className="h-full w-full object-cover object-top" loading="lazy" />
+          </button>
+        ))}
+      </nav>
+
+      {/* Big red title in the corner (desktop) */}
+      <p aria-hidden="true" className="serif-caps pointer-events-none fixed bottom-4 right-[84px] z-20 hidden max-w-[40vw] text-right text-[clamp(56px,6vw,104px)] leading-[0.85] text-accent lg:block">
+        {e.title}
+      </p>
+    </article>
+  )
+}

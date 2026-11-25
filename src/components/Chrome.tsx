@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { site } from '../data/site'
-import { lockScroll, scrollToId } from '../lib/scroll'
+import { lockScroll } from '../lib/scroll'
+import { navigate, useRoute } from '../lib/router'
+import { isSoundOn, onSoundChange, setSound, sfx } from '../lib/sound'
 import { LANGS, useI18n } from '../lib/i18n'
 import { prefersReducedMotion } from '../lib/env'
 import { Assistant } from './Assistant'
@@ -35,7 +37,7 @@ export function useScramble<T extends HTMLElement>() {
   return [ref, run] as const
 }
 
-function ScrambleLink({ label, active, onClick, className = '' }: { label: string; active: boolean; onClick: () => void; className?: string }) {
+function ScrambleLink({ label, active, onClick, onHover, className = '' }: { label: string; active: boolean; onClick: () => void; onHover?: () => void; className?: string }) {
   const [ref, run] = useScramble<HTMLSpanElement>()
   useEffect(() => {
     if (ref.current) {
@@ -44,7 +46,10 @@ function ScrambleLink({ label, active, onClick, className = '' }: { label: strin
     }
   }, [label, ref])
   return (
-    <button type="button" onClick={onClick} onMouseEnter={run} onFocus={run} aria-current={active ? 'true' : undefined} className={`group flex items-center gap-2 text-left ${className}`}>
+    <button type="button" onClick={onClick} onMouseEnter={() => {
+        run()
+        onHover?.()
+      }} onFocus={run} aria-current={active ? 'true' : undefined} className={`group flex items-center gap-2 text-left ${className}`}>
       <span className={`inline-block overflow-hidden transition-[width] duration-500 ease-[var(--ease-cine)] ${active ? 'w-[1.1em]' : 'w-0'}`} aria-hidden="true">
         →
       </span>
@@ -55,20 +60,63 @@ function ScrambleLink({ label, active, onClick, className = '' }: { label: strin
   )
 }
 
-function useActiveSection() {
-  const [active, setActive] = useState<SectionId>('work')
+function useActiveSection(): SectionId {
+  const r = useRoute()
+  return r.page === 'case' ? 'work' : r.page
+}
+
+function SoundSwitch() {
+  const { t } = useI18n()
+  const [on, setOn] = useState(isSoundOn)
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id as SectionId)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    sections.forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) io.observe(el)
-    })
-    return () => io.disconnect()
+    const off = onSoundChange(() => setOn(isSoundOn()))
+    return () => {
+      off()
+    }
   }, [])
-  return active
+  return (
+    <button type="button" onClick={() => setSound(!on)} aria-pressed={on} className="flex items-center gap-1.5 text-snow/45 hover:text-snow">
+      {t.sound} <span className="text-snow">{on ? t.on : t.off}</span>
+      <span className="flex h-2.5 items-end gap-[2px]" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="w-[2px] bg-snow" style={{ height: on ? undefined : 2, animation: on ? `eq 0.9s ${i * 0.15}s ease-in-out infinite alternate` : 'none' }} />
+        ))}
+      </span>
+    </button>
+  )
+}
+
+function Credits({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useI18n()
+  useEffect(() => {
+    if (!open) return
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [open, onClose])
+  return (
+    <div
+      role="dialog"
+      aria-label={t.credits.title}
+      aria-hidden={!open}
+      className={`micro fixed bottom-0 left-0 z-[95] w-full border-t border-line bg-void p-5 transition-transform duration-700 ease-[var(--ease-cine)] sm:w-[420px] sm:border-r ${open ? 'translate-y-0' : 'pointer-events-none translate-y-full'}`}
+    >
+      <div className="mb-5 flex items-center justify-between">
+        <p className="serif-caps text-[28px] text-accent">{t.credits.title}</p>
+        <button type="button" onClick={onClose} tabIndex={open ? 0 : -1} className="text-snow">
+          {t.close}
+        </button>
+      </div>
+      <dl className="grid grid-cols-[130px_1fr] gap-y-2">
+        {t.credits.rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-snow/45">{k}</dt>
+            <dd className="text-snow">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
 }
 
 function Clock() {
@@ -134,9 +182,11 @@ export function Chrome({ ready }: { ready: boolean }) {
     }
   }, [menu])
 
-  const go = (id: string) => {
+  const [credits, setCredits] = useState(false)
+  const go = (id: SectionId) => {
     setMenu(false)
-    requestAnimationFrame(() => scrollToId(id))
+    sfx('click')
+    navigate({ page: id })
   }
 
   const show = ready ? 'opacity-100' : 'opacity-0'
@@ -145,7 +195,7 @@ export function Chrome({ ready }: { ready: boolean }) {
     <>
       {/* Vertical wordmark (desktop) */}
       <a
-        href="#work"
+        href="#/work"
         onClick={(e) => {
           e.preventDefault()
           go('work')
@@ -157,10 +207,13 @@ export function Chrome({ ready }: { ready: boolean }) {
           Jahongir<sup className="text-[11px] text-accent">®</sup>
         </span>
       </a>
-      <div className={`micro fixed bottom-5 left-5 z-50 hidden flex-col gap-1 text-snow/40 transition-opacity duration-700 lg:flex ${show}`}>
-        <span className="font-mono text-[10px]">v3.0</span>
+      <div className={`micro fixed bottom-5 left-5 z-50 hidden flex-col items-start gap-1 text-snow/40 transition-opacity duration-700 lg:flex ${show}`}>
+        <button type="button" onClick={() => setCredits(true)} className="text-snow/60 hover:text-snow">
+          {t.credits.open}
+        </button>
         <span className="font-mono text-[10px]">©{new Date().getFullYear()}</span>
       </div>
+      <Credits open={credits} onClose={() => setCredits(false)} />
 
       {/* Soft fade so content scrolling under the top bar stays out of the way */}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-20 bg-gradient-to-b from-void via-void/90 to-transparent lg:h-24" aria-hidden="true" />
@@ -169,7 +222,7 @@ export function Chrome({ ready }: { ready: boolean }) {
       <header className={`micro pointer-events-none fixed inset-x-0 top-0 z-[60] flex items-start justify-between px-5 pt-5 transition-opacity duration-700 lg:pl-[calc(20px+48px)] ${show}`}>
         {/* Mobile wordmark */}
         <a
-          href="#work"
+          href="#/work"
           onClick={(e) => {
             e.preventDefault()
             go('work')
@@ -184,7 +237,7 @@ export function Chrome({ ready }: { ready: boolean }) {
           <p className="text-snow/45">{t.menu}</p>
           <nav aria-label="Main" className="mt-4 flex flex-col">
             {sections.map((id) => (
-              <ScrambleLink key={id} label={t.nav[id]} active={active === id} onClick={() => go(id)} className="menu-item text-[22px] xl:text-[24px]" />
+              <ScrambleLink key={id} label={t.nav[id]} active={active === id} onClick={() => go(id)} onHover={() => sfx('tick')} className="menu-item text-[22px] xl:text-[24px]" />
             ))}
           </nav>
         </div>
@@ -201,6 +254,9 @@ export function Chrome({ ready }: { ready: boolean }) {
         </div>
 
         <div className="pointer-events-auto flex items-center gap-5">
+          <span className="hidden lg:inline-flex">
+            <SoundSwitch />
+          </span>
           <LangSwitch className="hidden sm:flex" />
           <button type="button" onClick={() => setAi((o) => !o)} aria-expanded={ai} className="hidden text-snow hover:text-accent sm:block">
             {ai ? t.closeAi : t.askAi}
@@ -218,7 +274,7 @@ export function Chrome({ ready }: { ready: boolean }) {
       {/* Scroll indicator (desktop) */}
       <button
         type="button"
-        onClick={() => (progress > 95 ? go('work') : undefined)}
+        onClick={() => (progress > 95 ? navigate({ page: 'work' }) : undefined)}
         className={`micro fixed bottom-5 z-50 hidden items-center gap-3 text-snow/45 transition-opacity duration-700 lg:flex ${show}`}
         style={{ left: 'calc(20px + 48px)' }}
         aria-label={progress > 95 ? t.backTop : t.scroll}

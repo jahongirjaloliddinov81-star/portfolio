@@ -16,8 +16,8 @@
   --color-line: rgb(242 239 232 / 0.1);
   --color-accent: #ff4d2e;
 
-  --font-display: 'Instrument Serif', 'Times New Roman', serif;
-  --font-sans: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --font-display: 'Oranienbaum', 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
@@ -88,7 +88,7 @@ html.lenis body {
     font-family: var(--font-sans);
     font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.005em;
     line-height: 1.25;
   }
   .label {
@@ -106,16 +106,16 @@ html.lenis body {
   }
   .menu-item {
     font-family: var(--font-sans);
-    font-weight: 700;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
-    line-height: 0.95;
+    letter-spacing: -0.04em;
+    line-height: 0.92;
   }
   .serif-caps {
     font-family: var(--font-display);
     text-transform: uppercase;
-    letter-spacing: 0.01em;
-    line-height: 1;
+    letter-spacing: 0;
+    line-height: 0.95;
   }
   .display {
     font-family: var(--font-display);
@@ -226,4 +226,22 @@ html.lenis body {
 @keyframes spin-y {
   from { transform: rotateX(-14deg) rotateY(0deg); }
   to { transform: rotateX(-14deg) rotateY(360deg); }
+}
+
+@keyframes eq {
+  from { height: 2px; }
+  to { height: 10px; }
+}
+
+/* Page wipe */
+.wipe {
+  transform: translateY(-100%);
+}
+.wipe[data-state='in'] {
+  transform: translateY(0);
+  transition: transform 650ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+.wipe[data-state='out'] {
+  transform: translateY(100%);
+  transition: transform 650ms cubic-bezier(0.7, 0, 0.2, 1);
 }

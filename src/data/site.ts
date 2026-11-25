@@ -11,6 +11,9 @@ export const site = {
   tagline: 'Turning ideas into digital experiences.',
   url: 'https://jahongir-jaloliddinov.vercel.app',
 
+  /** The two giant numbers on the About page, split around the portrait (e.g. your birth year: ['20', '07']). */
+  heroNumbers: ['20', '26'] as [string, string],
+
   /** Availability badge in the navigation. Set `show: false` to hide it. */
   availability: {
     show: false,

@@ -41,3 +41,10 @@ src/
 Performance and accessibility: the ribbon pauses off-screen and uses plain CSS 3D; `prefers-reduced-motion` turns off smooth scroll and easing; every screen and project is a real button, so the work stage works with the keyboard. The language choice is remembered on the device.
 
 Deploys automatically to Vercel on every push to `main`.
+
+## Pages and content (round 2)
+
+- Hash routes: `#/work`, `#/work/<id>` (case study), `#/about`, `#/playground`, `#/contact`, with a page wipe between them (`src/lib/router.ts`).
+- Intro: a character (`src/components/Walker.tsx`) pushes a black wall off the screen. Click or press a key to skip.
+- Certificates and photos: add images to `public/collections/<id>/` and list them in `src/data/collections.ts` with a title and a caption per language. They then appear in the Work ribbon, the Playground grid and the About hero.
+- The big split numbers on About come from `heroNumbers` in `src/data/site.ts`.

@@ -1,6 +1,11 @@
 import { tools, type ToolGroup } from '../data/content'
 import { FadeIn, Reveal } from '../components/ui'
 import { useI18n } from '../lib/i18n'
+import { site } from '../data/site'
+import { projects } from '../data/projects'
+import { collections } from '../data/collections'
+import { HeadPortrait } from '../components/HeadPortrait'
+import { navigate } from '../lib/router'
 
 const groups: ToolGroup[] = ['FRONTEND', 'BACKEND', 'TOOLS']
 
@@ -14,14 +19,104 @@ function Head({ index, label }: { index: string; label: string }) {
   )
 }
 
+
+/** First screen of About: split numbers, the portrait, red facts and four columns of details. */
+function AboutHero() {
+  const { t, lang } = useI18n()
+  const h = t.hero
+  const certs = collections.find((c) => c.id === 'certificates')?.items ?? []
+  const [n1, n2] = site.heroNumbers
+  const col = 'micro'
+  return (
+    <section aria-label={t.about.label} className="relative min-h-[100svh] overflow-hidden px-5 pb-8 pt-24 lg:px-5 lg:pt-5">
+      {/* giant numbers */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[30%] flex justify-between px-2 text-[clamp(150px,30vw,470px)] font-normal leading-[0.75] tracking-[-0.07em] text-snow/[0.08] lg:top-[24%]">
+        <span>{n1}</span>
+        <span>{n2}</span>
+      </div>
+
+      <div className="relative grid gap-10 lg:min-h-[calc(100svh-40px)] lg:grid-cols-[1fr_minmax(300px,34vw)_1fr] lg:grid-rows-[auto_1fr_auto]">
+        {/* red facts */}
+        <ul key={lang} className="serif-caps fade-up order-2 text-[clamp(24px,2vw,34px)] leading-[0.98] text-accent lg:order-none lg:col-start-3 lg:row-start-1 lg:pt-10">
+          {h.facts.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+
+        {/* portrait */}
+        <div className="order-1 flex flex-col items-center lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center">
+          <HeadPortrait className="aspect-[520/560] w-[min(78vw,420px)] cursor-pointer lg:w-full" />
+          <p className="micro mt-2 text-snow/35">{h.hint}</p>
+        </div>
+
+        <p className="serif-caps order-3 hidden self-center text-[32px] text-accent lg:order-none lg:col-start-3 lg:row-start-2 lg:block">{h.and}</p>
+
+        {/* statement */}
+        <p key={lang + 's'} className="serif-caps fade-up order-4 text-[clamp(26px,2.4vw,40px)] leading-[0.98] text-accent lg:order-none lg:col-start-3 lg:row-start-3">
+          {h.statement}
+        </p>
+
+        {/* four columns */}
+        <div className="order-5 grid grid-cols-2 gap-x-6 gap-y-8 lg:order-none lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:grid-cols-4 lg:pr-8">
+          <div className={col}>
+            <p className="mb-3 text-snow/45">{h.cols.certs}</p>
+            {certs.length ? (
+              <ul className="space-y-1">
+                {certs.map((c) => (
+                  <li key={c.src}>
+                    {c.title}
+                    {c.issuer && <span className="text-snow/45"> · {c.issuer}</span>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-snow/60">{h.certsEmpty}</p>
+            )}
+          </div>
+          <div className={col}>
+            <p className="mb-3 text-snow/45">{h.cols.projects}</p>
+            <ul className="space-y-1">
+              {projects.map((p) => (
+                <li key={p.id}>
+                  <button type="button" onClick={() => navigate({ page: 'case', id: p.id })} className="underline decoration-snow/30 underline-offset-2 hover:text-accent">
+                    {p.title}
+                  </button>
+                  <span className="text-snow/45"> · {p.year}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={col}>
+            <p className="mb-3 text-snow/45">{h.cols.capabilities}</p>
+            <ul className="space-y-1">
+              {h.capabilities.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+          <div className={col}>
+            <p className="mb-3 text-snow/45">{h.cols.trusted}</p>
+            <ul className="space-y-1">
+              <li>Soliha Cooking</li>
+              <li>Spetion Private School</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function About() {
   const { t, lang } = useI18n()
   const a = t.about
   return (
-    <section id="about" aria-label={a.label} className="with-rail relative pr-5 pb-24 pt-32 lg:pr-10 lg:pt-44">
+    <>
+    <AboutHero />
+    <section id="about" aria-label={a.label} className="with-rail relative pr-5 pb-24 pt-24 lg:pr-10 lg:pt-32">
       <Head index="02" label={a.label} />
 
-      <Reveal key={lang} as="p" className="max-w-[1100px] font-display text-[clamp(34px,4.6vw,76px)] leading-[1.02] tracking-[-0.015em] text-snow">
+      <Reveal key={lang} as="p" className="max-w-[1100px] font-light text-[clamp(30px,3.8vw,64px)] leading-[1.05] tracking-[-0.035em] text-snow">
         {a.statement}
       </Reveal>
 
@@ -80,5 +175,6 @@ export function About() {
         </div>
       </div>
     </section>
+    </>
   )
 }

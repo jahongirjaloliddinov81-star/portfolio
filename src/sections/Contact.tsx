@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, Check, Copy, Loader2 } from 'lucide-react'
 import { site } from '../data/site'
-import { scrollToId } from '../lib/scroll'
+import { navigate } from '../lib/router'
 import { useI18n } from '../lib/i18n'
 
 type Status = 'idle' | 'sending' | 'success' | 'error'
@@ -28,7 +28,7 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" aria-label={c.label} className="with-rail relative flex min-h-[100svh] flex-col pr-5 pt-24 lg:pr-10 lg:pt-32">
+    <section id="contact" aria-label={c.label} className="with-rail relative flex min-h-[100svh] flex-col pr-5 pt-24 lg:pr-10 lg:pt-28">
       <div className="micro mb-10 flex items-center gap-3 text-snow/45">
         <span className="font-mono text-[10px] text-accent">06</span>
         <span>({c.label})</span>
@@ -37,7 +37,7 @@ export function Contact() {
 
       <div className="grid flex-1 gap-16 lg:grid-cols-[1.25fr_1fr]">
         <div>
-          <h2 key={lang} className="fade-up font-display text-[clamp(56px,9vw,150px)] leading-[0.9] tracking-[-0.02em]">
+          <h2 key={lang} className="serif-caps fade-up text-[clamp(64px,10vw,170px)] leading-[0.85] text-accent">
             {c.title}
           </h2>
           <p className="mt-8 max-w-md text-[16px] leading-relaxed text-snow/65">{c.sub}</p>
@@ -81,7 +81,7 @@ export function Contact() {
         </div>
         <p>{c.credits}</p>
         <p>{c.fonts}</p>
-        <button type="button" onClick={() => scrollToId('work')} className="text-left text-snow hover:text-accent lg:text-right">
+        <button type="button" onClick={() => navigate({ page: 'work' })} className="text-left text-snow hover:text-accent lg:text-right">
           ↑ {t.backTop}
         </button>
       </footer>

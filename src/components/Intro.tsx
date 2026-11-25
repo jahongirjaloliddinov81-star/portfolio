@@ -65,11 +65,12 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
 
     // ---- timeline (seconds)
     const STEP = 0.27 // one step while walking in
-    const IN_STEPS = 6
+    const IN_STEPS = 4 // even, so he ends on walk2's contact pose with the front foot planted
     const T_IN = STEP * IN_STEPS
     const T_GRAB = 0.18 // hands go from walking to flat on the wall
     const P0 = T_IN + T_GRAB // push starts
-    const T_OUT_STEP = 0.21
+    const T_OUT_STEP = 0.24
+    const REL_T = 2.55 // the last shove: the wall flies off on its own and he lets go here
     // the wall starts a little open, wide enough to show him walking in
     const e0 = () => Math.max(W * 0.24, push.w * u() * 1.12)
     // wall edge during the push (seconds since the push started → share of the way from e0 to off-screen)
@@ -101,15 +102,15 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       return lerp(KEYS[KEYS.length - 1][1])
     }
 
-    // walking in: plan the start so that after IN_STEPS steps his front hand reaches the wall
+    // walking in: plan the start so that his last planted front foot is exactly where the push
+    // drawing's front foot stands with its palms on the wall (so the switch is a cut, not a slide)
     let inPlant = 0
     let planned = false
     const plan = () => {
       const probe = new Walk(0)
       probe.advance(IN_STEPS)
-      const endX = probe.frame(0).x // sprite-pixel top-left of the last frame
-      const want = e0() / u() - RIGS.walk2.w + 6 // right edge (hand and toe) just touching the wall
-      inPlant = want - endX
+      const want = e0() / u() - push.w + push.front.ankle[0]
+      inPlant = want - probe.plant
       planned = true
     }
 
@@ -140,6 +141,8 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     // walking out after the wall
     let outPlant = 0
     let outStarted = false
+    let lastPush: Pose = { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: 0 }
+    let gone = 0 // when he has walked off the right edge
 
     let start = 0
     let last = 0
@@ -159,41 +162,47 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       ctx.clearRect(0, 0, W, H)
 
       // the wall creaks open a little first, just enough for him to walk in
-      let wallX = e0() * (1 - (1 - Math.min(1, s / 0.45)) ** 3)
+      let wallX = e0() * (1 - (1 - Math.min(1, s / 0.3)) ** 3)
       if (s < T_IN) {
         // walking in
         const f = walkAt(inPlant, s / STEP).frame(G / U)
         drawPose(ctx, f.pose, f.x * U, f.y * U, U)
       } else if (s < P0) {
         // last stride lands and the hands come up onto the wall: cross-fade into the push drawing
+        // one cut to the push drawing (same planted front foot), then he leans his weight in
         wallX = e0()
         const k = (s - T_IN) / T_GRAB
-        const f = walkAt(inPlant, IN_STEPS).frame(G / U)
-        drawPose(ctx, f.pose, f.x * U, f.y * U, U, 1 - k)
-        drawPose(ctx, { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: -1.5 * (1 - k) }, wallX - push.w * U, G - push.back.ankle[1] * U, U, k)
-      } else if (s < P0 + PUSH_T) {
+        drawPose(ctx, { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: -3 * (1 - k) * (1 - k) }, wallX - push.w * U, G - push.back.ankle[1] * U, U)
+      } else if (s < P0 + REL_T) {
         const ps = s - P0
         wallX = edgeAt(ps)
         const dx = wallX - (lastEdge || wallX)
         lastEdge = wallX
         const { pose, shake } = pushPose(dx, dt, ps)
+        lastPush = pose
         drawPose(ctx, pose, wallX - push.w * U + shake, G - push.back.ankle[1] * U, U)
+      } else if (s < P0 + REL_T + 0.14) {
+        // he lets go: the wall slides away on its own and he tips forward after it
+        const ps = s - P0
+        wallX = edgeAt(ps)
+        const k = (s - P0 - REL_T) / 0.14
+        drawPose(ctx, { ...lastPush, body: 2.5 * k }, edgeAt(REL_T) - push.w * U, G - push.back.ankle[1] * U, U)
       } else {
-        // the wall is gone: he falls forward into a walk and leaves after it
-        wallX = W * 1.3
-        const os = s - P0 - PUSH_T
+        // and walks off across the scene after it
+        const ps = s - P0
+        wallX = ps < PUSH_T ? edgeAt(ps) : W * 1.3
+        const os = s - P0 - REL_T - 0.14
         if (!outStarted) {
           outStarted = true
-          outPlant = (edgeAt(PUSH_T) - push.w * U) / U + push.front.ankle[0]
+          outPlant = (edgeAt(REL_T) - push.w * U) / U + push.front.ankle[0]
         }
         const f = walkAt(outPlant, os / T_OUT_STEP).frame(G / U)
-        const fade = Math.min(1, os / 0.12)
-        if (fade < 1) drawPose(ctx, { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: 0 }, edgeAt(PUSH_T) - push.w * U, G - push.back.ankle[1] * U, U, 1 - fade)
-        drawPose(ctx, f.pose, f.x * U, f.y * U, U, fade)
+        drawPose(ctx, f.pose, f.x * U, f.y * U, U)
+        if (f.x * U > W + 10 && !gone) gone = s
       }
       if (wall.current) wall.current.style.transform = `translateX(${wallX.toFixed(1)}px)`
 
-      if (s >= P0 + PUSH_T + 1.2 && !ended) {
+      if (gone && s >= Math.max(gone + 0.15, P0 + PUSH_T) && !ended) {
         ended = true
         cancelAnimationFrame(raf)
         ctx.clearRect(0, 0, W, H)
@@ -207,7 +216,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       kick = window.setTimeout(() => {
         sfx('whoosh')
         raf = requestAnimationFrame(tick)
-      }, 150)
+      }, 0)
     })
 
     const skip = () => {

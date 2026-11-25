@@ -1,0 +1,50 @@
+{
+ "stand": {
+  "w": 170,
+  "h": 483,
+  "footY": 478,
+  "footX": 70
+ },
+ "walk-a": {
+  "w": 288,
+  "h": 483,
+  "footY": 478,
+  "footX": 114
+ },
+ "walk-b": {
+  "w": 294,
+  "h": 481,
+  "footY": 476,
+  "footX": 155
+ },
+ "push": {
+  "w": 387,
+  "h": 391,
+  "footY": 386,
+  "footX": 159
+ },
+ "lean-head": {
+  "w": 221,
+  "h": 492,
+  "footY": 487,
+  "footX": 140
+ },
+ "arms-crossed": {
+  "w": 163,
+  "h": 500,
+  "footY": 495,
+  "footX": 75
+ },
+ "crouch": {
+  "w": 265,
+  "h": 371,
+  "footY": 365,
+  "footX": 130
+ },
+ "sit": {
+  "w": 354,
+  "h": 313,
+  "footY": 308,
+  "footX": 201
+ }
+}

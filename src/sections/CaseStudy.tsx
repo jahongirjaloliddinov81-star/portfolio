@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useEntries } from '../data/entries'
 import { useI18n } from '../lib/i18n'
-import { navigate } from '../lib/router'
+import { navigate, useWipe } from '../lib/router'
 import { getLenis } from '../lib/scroll'
 import { sfx } from '../lib/sound'
 
@@ -63,6 +63,10 @@ export function CaseStudy({ id }: { id: string }) {
 
   // the fixed facts, map and corner title step aside once the next project comes up
   const [away, setAway] = useState(false)
+  // arriving through the wipe: hold the entrance until the black panel has lifted
+  const wipe = useWipe()
+  const [lag] = useState(() => (wipe === 'idle' ? 0 : 2.05))
+  const at = (s: number) => ({ animationDelay: `${(lag + s).toFixed(2)}s` })
   useEffect(() => {
     const el = nextRef.current
     if (!el) return
@@ -89,7 +93,7 @@ export function CaseStudy({ id }: { id: string }) {
   return (
     <article aria-labelledby="case-title" className="relative">
       {/* Left facts column (fixed on desktop) */}
-      <aside className={`case-enter-facts case-fixed micro z-30 px-5 pt-24 lg:fixed lg:left-5 lg:top-[37%] lg:w-[min(22vw,300px)] lg:p-0 ${away ? 'is-away' : ''}`}>
+      <aside style={at(0.5)} className={`case-enter-facts case-fixed micro z-30 px-5 pt-24 lg:fixed lg:left-5 lg:top-[37%] lg:w-[min(22vw,300px)] lg:p-0 ${away ? 'is-away' : ''}`}>
         <button type="button" onClick={() => navigate({ page: 'work' })} className="mb-8 inline-flex items-center gap-1.5 text-snow/55 hover:text-snow lg:hidden">
           <ArrowLeft size={12} /> {c.back}
         </button>
@@ -115,7 +119,7 @@ export function CaseStudy({ id }: { id: string }) {
       </aside>
 
       {/* Screens */}
-      <div className="case-enter-shots px-5 pb-24 pt-10 lg:pl-[27.5vw] lg:pr-0 lg:pt-[47vh]">
+      <div style={at(0.95)} className="case-enter-shots px-5 pb-24 pt-10 lg:pl-[27.5vw] lg:pr-0 lg:pt-[47vh]">
         <div className="lg:w-[45vw]">
           {e.shots.map((s, i) => {
             const tall = s.src.includes('mobile')
@@ -187,7 +191,7 @@ export function CaseStudy({ id }: { id: string }) {
       </div>
 
       {/* Thumbnail map (desktop) */}
-      <nav aria-label={`${e.title} ${c.screens}`} className={`case-enter-facts case-fixed fixed right-8 top-[31%] z-30 hidden max-h-[60vh] flex-col gap-1.5 overflow-hidden lg:flex ${away ? 'is-away' : ''}`}>
+      <nav style={at(0.6)} aria-label={`${e.title} ${c.screens}`} className={`case-enter-facts case-fixed fixed right-8 top-[31%] z-30 hidden max-h-[60vh] flex-col gap-1.5 overflow-hidden lg:flex ${away ? 'is-away' : ''}`}>
         {e.shots.map((s, i) => (
           <button
             key={s.src + i}
@@ -204,7 +208,7 @@ export function CaseStudy({ id }: { id: string }) {
 
       {/* Big red title in the corner (desktop) */}
       <div aria-hidden="true" className={`case-fixed pointer-events-none fixed bottom-3 right-5 z-20 hidden overflow-hidden text-right lg:block ${away ? 'is-away' : ''}`}>
-        <p className="case-enter-title serif-caps whitespace-nowrap text-[clamp(56px,7.6vw,140px)] leading-[0.86] text-accent">{e.title}</p>
+        <p style={at(0.3)} className="case-enter-title serif-caps whitespace-nowrap text-[clamp(56px,7.6vw,140px)] leading-[0.86] text-accent">{e.title}</p>
       </div>
     </article>
   )

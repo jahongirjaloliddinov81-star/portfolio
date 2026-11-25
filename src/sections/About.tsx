@@ -37,7 +37,7 @@ function AboutHero() {
 
       <div className="relative grid gap-10 lg:min-h-[calc(100svh-40px)] lg:grid-cols-[1fr_minmax(300px,34vw)_1fr] lg:grid-rows-[auto_1fr_auto]">
         {/* red facts */}
-        <ul key={lang} className="cond-caps fade-up order-2 text-[clamp(24px,3.6vh,36px)] leading-[1.03] text-accent lg:order-none lg:col-start-3 lg:row-start-1 lg:pt-1">
+        <ul key={lang} className="cond-caps fade-up order-2 text-[clamp(24px,3.6vh,36px)] leading-[1.03] text-accent lg:order-none lg:col-start-3 lg:row-start-1 lg:pt-14">
           {h.facts.map((f) => (
             <li key={f}>{f}</li>
           ))}

@@ -61,7 +61,7 @@ export default function App() {
       </main>
       {/* page wipe */}
       <div data-state={wipe} className="wipe pointer-events-none fixed inset-0 z-[180] flex items-center justify-center bg-black" aria-hidden="true">
-        <span className="wipe-label cond-caps px-6 text-center text-[clamp(22px,2.7vh,30px)] tracking-[0.01em]">{label}</span>
+        <span className="wipe-label cond-caps px-6 text-center text-[clamp(24px,3.6vh,40px)] tracking-[0.01em]">{label}</span>
       </div>
       <ContactCards />
       <div className="grain-overlay pointer-events-none fixed inset-0 z-[150]" aria-hidden="true" />

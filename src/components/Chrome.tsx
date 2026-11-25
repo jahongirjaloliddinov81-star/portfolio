@@ -174,7 +174,7 @@ export function Chrome({ ready }: { ready: boolean }) {
         className={`fixed left-5 top-5 z-50 hidden transition-opacity duration-700 lg:block ${show}`}
       >
         <span className="flex items-start gap-1.5">
-          {active !== 'work' && (
+          {(active !== 'work' || progress > 0) && (
             <span className="block h-[92px] w-[52px] overflow-hidden border border-snow/80 bg-void" aria-hidden="true">
               <HeadPortrait className="-ml-[18px] -mt-[2px] aspect-[520/560] w-[88px]" still />
             </span>

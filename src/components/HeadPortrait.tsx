@@ -136,39 +136,45 @@ export function HeadPortrait({ className = '', still = false }: { className?: st
             JJ
           </text>
         </g>
+        {/* over-ear headphones, worn properly: padded band over the cap, cups over the ears */}
+        <defs>
+          <linearGradient id="hp-shell" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#3b3b3b" />
+            <stop offset="0.45" stopColor="#1a1a1a" />
+            <stop offset="1" stopColor="#050505" />
+          </linearGradient>
+          <linearGradient id="hp-band" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#4a4a4a" />
+            <stop offset="1" stopColor="#111" />
+          </linearGradient>
+          <linearGradient id="hp-metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#8d8d8d" />
+            <stop offset="0.5" stopColor="#e4e4e4" />
+            <stop offset="1" stopColor="#6d6d6d" />
+          </linearGradient>
+        </defs>
+        {/* headband: outer arc, then the softer padded underside */}
+        <path d="M-112 -22 Q-118 -162 0 -166 Q118 -162 112 -22" fill="none" stroke={INK} strokeWidth={20} strokeLinecap="round" />
+        <path d="M-112 -22 Q-118 -162 0 -166 Q118 -162 112 -22" fill="none" stroke="url(#hp-band)" strokeWidth={14} strokeLinecap="round" />
+        <path d="M-70 -138 Q0 -160 70 -138" fill="none" stroke="#5a5a5a" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+        {[-1, 1].map((side) => (
+          <g key={side} transform={`scale(${side} 1)`}>
+            {/* metal slider from the band into the yoke */}
+            <rect x={105} y={-40} width={8} height={26} rx={2} fill="url(#hp-metal)" stroke={INK} strokeWidth={2.5} />
+            {/* yoke hugging the cup */}
+            <path d="M96 -14 Q109 -26 122 -14" fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" />
+            <path d="M96 -14 Q109 -26 122 -14" fill="none" stroke="url(#hp-metal)" strokeWidth={3.5} strokeLinecap="round" />
+            {/* ear cushion against the head */}
+            <rect x={80} y={-14} width={20} height={76} rx={10} fill="#262626" stroke={INK} strokeWidth={4} />
+            <path d="M86 -4 V52" stroke="#3d3d3d" strokeWidth={2} strokeLinecap="round" />
+            {/* the cup */}
+            <rect x={94} y={-18} width={36} height={84} rx={17} fill="url(#hp-shell)" stroke={INK} strokeWidth={5} />
+            <rect x={101} y={-6} width={22} height={60} rx={11} fill="none" stroke={CAP} strokeWidth={3} />
+            <path d="M104 -8 Q100 10 102 30" fill="none" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" opacity={0.25} />
+          </g>
+        ))}
         {/* open head: a dark opening when the cap is off */}
         <ellipse cx={0} cy={-46} rx={66} ry={14} fill={INK} style={{ opacity: open ? 1 : 0, transition: 'opacity 200ms' }} />
-
-        {/* over-ear headphones, worn properly: the band runs over the cap, the cups sit on the ears.
-            When the cap pops off, the band settles down onto the head. */}
-        <g>
-          {(() => {
-            const band = open ? 'M-104 -8 C-112 -112 112 -112 104 -8' : 'M-104 -8 C-118 -196 118 -196 104 -8'
-            const t = reduced ? 'none' : 'd 650ms cubic-bezier(.2,1.3,.4,1)'
-            return (
-              <>
-                <path d={band} fill="none" stroke={INK} strokeWidth={17} strokeLinecap="round" style={{ transition: t }} />
-                <path d={band} fill="none" stroke={BONE} strokeWidth={11} strokeLinecap="round" style={{ transition: t }} />
-                <path d={band} fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" strokeDasharray="2 9" opacity={0.55} style={{ transition: t }} />
-              </>
-            )
-          })()}
-          {[-1, 1].map((side) => (
-            <g key={side} transform={`scale(${side} 1)`}>
-              {/* slider from the band into the cup */}
-              <rect x={97} y={-22} width={12} height={26} rx={3} fill="#2a2a2a" stroke={INK} strokeWidth={4} />
-              <path d="M100 -16 H106 M100 -9 H106" stroke={BONE} strokeWidth={1.6} opacity={0.6} />
-              {/* cushion against the ear */}
-              <rect x={86} y={-4} width={20} height={58} rx={9} fill="#3a3a3a" stroke={INK} strokeWidth={4.5} />
-              {/* outer shell */}
-              <rect x={100} y={-10} width={30} height={70} rx={14} fill="#161616" stroke={INK} strokeWidth={5} />
-              <rect x={106} y={0} width={18} height={50} rx={8} fill="none" stroke={BONE} strokeWidth={2.4} opacity={0.85} />
-              <circle cx={115} cy={25} r={5} fill={CAP} stroke={INK} strokeWidth={2} />
-              {/* a highlight so the shell reads as hard plastic */}
-              <path d="M110 4 Q108 14 109 22" fill="none" stroke={BONE} strokeWidth={2.2} strokeLinecap="round" opacity={0.7} />
-            </g>
-          ))}
-        </g>
       </svg>
     </div>
   )

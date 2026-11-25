@@ -8,7 +8,7 @@ import { LANGS, useI18n } from '../lib/i18n'
 import { prefersReducedMotion } from '../lib/env'
 import { Assistant } from './Assistant'
 import { setContactOpen } from './ContactCards'
-import { HeadPortrait } from './HeadPortrait'
+import { LogoBox } from './LogoBox'
 
 export const sections = ['work', 'about', 'playground', 'contact'] as const
 type SectionId = (typeof sections)[number]
@@ -171,25 +171,9 @@ export function Chrome({ ready }: { ready: boolean }) {
           go('work')
         }}
         aria-label={`${site.name}, back to the start`}
-        className={`fixed left-5 top-5 z-50 hidden transition-opacity duration-700 lg:block ${show}`}
+        className={`fixed left-5 top-5 z-[65] hidden transition-opacity duration-700 lg:block ${show}`}
       >
-        <span className="flex items-start gap-1.5">
-          {(active !== 'work' || progress > 0) && (
-            <span className="block h-[92px] w-[52px] overflow-hidden border border-snow/80 bg-void" aria-hidden="true">
-              <HeadPortrait className="-ml-[18px] -mt-[2px] aspect-[520/560] w-[88px]" still />
-            </span>
-          )}
-          <span className="block whitespace-nowrap text-[30px] font-bold uppercase leading-none tracking-[-0.03em] text-snow [writing-mode:vertical-rl] rotate-180">
-            Jahongir<sup className="text-[11px] text-accent">©</sup>
-          </span>
-          <span className="block whitespace-nowrap text-[8px] font-medium uppercase leading-[1.25] tracking-[0.02em] text-snow/60 [writing-mode:vertical-rl] rotate-180">
-            copyright {new Date().getFullYear()}
-            <br />
-            {t.city}, uz
-            <br />
-            +998
-          </span>
-        </span>
+        <LogoBox />
       </a>
 
       {/* Soft fade so content scrolling under the top bar stays out of the way */}

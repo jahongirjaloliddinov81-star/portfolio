@@ -2,16 +2,16 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/env'
 import { useI18n } from '../lib/i18n'
 import { sfx } from '../lib/sound'
-import { RIGS, Walk, drawPose, loadRigs, walkAt, type Pose } from '../lib/puppet'
+import { RIGS, drawPose, loadRigs, type Pose } from '../lib/puppet'
 
 /** The word the wall uncovers. */
 export const INTRO_WORD = 'zrVrix'
 
 /**
- * Opening scene. A black wall covers most of the screen. Jahongir's character walks in from the left
- * (real steps: legs swing at the hips, knees bend, the standing foot stays planted), puts both palms
- * on the wall and shoves it off to the right in three pushes, taking little steps as it gives way,
- * then walks off after it. The word holds, and the site drops over it from the top.
+ * Opening scene, timed frame by frame from the reference recording. A black wall covers the screen.
+ * It cracks open at the left edge with Jahongir's character already pushing it (cut-out puppet:
+ * legs swing at the hips and bend at the knees), gives in two shoves with a stubborn hold between,
+ * then lurches off the right side and he goes with it. The word holds, and the site drops over it.
  * Click, tap or press a key to skip.
  */
 export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
@@ -63,86 +63,115 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     const ground = () => H * 0.76 // where the ankles meet the floor
     const push = RIGS.push
 
-    // ---- timeline (seconds)
-    const STEP = 0.27 // one step while walking in
-    const IN_STEPS = 4 // even, so he ends on walk2's contact pose with the front foot planted
-    const T_IN = STEP * IN_STEPS
-    const T_GRAB = 0.18 // hands go from walking to flat on the wall
-    const P0 = T_IN + T_GRAB // push starts
-    const T_OUT_STEP = 0.27
-    const REL_T = 2.35 // the last shove: the wall flies off on its own and he lets go here
-    // the wall starts a little open, wide enough to show him walking in
-    const e0 = () => Math.max(W * 0.24, push.w * u() * 1.12)
-    // wall edge during the push (seconds since the push started → share of the way from e0 to off-screen)
+    // ---- timeline, measured frame by frame from the reference recording (seconds since the wall
+    // starts to give → where its left edge is, as a share of the screen width). He is pushing from
+    // the very first frame: the wall cracks open at the left edge with his hands already on it,
+    // gives in two shoves with a stubborn hold between, then lurches off the right side and he
+    // goes with it, still pushing.
     const KEYS: [number, number][] = [
       [0, 0],
-      [0.25, 0.03],
-      [0.55, 0.13],
-      [0.95, 0.16],
-      [1.2, 0.36],
-      [1.4, 0.45],
-      [2.15, 0.48],
-      [2.35, 0.53],
-      [2.55, 0.6],
-      [2.75, 0.76],
-      [2.95, 1.08],
+      [0.05, 0.03],
+      [0.15, 0.09],
+      [0.25, 0.24],
+      [0.35, 0.284],
+      [0.45, 0.299],
+      [0.75, 0.3],
+      [0.85, 0.325],
+      [0.95, 0.36],
+      [1.05, 0.45],
+      [1.15, 0.547],
+      [1.25, 0.594],
+      [1.35, 0.599],
+      [2.0, 0.603],
+      [2.15, 0.613],
+      [2.25, 0.629],
+      [2.35, 0.64],
+      [2.45, 0.683],
+      [2.55, 0.734],
+      [2.65, 0.774],
+      [2.75, 0.847],
+      [2.85, 0.985],
     ]
-    const PUSH_T = KEYS[KEYS.length - 1][0]
-    const edgeAt = (s: number) => {
-      const lerp = (v: number) => e0() + v * (W * 1.08 - e0())
-      if (s <= 0) return e0()
+    const OFF = () => W + push.w * u() + 40 // wall edge once he is fully off-screen too
+    const PUSH_T = 3.0
+    const HOLD = 1.6 // the word on its own before the site drops over it
+    const edgeAt = (t: number) => {
+      if (t <= 0) return 0
       for (let i = 1; i < KEYS.length; i++) {
         const [t1, v1] = KEYS[i]
         const [t0, v0] = KEYS[i - 1]
-        if (s <= t1) {
-          const k = (s - t0) / (t1 - t0)
-          return lerp(v0 + (v1 - v0) * (k * k * (3 - 2 * k)))
-        }
+        if (t <= t1) return (v0 + ((v1 - v0) * (t - t0)) / (t1 - t0)) * W
       }
-      return lerp(KEYS[KEYS.length - 1][1])
+      const [tl, vl] = KEYS[KEYS.length - 1]
+      const k = Math.min(1, (t - tl) / (PUSH_T - tl))
+      return vl * W + k * (OFF() - vl * W)
     }
 
-    // walking in: plan the start so that his last planted front foot is exactly where the push
-    // drawing's front foot stands with its palms on the wall (so the switch is a cut, not a slide)
-    let inPlant = 0
-    let planned = false
-    const plan = () => {
-      const probe = new Walk(0)
-      probe.advance(IN_STEPS)
-      const want = e0() / u() - push.w + push.front.ankle[0]
-      inPlant = want - probe.plant
-      planned = true
-    }
-
-    // pushing: little steps as the wall gives, a trembling strain while it won't
+    // while the wall gives he drives it with steps (the back foot swings up under him and reaches
+    // back again); while it holds he braces on planted feet and strains, with sweat and sparkles
     let stepAcc = 0
     let lastEdge = 0
-    const pushPose = (dx: number, dt: number, s: number): { pose: Pose; shake: number } => {
-      const moving = dx > 0.6
-      if (moving) stepAcc += dx / u() / 46
-      else if (stepAcc % 1 > 0.001) stepAcc = Math.min(Math.floor(stepAcc) + 1, stepAcc + dt * 3) // finish the step, then plant
+    let strainLvl = 0
+    const pushPose = (dx: number, dt: number, t: number): { pose: Pose; shake: number; strain: number } => {
+      const speed = dx / dt / W // screen widths per second
+      const moving = speed > 0.04
+      if (moving) stepAcc += dx / u() / 240
+      else if (stepAcc % 1 > 0.001) stepAcc = Math.min(Math.floor(stepAcc) + 1, stepAcc + dt * 4) // land the step, then plant
       const n = Math.floor(stepAcc)
       const k = Math.sin(Math.PI * (stepAcc - n))
-      const frontStep = n % 2 === 0
-      const strain = moving ? 0 : 1
+      const backStep = n % 2 === 0 // alternate: back foot comes through, then the front foot re-plants
+      strainLvl += ((moving ? 0 : 1) - strainLvl) * Math.min(1, dt * 6)
       return {
         pose: {
           rig: 'push',
-          front: frontStep ? -15 * k : 0,
-          frontKnee: frontStep ? 24 * k : 0,
-          back: frontStep ? 0 : -9 * k,
-          backKnee: frontStep ? 0 : 22 * k,
-          body: strain * Math.sin(s * 23) * 0.5 - (moving ? 1.2 : 0),
+          back: backStep ? -24 * k : 0,
+          backKnee: backStep ? 34 * k : 0,
+          front: backStep ? 0 : -10 * k,
+          frontKnee: backStep ? 0 : 26 * k,
+          body: strainLvl * Math.sin(t * 23) * 0.5 - (moving ? 1.4 : 0) + 0.8 * k,
         },
-        shake: strain * Math.sin(s * 71) * 1.3,
+        shake: strainLvl * Math.sin(t * 71) * 1.2,
+        strain: strainLvl,
       }
     }
 
-    // walking out after the wall
-    let outPlant = 0
-    let outStarted = false
-    let lastPush: Pose = { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: 0 }
-    let gone = 0 // when he has walked off the right edge
+    // sweat drops and effort sparkles by his face while he strains (sprite coordinates)
+    const effort = (x0: number, y0: number, U: number, t: number, a: number) => {
+      if (a < 0.05) return
+      ctx.save()
+      ctx.translate(x0, y0)
+      ctx.scale(U, U)
+      ctx.globalAlpha = a
+      ctx.lineWidth = 2.2
+      ctx.strokeStyle = '#111'
+      ctx.fillStyle = '#ffffff'
+      // two drops that pop out and slide off, on a loop
+      for (const [dx0, dy0, ph] of [[338, 26, 0], [326, 4, 0.5]] as const) {
+        const c = (t * 1.6 + ph) % 1
+        const x = dx0 + c * 10
+        const y = dy0 - 6 + c * 14
+        const r = 5 * Math.min(1, c * 4)
+        ctx.beginPath()
+        ctx.moveTo(x, y - r * 1.9)
+        ctx.quadraticCurveTo(x + r * 1.1, y - r * 0.2, x, y + r)
+        ctx.quadraticCurveTo(x - r * 1.1, y - r * 0.2, x, y - r * 1.9)
+        ctx.fill()
+        ctx.stroke()
+      }
+      // a little four-point sparkle that blinks above his head
+      const sp = 0.5 + 0.5 * Math.sin(t * 13)
+      const sx = 248
+      const sy = -6
+      const L = 4 + 6 * sp
+      ctx.lineWidth = 2.4
+      ctx.beginPath()
+      ctx.moveTo(sx - L, sy)
+      ctx.lineTo(sx + L, sy)
+      ctx.moveTo(sx, sy - L)
+      ctx.lineTo(sx, sy + L)
+      ctx.stroke()
+      ctx.restore()
+    }
 
     let start = 0
     let last = 0
@@ -152,62 +181,32 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
         start = now
         last = now
       }
-      const s = (now - start) / 1000
-      const dt = Math.min(0.05, (now - last) / 1000)
+      const t = (now - start) / 1000
+      const dt = Math.max(0.001, Math.min(0.05, (now - last) / 1000))
       last = now
-      if (!planned) plan()
       const U = u()
       const G = ground()
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, W, H)
 
-      // the wall creaks open a little first, just enough for him to walk in
-      let wallX = e0() * (1 - (1 - Math.min(1, s / 0.3)) ** 3)
-      if (s < T_IN) {
-        // walking in
-        const f = walkAt(inPlant, s / STEP).frame(G / U)
-        drawPose(ctx, f.pose, f.x * U, f.y * U, U)
-      } else if (s < P0) {
-        // last stride lands and the hands come up onto the wall: cross-fade into the push drawing
-        // one cut to the push drawing (same planted front foot), then he leans his weight in
-        wallX = e0()
-        const k = (s - T_IN) / T_GRAB
-        drawPose(ctx, { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: -3 * (1 - k) * (1 - k) }, wallX - push.w * U, G - push.back.ankle[1] * U, U)
-      } else if (s < P0 + REL_T) {
-        const ps = s - P0
-        wallX = edgeAt(ps)
-        const dx = wallX - (lastEdge || wallX)
-        lastEdge = wallX
-        const { pose, shake } = pushPose(dx, dt, ps)
-        lastPush = pose
-        drawPose(ctx, pose, wallX - push.w * U + shake, G - push.back.ankle[1] * U, U)
-      } else if (s < P0 + REL_T + 0.14) {
-        // he lets go: the wall slides away on its own and he tips forward after it
-        const ps = s - P0
-        wallX = edgeAt(ps)
-        const k = (s - P0 - REL_T) / 0.14
-        drawPose(ctx, { ...lastPush, body: 2.5 * k }, edgeAt(REL_T) - push.w * U, G - push.back.ankle[1] * U, U)
-      } else {
-        // and walks off across the scene after it
-        const ps = s - P0
-        wallX = ps < PUSH_T ? edgeAt(ps) : W * 1.3
-        const os = s - P0 - REL_T - 0.14
-        if (!outStarted) {
-          outStarted = true
-          outPlant = (edgeAt(REL_T) - push.w * U) / U + push.front.ankle[0]
-        }
-        const f = walkAt(outPlant, os / T_OUT_STEP).frame(G / U)
-        drawPose(ctx, f.pose, f.x * U, f.y * U, U)
-        if (f.x * U > W + 10 && !gone) gone = s
+      const wallX = edgeAt(t)
+      const dx = wallX - (lastEdge || wallX)
+      lastEdge = wallX
+      if (t < PUSH_T) {
+        const { pose, shake, strain } = pushPose(Math.max(0, dx), dt, t)
+        const bx = wallX - push.w * U + shake
+        const by = G - push.back.ankle[1] * U
+        drawPose(ctx, pose, bx, by, U)
+        effort(bx, by, U, t, strain)
       }
       if (wall.current) wall.current.style.transform = `translateX(${wallX.toFixed(1)}px)`
 
-      if (gone && s >= Math.max(gone + 0.15, P0 + PUSH_T) && !ended) {
+      if (t >= PUSH_T && !ended) {
         ended = true
         cancelAnimationFrame(raf)
         ctx.clearRect(0, 0, W, H)
-        // the word holds on its own for a moment, then the site drops over it
-        setTimeout(() => leave(700), 900)
+        // the word holds on its own, then the site drops over it from the top
+        setTimeout(() => leave(800), HOLD * 1000)
       }
     }
     let kick = 0
@@ -216,7 +215,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       kick = window.setTimeout(() => {
         sfx('whoosh')
         raf = requestAnimationFrame(tick)
-      }, 0)
+      }, 250)
     })
 
     const skip = () => {

@@ -72,11 +72,13 @@ export function HeadPortrait({ className = '', still = false }: { className?: st
     >
       {tip && !open && (
         <span
-          className="pointer-events-none absolute z-10 w-[150px] -translate-x-full -translate-y-full bg-black px-2.5 py-2 text-[12px] font-medium uppercase leading-[1.1] text-snow ring-1 ring-white/15"
-          style={{ left: tip.x - 10, top: tip.y - 10 }}
+          className="cond-caps pointer-events-none absolute z-10 w-[clamp(190px,19vw,300px)] bg-[#050505] px-[clamp(12px,1.2vw,18px)] py-[clamp(10px,1.1vw,16px)] text-[clamp(18px,3.4vh,31px)] leading-[1.06] text-snow shadow-[0_18px_50px_rgb(0_0_0/0.55)] ring-1 ring-white/15"
+          style={{ left: tip.x - 64, top: tip.y + 8, transform: 'translate(-100%, -78%)' }}
           aria-hidden="true"
         >
           {t.cards.head}
+          {/* little pointer toward the cursor */}
+          <span className="absolute -right-[9px] top-[78%] h-0 w-0 -translate-y-1/2 border-y-[8px] border-l-[9px] border-y-transparent border-l-[#050505]" />
         </span>
       )}
       <svg viewBox="-260 -300 520 560" className="h-full w-full overflow-visible" role="img" aria-label="Illustrated portrait of Jahongir">

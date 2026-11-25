@@ -9,7 +9,7 @@ import { Playground } from './sections/Playground'
 import { ContactCards, setContactOpen } from './components/ContactCards'
 import { initSmoothScroll, ScrollTrigger } from './lib/scroll'
 import { useI18n } from './lib/i18n'
-import { usePending, useRoute, useWipe } from './lib/router'
+import { setContactHandler, usePending, useRoute, useWipe } from './lib/router'
 import { useEntries } from './data/entries'
 
 export default function App() {
@@ -32,10 +32,18 @@ export default function App() {
   // the wipe names where you are going: a project's title, or the page
   const label = pending.page === 'case' ? (entries.find((e) => e.id === pending.id)?.title ?? t.nav.work) : t.nav[pending.page]
 
-  // contact is a pair of cards over the work page, also when opened from a link
+  // contact is a pair of cards over the current page, also when opened from a link
   useEffect(() => {
     if (route.page === 'contact' && ready) setContactOpen(true)
   }, [route.page, ready])
+  useEffect(() => {
+    setContactHandler(() => setContactOpen(true))
+    return () => setContactHandler(null)
+  }, [])
+  // leaving the page closes the cards
+  useEffect(() => {
+    if (wipe === 'in') setContactOpen(false)
+  }, [wipe])
 
   return (
     <>
@@ -53,7 +61,7 @@ export default function App() {
       </main>
       {/* page wipe */}
       <div data-state={wipe} className="wipe pointer-events-none fixed inset-0 z-[180] flex items-center justify-center bg-black" aria-hidden="true">
-        <span className="wipe-label serif-caps text-[clamp(30px,3.2vw,48px)] text-snow">{label}</span>
+        <span className="wipe-label cond-caps px-6 text-center text-[clamp(22px,2.7vh,30px)] tracking-[0.01em]">{label}</span>
       </div>
       <ContactCards />
       <div className="grain-overlay pointer-events-none fixed inset-0 z-[150]" aria-hidden="true" />

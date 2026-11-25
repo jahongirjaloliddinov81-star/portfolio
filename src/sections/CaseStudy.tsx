@@ -61,6 +61,16 @@ export function CaseStudy({ id }: { id: string }) {
     }
   }, [e.id, next.id])
 
+  // the fixed facts, map and corner title step aside once the next project comes up
+  const [away, setAway] = useState(false)
+  useEffect(() => {
+    const el = nextRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([en]) => setAway(en.isIntersecting), { rootMargin: '0px 0px -35% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [e.id])
+
   const jump = (i: number) => {
     const el = shots.current[i]
     if (!el) return
@@ -79,7 +89,7 @@ export function CaseStudy({ id }: { id: string }) {
   return (
     <article aria-labelledby="case-title" className="relative">
       {/* Left facts column (fixed on desktop) */}
-      <aside className="micro z-30 px-5 pt-24 lg:fixed lg:bottom-16 lg:left-[68px] lg:w-[calc(var(--rail)-52px)] lg:p-0">
+      <aside className={`case-enter-facts case-fixed micro z-30 px-5 pt-24 lg:fixed lg:left-5 lg:top-[34%] lg:w-[min(24vw,340px)] lg:p-0 ${away ? 'is-away' : ''}`}>
         <button type="button" onClick={() => navigate({ page: 'work' })} className="mb-8 inline-flex items-center gap-1.5 text-snow/55 hover:text-snow">
           <ArrowLeft size={12} /> {c.back}
         </button>
@@ -87,7 +97,7 @@ export function CaseStudy({ id }: { id: string }) {
           {e.title}
         </h1>
         <p className="mt-1 text-snow/50 lg:mt-0">{e.kind}</p>
-        <div className="mt-6 grid grid-cols-[84px_1fr] gap-x-3 gap-y-2.5">
+        <div className="mt-6 grid grid-cols-[75px_1fr] gap-x-3 gap-y-3 lg:gap-y-[22px]">
           <span className="text-snow/45">{c.about}</span>
           <p className="max-w-[260px] text-snow/85">{e.about}</p>
           {facts.map(([k, v]) => (
@@ -98,15 +108,15 @@ export function CaseStudy({ id }: { id: string }) {
           ))}
         </div>
         {e.url && (
-          <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-1.5 text-[15px] text-snow underline underline-offset-4 hover:text-accent">
+          <a href={e.url} target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex items-center gap-1.5 text-[17px] text-snow underline underline-offset-4 hover:text-accent lg:ml-[87px]">
             {c.visit} <ArrowRight size={14} />
           </a>
         )}
       </aside>
 
       {/* Screens */}
-      <div className="with-rail pb-24 pr-5 pt-10 lg:pr-[120px] lg:pt-32">
-        <div className="mx-auto max-w-[920px]">
+      <div className="case-enter-shots px-5 pb-24 pt-10 lg:px-0 lg:pt-[29vh]">
+        <div className="mx-auto lg:w-[45vw] lg:max-w-[980px]">
           {e.shots.map((s, i) => {
             const tall = s.src.includes('mobile')
             return (
@@ -116,7 +126,7 @@ export function CaseStudy({ id }: { id: string }) {
                   shots.current[i] = el
                 }}
                 data-i={i}
-                className="shot-in mb-16"
+                className="shot-in mb-16 lg:mb-[72px]"
               >
                 <div className={`overflow-hidden border border-line bg-navy ${tall ? 'mx-auto max-w-[360px]' : ''}`}>
                   <img src={s.src} alt={s.caption} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" className="w-full" />
@@ -159,25 +169,25 @@ export function CaseStudy({ id }: { id: string }) {
             </section>
           )}
 
-          {next.id !== e.id && (
-            <button
-              ref={nextRef}
-              type="button"
-              onClick={() => {
-                sfx('click')
-                navigate({ page: 'case', id: next.id })
-              }}
-              className="group mt-24 flex min-h-[78svh] w-full flex-col items-center justify-center text-center"
-            >
-              <span className="micro text-snow/55">{c.next}</span>
-              <span className="serif-caps mt-4 text-[clamp(48px,7vw,110px)] leading-[0.9] text-accent transition-transform duration-500 group-hover:scale-[1.03]">{next.title}</span>
-            </button>
-          )}
         </div>
+        {next.id !== e.id && (
+          <button
+            ref={nextRef}
+            type="button"
+            onClick={() => {
+              sfx('click')
+              navigate({ page: 'case', id: next.id })
+            }}
+            className="group mt-[40vh] flex min-h-[60svh] w-full flex-col items-center justify-end pb-[3vh] text-center"
+          >
+            <span className="micro text-snow/55">{c.next}</span>
+            <span className="serif-caps mt-4 text-[clamp(48px,13vh,150px)] leading-[0.9] text-accent transition-transform duration-500 group-hover:scale-[1.03]">{next.title}</span>
+          </button>
+        )}
       </div>
 
       {/* Thumbnail map (desktop) */}
-      <nav aria-label={`${e.title} ${c.screens}`} className="fixed right-5 top-1/2 z-30 hidden max-h-[70vh] -translate-y-1/2 flex-col gap-1.5 overflow-hidden lg:flex">
+      <nav aria-label={`${e.title} ${c.screens}`} className={`case-enter-facts case-fixed fixed right-8 top-[31%] z-30 hidden max-h-[60vh] flex-col gap-1.5 overflow-hidden lg:flex ${away ? 'is-away' : ''}`}>
         {e.shots.map((s, i) => (
           <button
             key={s.src + i}
@@ -193,9 +203,9 @@ export function CaseStudy({ id }: { id: string }) {
       </nav>
 
       {/* Big red title in the corner (desktop) */}
-      <p aria-hidden="true" className="serif-caps pointer-events-none fixed bottom-4 right-[84px] z-20 hidden max-w-[40vw] text-right text-[clamp(56px,6vw,104px)] leading-[0.85] text-accent lg:block">
-        {e.title}
-      </p>
+      <div aria-hidden="true" className={`case-fixed pointer-events-none fixed bottom-[3vh] right-4 z-20 hidden max-w-[48vw] overflow-hidden text-right lg:block ${away ? 'is-away' : ''}`}>
+        <p className="case-enter-title serif-caps text-[clamp(64px,13vh,150px)] leading-[0.86] text-accent">{e.title}</p>
+      </div>
     </article>
   )
 }

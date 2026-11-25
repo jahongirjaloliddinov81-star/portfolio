@@ -188,6 +188,8 @@ export function Work({ ready }: { ready: boolean }) {
   const palette = usePalette(card.shot.src)
 
   const show = ready ? 'opacity-100' : 'opacity-0'
+  // the side panels wait for the ribbon to open, then sharpen into place
+  const after = `after-ribbon ${ready ? '' : 'is-hidden'}`
   const pad = (n: number) => String(n).padStart(2, '0')
   const facts = [
     [t.work.role, e.role],
@@ -226,8 +228,8 @@ export function Work({ ready }: { ready: boolean }) {
         </div>
 
         {/* Facts of the current entry, at mid height (desktop) */}
-        <div key={e.id} className={`blur-in micro absolute left-5 top-[43.5%] hidden w-[min(34vw,470px)] transition-opacity duration-700 lg:block ${show}`}>
-          <dl className="grid grid-cols-[clamp(120px,12.4vw,180px)_1fr] gap-y-[52px]">
+        <div className={`micro absolute left-5 top-[43.5%] hidden w-[min(34vw,470px)] lg:block ${after}`}>
+          <dl key={e.id} className="blur-in grid grid-cols-[clamp(120px,12.4vw,180px)_1fr] gap-y-[52px]">
             {facts.map(([k, v], i) => (
               <div key={k} className={`grid grid-cols-[clamp(50px,4.6vw,66px)_1fr] ${i % 2 ? '' : ''}`}>
                 <dt className="text-snow/45">{k}</dt>
@@ -238,7 +240,7 @@ export function Work({ ready }: { ready: boolean }) {
         </div>
 
         {/* Counter, bottom left (desktop) */}
-        <div className={`pointer-events-none absolute bottom-0 left-[clamp(170px,13.4vw,200px)] z-[150] hidden transition-opacity duration-700 lg:block ${show}`}>
+        <div className={`pointer-events-none absolute bottom-0 left-[clamp(170px,13.4vw,200px)] z-[150] hidden lg:block ${after}`}>
           <div className="relative">
             <p className="micro absolute -left-[0px] top-[2px] -translate-x-full pr-4 text-snow/45">{t.work.selected}</p>
             <p key={current} className="blur-in text-[clamp(130px,12.5vw,190px)] font-normal leading-[0.74] tracking-[-0.06em] text-snow tabular-nums [margin-bottom:-0.06em]">
@@ -247,10 +249,10 @@ export function Work({ ready }: { ready: boolean }) {
             <p className="micro absolute -right-10 top-[2px] text-snow">/{pad(cards.length)}</p>
           </div>
         </div>
-        <p className={`micro absolute bottom-5 left-5 hidden text-snow/60 transition-opacity duration-700 lg:block ${show}`}>{t.scroll}</p>
+        <p className={`micro absolute bottom-5 left-5 hidden text-snow/60 lg:block ${after}`}>{t.scroll}</p>
 
         {/* Right column: the list (desktop) */}
-        <div className={`absolute inset-y-0 right-[calc(10.5vw-20px)] hidden w-[clamp(220px,17vw,260px)] transition-opacity duration-700 lg:block ${show}`}>
+        <div className={`absolute inset-y-0 right-[calc(10.5vw-20px)] hidden w-[clamp(220px,17vw,260px)] lg:block ${after}`}>
           <ol className="absolute inset-x-0 top-1/2 transition-transform duration-[900ms] ease-[var(--ease-cine)]" style={{ transform: `translateY(calc(-${card.ei} * 147px - 73px))` }}>
             {entries.map((en, i) => {
               const on = i === card.ei
@@ -277,7 +279,7 @@ export function Work({ ready }: { ready: boolean }) {
         </div>
 
         {/* Colours of the current screen */}
-        <div className={`absolute right-4 top-1/2 hidden -translate-y-1/2 gap-[3px] transition-opacity duration-700 lg:flex ${show}`} aria-hidden="true">
+        <div className={`absolute right-4 top-1/2 hidden -translate-y-1/2 gap-[3px] lg:flex ${after}`} aria-hidden="true">
           {palette.map((c, i) => (
             <span key={i} className="block h-[11px] w-[11px] transition-colors duration-700" style={{ background: c }} />
           ))}

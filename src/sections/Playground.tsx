@@ -156,52 +156,65 @@ function Lightbox({ tiles, index, onIndex, onClose }: { tiles: Tile[]; index: nu
       removeEventListener('keydown', onKey)
     }
   })
+  // the panel shows this screen beside a companion from the same project, as in the reference
+  const sibling = tile.entry.shots.length > 1 ? tile.entry.shots[(tile.entry.shots.indexOf(tile.shot) + 1) % tile.entry.shots.length] : null
   return (
-    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fade-up fixed inset-0 z-[120] flex flex-col bg-[#1c1c1c]/90 backdrop-blur-sm" data-lenis-prevent>
-      <div className="micro flex items-center justify-between px-5 py-4">
-        <span className="text-snow/50">
-          {String(index + 1).padStart(2, '0')} / {String(tiles.length).padStart(2, '0')}
-        </span>
-        <button type="button" onClick={onClose} className="flex items-center gap-1.5 text-snow" autoFocus>
-          {t.close} <X size={14} />
-        </button>
-      </div>
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-5">
-        <img key={tile.shot.src} src={tile.shot.src} alt={tile.shot.caption} className="blur-in max-h-full max-w-[min(100%,1100px)] object-contain shadow-[0_30px_80px_rgb(0_0_0/0.6)]" />
-        <button type="button" onClick={() => go(-1)} className="micro absolute left-5 top-1/2 -translate-y-1/2 py-4 pr-6 text-snow/70 hover:text-snow">
-          {t.cards.prev}
-        </button>
-        <button type="button" onClick={() => go(1)} className="micro absolute right-5 top-1/2 -translate-y-1/2 py-4 pl-6 text-snow/70 hover:text-snow">
-          {t.cards.next}
-        </button>
-      </div>
-      <div className="micro flex flex-wrap items-end justify-between gap-4 px-5 py-5">
-        <div className="max-w-xl">
-          <p className="text-snow/50">{tile.entry.title}</p>
-          <p className="serif-caps mt-1 text-[28px]">{tile.shot.label}</p>
-          <p className="mt-1 text-snow/60">
-            {tile.shot.caption}
-            {tile.shot.meta && <span> · {tile.shot.meta}</span>}
-          </p>
-        </div>
-        <div className="flex gap-3">
-          {tile.shot.url && (
-            <a href={tile.shot.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-line px-4 py-2 text-snow">
-              Link <ArrowUpRight size={12} />
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              navigate({ page: 'case', id: tile.entry.id })
-            }}
-            className="rounded-full bg-snow px-4 py-2 text-void hover:bg-accent"
-          >
-            {t.work.view}
+    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fixed inset-0 z-[120]" data-lenis-prevent>
+      {/* the page stays visible behind, dimmed */}
+      <button type="button" tabIndex={-1} aria-label={t.close} onClick={onClose} className="absolute inset-0 cursor-default bg-black/70 [animation:fade-in_0.5s_ease-out_both]" />
+
+      {/* the panel */}
+      <div className="absolute inset-x-3 inset-y-[7vh] flex flex-col bg-[#141414] ring-1 ring-white/[0.06] [animation:panel-in_0.7s_cubic-bezier(.2,1,.3,1)_both] lg:inset-x-[13.75vw] lg:inset-y-[6vh]">
+        <div className="micro flex items-center justify-between px-5 pt-4 text-snow/50">
+          <span>
+            {String(index + 1).padStart(2, '0')} / {String(tiles.length).padStart(2, '0')}
+          </span>
+          <button type="button" onClick={onClose} className="flex items-center gap-1.5 text-snow hover:text-accent" autoFocus>
+            {t.close} <X size={13} />
           </button>
         </div>
+        <div key={tile.shot.src} className="flex min-h-0 flex-1 items-center justify-center gap-[3vw] px-[3.5vw] py-[3vh]">
+          <img src={tile.shot.src} alt={tile.shot.caption} className="blur-in max-h-full min-w-0 max-w-full flex-1 object-contain shadow-[0_24px_60px_rgb(0_0_0/0.6)] lg:max-w-[46%]" />
+          {sibling && (
+            <img src={sibling.src} alt={sibling.caption} className="blur-in hidden max-h-full min-w-0 flex-1 object-contain shadow-[0_24px_60px_rgb(0_0_0/0.6)] [animation-delay:120ms] lg:block lg:max-w-[46%]" />
+          )}
+        </div>
+        <div className="micro flex flex-wrap items-end justify-between gap-4 px-5 pb-4">
+          <div className="max-w-xl">
+            <p className="text-snow/50">{tile.entry.title}</p>
+            <p className="mt-0.5 text-snow">{tile.shot.label}</p>
+            <p className="mt-0.5 text-snow/55">
+              {tile.shot.caption}
+              {tile.shot.meta && <span> · {tile.shot.meta}</span>}
+            </p>
+          </div>
+          <div className="flex gap-4">
+            {tile.shot.url && (
+              <a href={tile.shot.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-snow underline underline-offset-2">
+                Link <ArrowUpRight size={12} />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                navigate({ page: 'case', id: tile.entry.id })
+              }}
+              className="text-snow underline underline-offset-2 hover:text-accent"
+            >
+              {t.work.view}
+            </button>
+          </div>
+        </div>
       </div>
+
+      {/* Previous / Next as plain words at the edges of the screen */}
+      <button type="button" onClick={() => go(-1)} className="micro absolute left-0 top-1/2 -translate-y-1/2 py-6 pl-4 pr-6 text-snow hover:text-accent">
+        {t.cards.prev}
+      </button>
+      <button type="button" onClick={() => go(1)} className="micro absolute right-0 top-1/2 -translate-y-1/2 py-6 pl-6 pr-4 text-snow hover:text-accent">
+        {t.cards.next}
+      </button>
     </div>
   )
 }

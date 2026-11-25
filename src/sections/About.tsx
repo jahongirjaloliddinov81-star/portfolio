@@ -30,14 +30,14 @@ function AboutHero() {
   return (
     <section aria-label={t.about.label} className="relative min-h-[100svh] overflow-hidden px-5 pb-8 pt-24 lg:px-5 lg:pt-5">
       {/* giant numbers */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[30%] flex justify-between px-2 text-[clamp(150px,30vw,470px)] font-normal leading-[0.75] tracking-[-0.07em] text-snow/[0.08] lg:top-[24%]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[30%] flex justify-between px-2 text-[clamp(150px,30vw,470px)] font-bold leading-[0.75] tracking-[-0.075em] text-snow/[0.075] lg:top-[35.5%] lg:px-[1.2vw] lg:text-[min(37vh,24vw)]">
         <span>{n1}</span>
         <span>{n2}</span>
       </div>
 
       <div className="relative grid gap-10 lg:min-h-[calc(100svh-40px)] lg:grid-cols-[1fr_minmax(300px,34vw)_1fr] lg:grid-rows-[auto_1fr_auto]">
         {/* red facts */}
-        <ul key={lang} className="serif-caps fade-up order-2 text-[clamp(24px,2vw,34px)] leading-[0.98] text-accent lg:order-none lg:col-start-3 lg:row-start-1 lg:pt-10">
+        <ul key={lang} className="cond-caps fade-up order-2 text-[clamp(24px,3.6vh,36px)] leading-[1.03] text-accent lg:order-none lg:col-start-3 lg:row-start-1 lg:pt-1">
           {h.facts.map((f) => (
             <li key={f}>{f}</li>
           ))}
@@ -49,10 +49,10 @@ function AboutHero() {
           <p className="micro mt-2 text-snow/35">{h.hint}</p>
         </div>
 
-        <p className="serif-caps order-3 hidden self-center text-[32px] text-accent lg:order-none lg:col-start-3 lg:row-start-2 lg:block">{h.and}</p>
+        <p className="cond-caps order-3 hidden self-center text-[clamp(24px,3.6vh,36px)] text-accent lg:order-none lg:col-start-3 lg:row-start-2 lg:block">{h.and}</p>
 
         {/* statement */}
-        <p key={lang + 's'} className="serif-caps fade-up order-4 text-[clamp(26px,2.4vw,40px)] leading-[0.98] text-accent lg:order-none lg:col-start-3 lg:row-start-3">
+        <p key={lang + 's'} className="cond-caps fade-up order-4 text-[clamp(24px,3.6vh,36px)] leading-[1.03] text-accent lg:order-none lg:col-start-3 lg:row-start-3">
           {h.statement}
         </p>
 

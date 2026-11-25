@@ -19,6 +19,7 @@
   --font-display: 'Oranienbaum', 'Times New Roman', serif;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 
   --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -110,6 +111,14 @@ html.lenis body {
     text-transform: uppercase;
     letter-spacing: -0.04em;
     line-height: 0.92;
+  }
+  /* Narrow uppercase grotesk: page names in the wipe, the red facts on About, the head note, card titles */
+  .cond-caps {
+    font-family: var(--font-cond);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.98;
   }
   .serif-caps {
     font-family: var(--font-display);
@@ -233,33 +242,70 @@ html.lenis body {
   to { height: 10px; }
 }
 
-/* Page wipe: a black panel rises from the bottom, names the page, then the new page is uncovered from the top down */
+/* Page wipe, timed from the reference recording:
+ * in    a black panel drops from the top and covers the page (0.55s)
+ * hold  the page swaps underneath; the destination's name fades in from grey to white
+ * out   the panel lifts back up and off the top, so the new page shows from the bottom up (0.8s) */
 .wipe {
-  transform: translateY(100%);
-  clip-path: inset(0 0 0 0);
+  transform: translateY(-100%);
+  visibility: hidden;
 }
-.wipe[data-state='in'] {
+.wipe[data-state='in'],
+.wipe[data-state='hold'] {
   transform: translateY(0);
-  transition: transform 750ms cubic-bezier(0.7, 0, 0.2, 1);
+  visibility: visible;
+  transition: transform 550ms cubic-bezier(0.76, 0, 0.24, 1);
 }
 .wipe[data-state='out'] {
-  transform: translateY(0);
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 750ms cubic-bezier(0.7, 0, 0.2, 1);
+  transform: translateY(-100%);
+  visibility: visible;
+  transition: transform 800ms cubic-bezier(0.76, 0, 0.24, 1);
 }
 .wipe .wipe-label {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 300ms, transform 300ms;
+  color: rgb(242 239 232 / 0.3);
 }
-.wipe[data-state='in'] .wipe-label {
+.wipe[data-state='hold'] .wipe-label {
   opacity: 1;
-  transform: none;
-  transition: opacity 500ms 250ms, transform 600ms 250ms cubic-bezier(0.2, 1, 0.3, 1);
+  color: rgb(242 239 232 / 1);
+  transition: opacity 450ms 300ms ease-out, color 800ms 450ms ease-out;
 }
 .wipe[data-state='out'] .wipe-label {
   opacity: 1;
-  transform: none;
+  color: rgb(242 239 232 / 1);
+}
+
+/* Case page entrance: the facts sharpen, the red title rises from under the bottom edge, then the screens */
+@keyframes rise-in {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+.case-enter-facts {
+  animation: blur-in 0.8s var(--ease-cine) 0.5s backwards;
+}
+.case-enter-title {
+  animation: rise-in 1.1s cubic-bezier(0.2, 1, 0.3, 1) 0.35s both;
+}
+.case-enter-shots {
+  animation: fade-up 0.9s var(--ease-cine) 0.95s both;
+}
+/* fixed parts of the case page step aside when the next project arrives */
+.case-fixed {
+  transition: opacity 600ms var(--ease-cine), filter 600ms var(--ease-cine);
+}
+.case-fixed.is-away {
+  opacity: 0;
+  filter: blur(8px);
+  pointer-events: none;
+}
+/* Work page: side panels arrive once the ribbon has opened */
+.after-ribbon {
+  transition: opacity 900ms var(--ease-cine) 1300ms, filter 900ms var(--ease-cine) 1300ms;
+}
+.after-ribbon.is-hidden {
+  opacity: 0;
+  filter: blur(10px);
+  transition: none;
 }
 
 /* Values that change in place: blur out of focus, then sharpen */
@@ -288,4 +334,14 @@ html.lenis body {
 }
 @media (prefers-reduced-motion: reduce) {
   .shot-in img { filter: none; opacity: 1; transform: none; }
+}
+
+/* Lightbox */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: scale(0.96); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
 }

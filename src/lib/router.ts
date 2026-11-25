@@ -26,13 +26,22 @@ export function href(r: Route) {
 }
 
 let route: Route = typeof location !== 'undefined' ? parse(location.hash) : { page: 'work' }
-let wipe: 'idle' | 'in' | 'out' = 'idle'
+let wipe: 'idle' | 'in' | 'hold' | 'out' = 'idle'
 /** Where the current wipe is heading, so the panel can name it. */
 let pending: Route = route
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
-const WIPE_MS = 750
+/** Wipe timing from the reference: cover, hold while the name fades in, lift away. */
+const COVER_MS = 550
+const HOLD_MS = 1500
+const LIFT_MS = 800
+
+/** Contact is not a page: #/contact opens the cards over the current page, without a wipe. */
+let onContact: (() => void) | null = null
+export function setContactHandler(fn: (() => void) | null) {
+  onContact = fn
+}
 
 function apply(r: Route) {
   route = r
@@ -46,6 +55,12 @@ function apply(r: Route) {
 if (typeof window !== 'undefined') {
   addEventListener('hashchange', () => {
     const next = parse(location.hash)
+    if (next.page === 'contact') {
+      history.replaceState(null, '', href(route.page === 'contact' ? { page: 'work' } : route))
+      if (route.page === 'contact') apply({ page: 'work' })
+      onContact?.()
+      return
+    }
     if (next.page === route.page && next.id === route.id) return
     pending = next
     runWipe(() => apply(next))
@@ -53,19 +68,23 @@ if (typeof window !== 'undefined') {
 }
 
 function runWipe(swap: () => void) {
-  if (prefersReducedMotion()) return swap()
+  if (prefersReducedMotion() || wipe !== 'idle') return swap()
   wipe = 'in'
   emit()
   sfx('whoosh')
   setTimeout(() => {
     swap()
-    wipe = 'out'
+    wipe = 'hold'
     emit()
     setTimeout(() => {
-      wipe = 'idle'
+      wipe = 'out'
       emit()
-    }, WIPE_MS)
-  }, WIPE_MS)
+      setTimeout(() => {
+        wipe = 'idle'
+        emit()
+      }, LIFT_MS)
+    }, HOLD_MS)
+  }, COVER_MS)
 }
 
 export function navigate(r: Route) {

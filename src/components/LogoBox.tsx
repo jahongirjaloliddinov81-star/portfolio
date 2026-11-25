@@ -1,25 +1,103 @@
 import { useEffect, useRef } from 'react'
-import { site } from '../data/site'
-import { useI18n } from '../lib/i18n'
 import { prefersReducedMotion } from '../lib/env'
+import { useI18n } from '../lib/i18n'
 import { HeadPortrait } from './HeadPortrait'
 
 /**
- * The logo in the top-left corner is a small 3D box (a rectangular prism) with four sides:
- * the vertical wordmark and the portrait stamp, twice each.
- * Scrolling or wheeling spins it around its vertical axis with momentum, and it slowly settles
- * back toward a face, the way the reference logo turns as you move through the site.
+ * The logo is a tall box, like a carton standing on the corner of the page.
+ * Its front is a portrait card, its side carries the vertical wordmark and the small print.
+ * At the very top of the work page you only see the side (the wordmark). Anywhere else it turns
+ * to a three-quarter view so the face shows too. Scrolling spins it with the scroll speed and a
+ * spring brings it back; a page change gives it a full turn.
  */
-const W = 62 // width of every side, so the prism has a square cross-section
-const H = 168
+const W = 58 // front (portrait) width
+const D = 66 // side (wordmark) width
+const H = 140
 
-function Wordmark() {
+const SIDE = -90 // wordmark faces the viewer
+const QUARTER = -42 // face on the left, wordmark on the right
+
+export function LogoBox({ showFace, spinKey }: { showFace: boolean; spinKey: string }) {
   const { t } = useI18n()
-  return (
-    <div className="flex h-full items-start justify-center gap-1 bg-void pt-0.5">
-      <span className="block whitespace-nowrap text-[28px] font-bold uppercase leading-none tracking-[-0.03em] text-snow [writing-mode:vertical-rl] rotate-180">
-        {site.shortName}
-        <sup className="text-[11px] text-accent">©</sup>
+  const box = useRef<HTMLDivElement>(null)
+  const st = useRef({ a: SIDE, v: 0, rest: SIDE, raf: 0, lastY: 0 })
+
+  // physics loop, only runs while the box is moving
+  const wake = useRef<() => void>(() => {})
+  useEffect(() => {
+    const s = st.current
+    const apply = () => {
+      if (box.current) box.current.style.transform = `translateZ(${-D / 2}px) rotateY(${s.a}deg)`
+    }
+    const step = () => {
+      // faces repeat every 180deg, so settle on the nearest copy of the rest angle
+      const target = s.rest + Math.round((s.a - s.rest) / 180) * 180
+      s.v += (target - s.a) * 0.06
+      s.v *= 0.82
+      s.a += s.v
+      apply()
+      if (Math.abs(s.v) < 0.02 && Math.abs(target - s.a) < 0.05) {
+        s.a = target
+        apply()
+        s.raf = 0
+        return
+      }
+      s.raf = requestAnimationFrame(step)
+    }
+    wake.current = () => {
+      if (prefersReducedMotion()) {
+        s.a = s.rest
+        apply()
+        return
+      }
+      if (!s.raf) s.raf = requestAnimationFrame(step)
+    }
+    apply()
+    s.lastY = scrollY
+    const onScroll = () => {
+      const dy = scrollY - s.lastY
+      s.lastY = scrollY
+      // the faster you scroll, the harder it spins (capped so it never blurs into a wheel)
+      s.v += Math.max(-9, Math.min(9, dy * 0.06))
+      wake.current()
+    }
+    addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(s.raf)
+      s.raf = 0
+    }
+  }, [])
+
+  useEffect(() => {
+    st.current.rest = showFace ? QUARTER : SIDE
+    wake.current()
+  }, [showFace])
+
+  // a page change: one full turn, easing into the rest pose
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    st.current.v -= 26
+    wake.current()
+  }, [spinKey])
+
+  const face = 'absolute left-0 top-0 overflow-hidden border border-snow/80 bg-void [backface-visibility:hidden]'
+  const portrait = (
+    <div className={face} style={{ width: W, height: H }}>
+      <p className="border-b border-snow/80 py-[3px] text-center text-[8px] font-bold uppercase leading-none tracking-[0.02em] text-snow">Jahongir</p>
+      <div className="absolute inset-x-0 bottom-0 top-[15px] overflow-hidden">
+        <HeadPortrait className="absolute top-[-26px] left-1/2 aspect-[520/560] w-[126px] -translate-x-1/2" still />
+      </div>
+    </div>
+  )
+  const wordmark = (
+    <div className={`${face} flex items-start gap-1.5 border-transparent pl-1`} style={{ width: D, height: H }}>
+      <span className="block whitespace-nowrap text-[26px] font-bold uppercase leading-none tracking-[-0.03em] text-snow [writing-mode:vertical-rl] rotate-180">
+        Jahongir<sup className="text-[10px] text-accent">©</sup>
       </span>
       <span className="block whitespace-nowrap text-[8px] font-medium uppercase leading-[1.25] tracking-[0.02em] text-snow/60 [writing-mode:vertical-rl] rotate-180">
         copyright {new Date().getFullYear()}
@@ -30,88 +108,24 @@ function Wordmark() {
       </span>
     </div>
   )
-}
 
-function Stamp() {
   return (
-    <div className="flex h-full flex-col border border-snow/80 bg-void">
-      <span className="mx-1 mt-1 block border border-snow/70 px-0.5 text-center text-[8.5px] font-bold uppercase leading-[1.5] tracking-[0.02em] text-snow">
-        {site.shortName}
-      </span>
-      <div className="relative min-h-0 flex-1 overflow-hidden">
-        <HeadPortrait className="absolute -left-[38px] top-[4px] aspect-[520/560] w-[136px]" still />
-      </div>
-    </div>
-  )
-}
-
-export function LogoBox({ className = '' }: { className?: string }) {
-  const box = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    if (prefersReducedMotion()) return
-    let angle = 0
-    let vel = 0
-    let raf = 0
-    let lastY = scrollY
-    let lastTouch = 0
-    const push = (d: number) => {
-      vel += Math.max(-14, Math.min(14, d * 0.09))
-    }
-    const onWheel = (e: WheelEvent) => push(e.deltaY)
-    const onScroll = () => {
-      // scrolling without a wheel (keys, scrollbar, touch) still turns it
-      const dy = scrollY - lastY
-      lastY = scrollY
-      if (Math.abs(dy) > 0 && performance.now() - lastWheel > 120) push(dy * 0.6)
-    }
-    let lastWheel = 0
-    const markWheel = () => (lastWheel = performance.now())
-    const onTouch = (e: TouchEvent) => {
-      const y = e.touches[0]?.clientY ?? 0
-      if (lastTouch) push((lastTouch - y) * 2)
-      lastTouch = y
-    }
-    const endTouch = () => (lastTouch = 0)
-    const loop = () => {
-      raf = requestAnimationFrame(loop)
-      angle += vel
-      vel *= 0.92
-      // a soft pull toward the nearest side once it slows down
-      if (Math.abs(vel) < 0.6) {
-        const near = Math.round(angle / 90) * 90
-        angle += (near - angle) * 0.045
-      }
-      el.style.transform = `rotateY(${angle.toFixed(2)}deg)`
-    }
-    addEventListener('wheel', onWheel, { passive: true })
-    addEventListener('wheel', markWheel, { passive: true })
-    addEventListener('scroll', onScroll, { passive: true })
-    addEventListener('touchmove', onTouch, { passive: true })
-    addEventListener('touchend', endTouch, { passive: true })
-    raf = requestAnimationFrame(loop)
-    return () => {
-      cancelAnimationFrame(raf)
-      removeEventListener('wheel', onWheel)
-      removeEventListener('wheel', markWheel)
-      removeEventListener('scroll', onScroll)
-      removeEventListener('touchmove', onTouch)
-      removeEventListener('touchend', endTouch)
-    }
-  }, [])
-
-  const face = (i: number) => ({ width: W, height: H, transform: `rotateY(${i * 90}deg) translateZ(${W / 2}px)` })
-  return (
-    <div className={className} style={{ width: W, height: H, perspective: 520 }}>
-      <div ref={box} className="relative h-full w-full [transform-style:preserve-3d]" style={{ transform: 'rotateY(0deg)' }}>
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="absolute left-0 top-0 overflow-hidden [backface-visibility:hidden]" style={face(i)}>
-            {i % 2 === 0 ? <Wordmark /> : <Stamp />}
-            {/* sides turned away from you catch less light */}
-          </div>
-        ))}
+    <div className="relative" style={{ width: Math.max(W, D) + 20, height: H, perspective: 700, perspectiveOrigin: '30% 50%' }} aria-hidden="true">
+      <div ref={box} className="absolute left-0 top-0 [transform-style:preserve-3d]" style={{ width: W, height: H, transformOrigin: `${W / 2}px 50% 0` }}>
+        {/* front and back: the portrait card */}
+        <div className="absolute left-0 top-0 [transform-style:preserve-3d]" style={{ transform: `translateZ(${D / 2}px)` }}>
+          {portrait}
+        </div>
+        <div className="absolute left-0 top-0 [transform-style:preserve-3d]" style={{ transform: `rotateY(180deg) translateZ(${D / 2}px)` }}>
+          {portrait}
+        </div>
+        {/* right and left: the wordmark */}
+        <div className="absolute top-0 [transform-style:preserve-3d]" style={{ left: (W - D) / 2, transform: `rotateY(90deg) translateZ(${W / 2}px)` }}>
+          {wordmark}
+        </div>
+        <div className="absolute top-0 [transform-style:preserve-3d]" style={{ left: (W - D) / 2, transform: `rotateY(-90deg) translateZ(${W / 2}px)` }}>
+          {wordmark}
+        </div>
       </div>
     </div>
   )

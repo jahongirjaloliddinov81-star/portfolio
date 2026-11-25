@@ -126,7 +126,17 @@ function LangSwitch({ className = '' }: { className?: string }) {
 export function Chrome({ ready }: { ready: boolean }) {
   const { t } = useI18n()
   const active = useActiveSection()
-  const isCase = useRoute().page === 'case'
+  const route = useRoute()
+  const isCase = route.page === 'case'
+  const routeKey = `${route.page}/${route.id ?? ''}`
+  const [scrolled, setScrolled] = useState(false)
+  // the box shows its wordmark side while the site comes in, then turns to show the face
+  const [faceOn, setFaceOn] = useState(false)
+  useEffect(() => {
+    if (!ready) return
+    const id = setTimeout(() => setFaceOn(true), 1600)
+    return () => clearTimeout(id)
+  }, [ready])
   const [menu, setMenu] = useState(false)
   const [ai, setAi] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -135,6 +145,7 @@ export function Chrome({ ready }: { ready: boolean }) {
     const on = () => {
       const max = document.documentElement.scrollHeight - innerHeight
       setProgress(max > 0 ? Math.round((scrollY / max) * 100) : 0)
+      setScrolled(scrollY > 12)
     }
     on()
     addEventListener('scroll', on, { passive: true })
@@ -171,9 +182,9 @@ export function Chrome({ ready }: { ready: boolean }) {
           go('work')
         }}
         aria-label={`${site.name}, back to the start`}
-        className={`fixed left-5 top-5 z-[65] hidden transition-opacity duration-700 lg:block ${show}`}
+        className={`fixed left-5 top-5 z-[61] hidden transition-opacity duration-700 lg:block ${show}`}
       >
-        <LogoBox />
+        <LogoBox showFace={faceOn || scrolled || active !== 'work' || isCase} spinKey={routeKey} />
       </a>
 
       {/* Soft fade so content scrolling under the top bar stays out of the way */}

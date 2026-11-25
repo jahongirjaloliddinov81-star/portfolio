@@ -92,7 +92,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
         ended = true
         cancelAnimationFrame(raf)
         // the name holds on its own for a moment, then the site drops over it
-        setTimeout(() => leave(700), 1100)
+        setTimeout(() => leave(700), 1400)
       }
     }
     const kick = setTimeout(() => {

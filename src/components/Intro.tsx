@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/env'
 import { useI18n } from '../lib/i18n'
 import { sfx } from '../lib/sound'
@@ -15,7 +15,6 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
   const wall = useRef<HTMLDivElement>(null)
   const svg = useRef<SVGSVGElement>(null)
   const walker = useRef<WalkerApi | null>(null)
-  const [log, setLog] = useState(0)
   const done = useRef(false)
 
   useEffect(() => {
@@ -35,7 +34,6 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     }
     if (prefersReducedMotion()) {
       if (wall.current) wall.current.style.transform = 'translateX(100%)'
-      setLog(3)
       const id = setTimeout(() => leave(400), 900)
       return () => clearTimeout(id)
     }
@@ -43,12 +41,11 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     let raf = 0
     let start = 0
     let phi = 0
-    let lastX = 0
+    let lastX = innerWidth * 0.08
     let ended = false
-    let shown = 0
     const W = () => innerWidth
     const s = () => Math.min(1.4, Math.max(0.6, innerHeight / 720))
-    const T = 3000 // push duration
+    const T = 2600 // push duration
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
       if (!start) start = now
@@ -56,24 +53,19 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       const scale = s()
       const endX = W() + 120 * scale
       const p = Math.min(1, t)
-      // a heavy wall: slow to get going, then steady
-      const e = (p < 0.3 ? (p * p) / 0.6 : p - 0.15) / 0.85
-      const x = Math.min(endX, -40 * scale + e * (endX + 40 * scale))
+      // already shoving when the screen appears, then easing out as the wall leaves
+      const e = 1 - (1 - p) ** 1.5
+      const x0 = W() * 0.08
+      const x = Math.min(endX, x0 + e * (endX - x0))
       phi += ((x - lastX) / (STRIDE * scale)) * Math.PI
       lastX = x
       if (wall.current) wall.current.style.transform = `translateX(${x}px)`
       if (svg.current) svg.current.setAttribute('viewBox', `0 0 ${W()} ${innerHeight}`)
       walker.current?.pose(x, innerHeight / 2 + 170 * scale, phi, scale, p < 0.25 ? 1 : 0.7)
-      const step = p >= 0.8 ? 2 : p >= 0.55 ? 1 : 0
-      if (step !== shown) {
-        shown = step
-        setLog(step)
-      }
       if (p >= 1 && !ended) {
         ended = true
-        setLog(3)
-        cancelAnimationFrame(raf)
-        setTimeout(() => leave(), 900)
+          cancelAnimationFrame(raf)
+        setTimeout(() => leave(), 1500)
       }
     }
     const kick = setTimeout(() => {
@@ -102,17 +94,10 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#111]" style={{ clipPath: 'inset(0% 0 0 0)' }} role="status" aria-label="Loading">
       {/* what the wall uncovers */}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-5">
-        <div className="serif-caps text-center text-[clamp(72px,16vw,250px)] leading-[0.8] text-accent">
+        <div className="serif-caps text-center text-[clamp(52px,10vw,190px)] leading-[0.84] tracking-[-0.01em] text-accent">
           Jahongir
-          <span className="mt-2 block text-[0.42em] tracking-[0.03em]">Jaloliddinov</span>
+          <span className="block">Jaloliddinov</span>
         </div>
-        <ul className="mt-8 h-14 font-mono text-[11px] leading-[1.6] text-snow/55">
-          {t.intro.slice(0, log).map((line, i) => (
-            <li key={line} className="fade-up">
-              <span className="text-accent">&gt;</span> {line} {i < 2 ? <span className="text-snow">ok</span> : <span className="inline-block h-[1em] w-[0.6em] translate-y-[2px] bg-snow [animation:caret_1s_steps(1)_infinite]" />}
-            </li>
-          ))}
-        </ul>
       </div>
       <div className="grain-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
 

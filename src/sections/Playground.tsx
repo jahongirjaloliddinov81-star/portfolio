@@ -157,51 +157,55 @@ function Lightbox({ tiles, index, onIndex, onClose }: { tiles: Tile[]; index: nu
     }
   })
   return (
-    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fade-up fixed inset-0 z-[120] flex flex-col bg-[#1c1c1c]/90 backdrop-blur-sm" data-lenis-prevent>
-      <div className="micro flex items-center justify-between px-5 py-4">
-        <span className="text-snow/50">
-          {String(index + 1).padStart(2, '0')} / {String(tiles.length).padStart(2, '0')}
-        </span>
-        <button type="button" onClick={onClose} className="flex items-center gap-1.5 text-snow" autoFocus>
-          {t.close} <X size={14} />
-        </button>
-      </div>
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-5">
-        <img key={tile.shot.src} src={tile.shot.src} alt={tile.shot.caption} className="blur-in max-h-full max-w-[min(100%,1100px)] object-contain shadow-[0_30px_80px_rgb(0_0_0/0.6)]" />
-        <button type="button" onClick={() => go(-1)} className="micro absolute left-5 top-1/2 -translate-y-1/2 py-4 pr-6 text-snow/70 hover:text-snow">
-          {t.cards.prev}
-        </button>
-        <button type="button" onClick={() => go(1)} className="micro absolute right-5 top-1/2 -translate-y-1/2 py-4 pl-6 text-snow/70 hover:text-snow">
-          {t.cards.next}
-        </button>
-      </div>
-      <div className="micro flex flex-wrap items-end justify-between gap-4 px-5 py-5">
-        <div className="max-w-xl">
-          <p className="text-snow/50">{tile.entry.title}</p>
-          <p className="serif-caps mt-1 text-[28px]">{tile.shot.label}</p>
-          <p className="mt-1 text-snow/60">
-            {tile.shot.caption}
-            {tile.shot.meta && <span> · {tile.shot.meta}</span>}
-          </p>
-        </div>
-        <div className="flex gap-3">
-          {tile.shot.url && (
-            <a href={tile.shot.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-line px-4 py-2 text-snow">
-              Link <ArrowUpRight size={12} />
-            </a>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              navigate({ page: 'case', id: tile.entry.id })
-            }}
-            className="rounded-full bg-snow px-4 py-2 text-void hover:bg-accent"
-          >
-            {t.work.view}
+    <div role="dialog" aria-modal="true" aria-label={tile.shot.label} className="fixed inset-0 z-[190]" data-lenis-prevent>
+      {/* the page stays visible, dimmed, around a grey panel */}
+      <button type="button" tabIndex={-1} aria-label={t.close} onClick={onClose} className="absolute inset-0 cursor-default bg-black/55" />
+      <div className="lightbox-in absolute inset-x-3 inset-y-[7%] flex flex-col bg-[#262626] shadow-[0_40px_120px_rgb(0_0_0/0.6)] sm:inset-x-[17%] sm:inset-y-[2%]">
+        <div className="micro flex items-center justify-between px-5 py-3.5">
+          <span className="text-snow/50">
+            {String(index + 1).padStart(2, '0')} / {String(tiles.length).padStart(2, '0')}
+          </span>
+          <button type="button" onClick={onClose} className="flex items-center gap-1.5 text-snow hover:text-accent" autoFocus>
+            {t.close} <X size={13} />
           </button>
         </div>
+        <div className="flex min-h-0 flex-1 items-center justify-center px-5 sm:px-8">
+          <img key={tile.shot.src} src={tile.shot.src} alt={tile.shot.caption} className="blur-in max-h-full max-w-full object-contain shadow-[0_20px_60px_rgb(0_0_0/0.5)]" />
+        </div>
+        <div className="micro flex flex-wrap items-end justify-between gap-3 px-5 py-4">
+          <div className="min-w-0 max-w-xl">
+            <p className="text-snow/50">{tile.entry.title}</p>
+            <p className="mt-0.5 text-snow">
+              {tile.shot.label}
+              {tile.shot.meta && <span className="text-snow/50"> · {tile.shot.meta}</span>}
+            </p>
+            <p className="mt-0.5 line-clamp-2 text-snow/60">{tile.shot.caption}</p>
+          </div>
+          <div className="flex gap-4">
+            {tile.shot.url && (
+              <a href={tile.shot.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-snow underline underline-offset-4">
+                Link <ArrowUpRight size={11} />
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                navigate({ page: 'case', id: tile.entry.id })
+              }}
+              className="text-snow underline underline-offset-4 hover:text-accent"
+            >
+              {t.work.view}
+            </button>
+          </div>
+        </div>
       </div>
+      <button type="button" onClick={() => go(-1)} className="micro absolute bottom-1 left-3 py-3 pr-6 text-snow hover:text-accent sm:bottom-auto sm:left-5 sm:top-1/2 sm:-translate-y-1/2 sm:py-6">
+        {t.cards.prev}
+      </button>
+      <button type="button" onClick={() => go(1)} className="micro absolute bottom-1 right-3 py-3 pl-6 text-snow hover:text-accent sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:py-6">
+        {t.cards.next}
+      </button>
     </div>
   )
 }

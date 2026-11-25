@@ -9,7 +9,7 @@ import { Walker, STRIDE, type WalkerApi } from './Walker'
  * leans into the wall and pushes it off to the right, uncovering the name.
  * Then the whole scene lifts away to show the site. Click, tap or press a key to skip.
  */
-export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
+export function Intro({ onDone }: { onDone: () => void }) {
   const { t } = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const wall = useRef<HTMLDivElement>(null)
@@ -26,11 +26,9 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       done.current = true
       onDone()
     }
-    // the site comes down from the top like a curtain over the name
-    const leave = (ms = 1100) => {
-      onReveal()
+    const leave = (ms = 900) => {
       el.style.transition = `clip-path ${ms}ms cubic-bezier(0.7,0,0.2,1)`
-      el.style.clipPath = 'inset(100% 0 0 0)'
+      el.style.clipPath = 'inset(0 0 100% 0)'
       setTimeout(finish, ms)
     }
     if (prefersReducedMotion()) {
@@ -73,7 +71,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
         ended = true
         setLog(3)
         cancelAnimationFrame(raf)
-        setTimeout(() => leave(), 1300)
+        setTimeout(() => leave(), 700)
       }
     }
     const kick = setTimeout(() => {
@@ -96,10 +94,10 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
       removeEventListener('keydown', skip)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onDone, onReveal])
+  }, [onDone])
 
   return (
-    <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#111]" style={{ clipPath: 'inset(0% 0 0 0)' }} role="status" aria-label="Loading">
+    <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#111]" style={{ clipPath: 'inset(0 0 0% 0)' }} role="status" aria-label="Loading">
       {/* what the wall uncovers */}
       <div className="absolute inset-0 flex flex-col items-center justify-center px-5">
         <div className="serif-caps text-center text-[clamp(72px,16vw,250px)] leading-[0.8] text-accent">

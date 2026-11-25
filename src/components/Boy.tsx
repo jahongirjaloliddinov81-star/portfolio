@@ -1,5 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { prefersReducedMotion } from '../lib/env'
+import { RIGS, drawPose, loadRigs, walkAt } from '../lib/puppet'
 
 /**
  * Jahongir's character, cut out of his own character sheet (public/boy/*.webp).
@@ -86,30 +87,56 @@ export function Boy({
   )
 }
 
-/** Walks on the spot: alternates the two stride drawings with a little bob. */
+/**
+ * Walks across its box for real: the cut-out puppet steps with planted feet (see lib/puppet),
+ * enters on the left, leaves on the right, and comes round again.
+ */
 export function WalkingBoy({ height, className = '', rim = true }: { height: number; className?: string; rim?: boolean }) {
-  const [f, setF] = useState(0)
+  const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    if (prefersReducedMotion()) return
-    const id = setInterval(() => setF((v) => v + 1), 170)
-    return () => clearInterval(id)
-  }, [])
-  const pose: Pose = f % 2 ? 'walk2' : 'walk1'
-  const unit = height / POSES.stand[1]
-  return (
-    <span className={`relative inline-block ${className}`} style={{ width: 300 * unit, height: 490 * unit }} aria-hidden="true">
-      {(['walk1', 'walk2'] as const).map((p) => (
-        <img
-          key={p}
-          src={boySrc(p)}
-          alt=""
-          draggable={false}
-          width={POSES[p][0] * unit}
-          height={POSES[p][1] * unit}
-          className="absolute bottom-0 left-1/2 max-w-none select-none"
-          style={{ opacity: p === pose ? 1 : 0, filter: rim ? RIM : undefined, transform: `translate(-50%, ${f % 2 ? -2 : 0}%)` }}
-        />
-      ))}
-    </span>
-  )
+    const cv = ref.current
+    const ctx = cv?.getContext('2d')
+    if (!cv || !ctx) return
+    const u = height / POSES.stand[1]
+    const dpr = Math.min(2, devicePixelRatio || 1)
+    let W = 0
+    const fit = () => {
+      W = cv.clientWidth
+      cv.width = Math.round(W * dpr)
+      cv.height = Math.round(height * 1.04 * dpr)
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(cv)
+    const STEP = 0.36 // seconds per step: an unhurried stroll
+    const startPlant = -RIGS.walk2.w // begins just off the left edge
+    let t = 0
+    let last = 0
+    let raf = 0
+    let visible = true
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    io.observe(cv)
+    const draw = (now: number) => {
+      raf = requestAnimationFrame(draw)
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0
+      last = now
+      if (!visible) return
+      if (!prefersReducedMotion()) t += dt / STEP
+      let f = walkAt(startPlant, t).frame(height * 0.97 / u - 36)
+      if (f.x * u > W + 20) {
+        t = 0
+        f = walkAt(startPlant, 0).frame(height * 0.97 / u - 36)
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, W, height * 1.04)
+      drawPose(ctx, f.pose, f.x * u, f.y * u, u)
+    }
+    loadRigs().then(() => (raf = requestAnimationFrame(draw)))
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      io.disconnect()
+    }
+  }, [height])
+  return <canvas ref={ref} className={`block w-full ${className}`} style={{ height: height * 1.04, filter: rim ? RIM : undefined }} aria-hidden="true" />
 }

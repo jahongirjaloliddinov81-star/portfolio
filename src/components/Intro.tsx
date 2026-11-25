@@ -2,124 +2,213 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/env'
 import { useI18n } from '../lib/i18n'
 import { sfx } from '../lib/sound'
-import { POSES, boySrc, preloadBoy, type Pose } from './Boy'
+import { RIGS, Walk, drawPose, loadRigs, walkAt, type Pose } from '../lib/puppet'
+
+/** The word the wall uncovers. */
+export const INTRO_WORD = 'zrVrix'
 
 /**
- * Opening scene: the screen is a solid black wall. A character walks in from the left,
- * leans into the wall and pushes it off to the right, uncovering the name.
- * Then the whole scene lifts away to show the site. Click, tap or press a key to skip.
+ * Opening scene. A black wall covers most of the screen. Jahongir's character walks in from the left
+ * (real steps: legs swing at the hips, knees bend, the standing foot stays planted), puts both palms
+ * on the wall and shoves it off to the right in three pushes, taking little steps as it gives way,
+ * then walks off after it. The word holds, and the site drops over it from the top.
+ * Click, tap or press a key to skip.
  */
 export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () => void }) {
   const { t } = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const wall = useRef<HTMLDivElement>(null)
-  const boy = useRef<HTMLImageElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
   const done = useRef(false)
 
   useEffect(() => {
     const el = root.current
-    if (!el) return
+    const cv = canvas.current
+    if (!el || !cv) return
+    const ctx = cv.getContext('2d')
     const finish = () => {
       if (done.current) return
       done.current = true
       onDone()
     }
-    // the site comes down from the top like a curtain over the name
+    // the site comes down from the top like a curtain over the word
     const leave = (ms = 700) => {
       onReveal()
       el.style.transition = `clip-path ${ms}ms cubic-bezier(0.7,0,0.2,1)`
       el.style.clipPath = 'inset(100% 0 0 0)'
       setTimeout(finish, ms)
     }
-    if (prefersReducedMotion()) {
-      if (wall.current) wall.current.style.transform = 'translateX(100%)'
+    if (prefersReducedMotion() || !ctx) {
+      if (wall.current) wall.current.style.transform = 'translateX(110vw)'
       const id = setTimeout(() => leave(400), 900)
       return () => clearTimeout(id)
     }
 
     let raf = 0
-    let start = 0
-    let lastX = 0
     let ended = false
-    const W = () => innerWidth
-    preloadBoy()
-    // Where the wall's edge is (share of the screen width) over time, read frame by frame from the reference:
-    // a quick first shove, a pause, a second shove, a long strain against the name, then one big push off the screen.
+    let W = innerWidth
+    let H = innerHeight
+    const dpr = Math.min(2, devicePixelRatio || 1)
+    const fit = () => {
+      W = innerWidth
+      H = innerHeight
+      cv.width = Math.round(W * dpr)
+      cv.height = Math.round(H * dpr)
+    }
+    fit()
+    addEventListener('resize', fit)
+
+    // one scale for every drawing (they come from the same sheet): standing height = 46% of the screen
+    const u = () => (H * 0.46) / 483
+    const ground = () => H * 0.76 // where the ankles meet the floor
+    const push = RIGS.push
+
+    // ---- timeline (seconds)
+    const STEP = 0.27 // one step while walking in
+    const IN_STEPS = 6
+    const T_IN = STEP * IN_STEPS
+    const T_GRAB = 0.18 // hands go from walking to flat on the wall
+    const P0 = T_IN + T_GRAB // push starts
+    const T_OUT_STEP = 0.21
+    // the wall starts a little open, wide enough to show him walking in
+    const e0 = () => Math.max(W * 0.24, push.w * u() * 1.12)
+    // wall edge during the push (seconds since the push started → share of the way from e0 to off-screen)
     const KEYS: [number, number][] = [
       [0, 0],
-      [0.2, 0.04],
-      [0.4, 0.22],
-      [0.6, 0.29],
-      [1.0, 0.33],
-      [1.2, 0.48],
-      [1.4, 0.58],
-      [2.2, 0.61],
-      [2.4, 0.65],
-      [2.6, 0.7],
-      [2.8, 0.82],
-      [3.0, 1.06],
+      [0.25, 0.03],
+      [0.55, 0.13],
+      [0.95, 0.16],
+      [1.2, 0.36],
+      [1.4, 0.45],
+      [2.15, 0.48],
+      [2.35, 0.53],
+      [2.55, 0.6],
+      [2.75, 0.76],
+      [2.95, 1.08],
     ]
-    const edge = (t: number) => {
-      if (t <= 0) return 0
+    const PUSH_T = KEYS[KEYS.length - 1][0]
+    const edgeAt = (s: number) => {
+      const lerp = (v: number) => e0() + v * (W * 1.08 - e0())
+      if (s <= 0) return e0()
       for (let i = 1; i < KEYS.length; i++) {
         const [t1, v1] = KEYS[i]
         const [t0, v0] = KEYS[i - 1]
-        if (t <= t1) {
-          const k = (t - t0) / (t1 - t0)
-          return v0 + (v1 - v0) * (k * k * (3 - 2 * k))
+        if (s <= t1) {
+          const k = (s - t0) / (t1 - t0)
+          return lerp(v0 + (v1 - v0) * (k * k * (3 - 2 * k)))
         }
       }
-      return KEYS[KEYS.length - 1][1]
+      return lerp(KEYS[KEYS.length - 1][1])
     }
-    // sprite sizes come from the same drawing sheet, so one unit keeps every pose at the same scale
-    const unit = () => (innerHeight * 0.46) / POSES.stand[1]
-    let lastFrame = ''
-    const show = (pose: Pose) => {
-      if (pose === lastFrame || !boy.current) return
-      lastFrame = pose
-      boy.current.src = boySrc(pose)
-      boy.current.width = POSES[pose][0] * unit()
-      boy.current.height = POSES[pose][1] * unit()
+
+    // walking in: plan the start so that after IN_STEPS steps his front hand reaches the wall
+    let inPlant = 0
+    let planned = false
+    const plan = () => {
+      const probe = new Walk(0)
+      probe.advance(IN_STEPS)
+      const endX = probe.frame(0).x // sprite-pixel top-left of the last frame
+      const want = e0() / u() - RIGS.walk2.w + 6 // right edge (hand and toe) just touching the wall
+      inPlant = want - endX
+      planned = true
     }
+
+    // pushing: little steps as the wall gives, a trembling strain while it won't
+    let stepAcc = 0
+    let lastEdge = 0
+    const pushPose = (dx: number, dt: number, s: number): { pose: Pose; shake: number } => {
+      const moving = dx > 0.6
+      if (moving) stepAcc += dx / u() / 46
+      else if (stepAcc % 1 > 0.001) stepAcc = Math.min(Math.floor(stepAcc) + 1, stepAcc + dt * 3) // finish the step, then plant
+      const n = Math.floor(stepAcc)
+      const k = Math.sin(Math.PI * (stepAcc - n))
+      const frontStep = n % 2 === 0
+      const strain = moving ? 0 : 1
+      return {
+        pose: {
+          rig: 'push',
+          front: frontStep ? -15 * k : 0,
+          frontKnee: frontStep ? 24 * k : 0,
+          back: frontStep ? 0 : -9 * k,
+          backKnee: frontStep ? 0 : 22 * k,
+          body: strain * Math.sin(s * 23) * 0.5 - (moving ? 1.2 : 0),
+        },
+        shake: strain * Math.sin(s * 71) * 1.3,
+      }
+    }
+
+    // walking out after the wall
+    let outPlant = 0
+    let outStarted = false
+
+    let start = 0
+    let last = 0
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
-      if (!start) start = now
-      const t = (now - start) / 1000
-      const u = unit()
-      const wallX = edge(t) * W()
-      const dx = wallX - lastX
-      lastX = wallX
-      if (wall.current) wall.current.style.transform = `translateX(${Math.min(W() * 1.2, wallX)}px)`
-      const ground = innerHeight * 0.74
-      const el = boy.current
-      if (!el) return
-      if (t <= 3) {
-        // pushing: palms on the wall's edge. Straining = a fast tremble; shoving = leaning a bit further in
-        show('push')
-        const straining = dx < 1.5
-        const shake = straining ? Math.sin(t * 70) * 1.4 : 0
-        const lunge = straining ? 0 : Math.min(4, dx * 0.25)
-        el.style.transform = `translate(${(wallX - POSES.push[0] * u + shake).toFixed(1)}px, ${(ground - POSES.push[1] * u).toFixed(1)}px) rotate(${(lunge * 0.6).toFixed(2)}deg)`
-      } else {
-        // the wall is gone: he stumbles on and walks off to the right
-        const k = t - 3
-        const pose: Pose = Math.floor(k / 0.16) % 2 ? 'walk2' : 'walk1'
-        show(pose)
-        const x = W() * 1.06 - POSES.push[0] * u * 0.4 + k * W() * 0.55
-        const bob = Math.abs(Math.sin((k / 0.16) * Math.PI)) * -6
-        el.style.transform = `translate(${(x - POSES[pose][0] * u * 0.5).toFixed(1)}px, ${(ground - POSES[pose][1] * u + bob).toFixed(1)}px)`
+      if (!start) {
+        start = now
+        last = now
       }
-      if (t >= 3.4 && !ended) {
+      const s = (now - start) / 1000
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      if (!planned) plan()
+      const U = u()
+      const G = ground()
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, W, H)
+
+      // the wall creaks open a little first, just enough for him to walk in
+      let wallX = e0() * (1 - (1 - Math.min(1, s / 0.45)) ** 3)
+      if (s < T_IN) {
+        // walking in
+        const f = walkAt(inPlant, s / STEP).frame(G / U)
+        drawPose(ctx, f.pose, f.x * U, f.y * U, U)
+      } else if (s < P0) {
+        // last stride lands and the hands come up onto the wall: cross-fade into the push drawing
+        wallX = e0()
+        const k = (s - T_IN) / T_GRAB
+        const f = walkAt(inPlant, IN_STEPS).frame(G / U)
+        drawPose(ctx, f.pose, f.x * U, f.y * U, U, 1 - k)
+        drawPose(ctx, { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: -1.5 * (1 - k) }, wallX - push.w * U, G - push.back.ankle[1] * U, U, k)
+      } else if (s < P0 + PUSH_T) {
+        const ps = s - P0
+        wallX = edgeAt(ps)
+        const dx = wallX - (lastEdge || wallX)
+        lastEdge = wallX
+        const { pose, shake } = pushPose(dx, dt, ps)
+        drawPose(ctx, pose, wallX - push.w * U + shake, G - push.back.ankle[1] * U, U)
+      } else {
+        // the wall is gone: he falls forward into a walk and leaves after it
+        wallX = W * 1.3
+        const os = s - P0 - PUSH_T
+        if (!outStarted) {
+          outStarted = true
+          outPlant = (edgeAt(PUSH_T) - push.w * U) / U + push.front.ankle[0]
+        }
+        const f = walkAt(outPlant, os / T_OUT_STEP).frame(G / U)
+        const fade = Math.min(1, os / 0.12)
+        if (fade < 1) drawPose(ctx, { rig: 'push', back: 0, front: 0, backKnee: 0, frontKnee: 0, body: 0 }, edgeAt(PUSH_T) - push.w * U, G - push.back.ankle[1] * U, U, 1 - fade)
+        drawPose(ctx, f.pose, f.x * U, f.y * U, U, fade)
+      }
+      if (wall.current) wall.current.style.transform = `translateX(${wallX.toFixed(1)}px)`
+
+      if (s >= P0 + PUSH_T + 1.2 && !ended) {
         ended = true
         cancelAnimationFrame(raf)
-        // the name holds on its own for a moment, then the site drops over it
-        setTimeout(() => leave(700), 1400)
+        ctx.clearRect(0, 0, W, H)
+        // the word holds on its own for a moment, then the site drops over it
+        setTimeout(() => leave(700), 900)
       }
     }
-    const kick = setTimeout(() => {
-      sfx('whoosh')
-      raf = requestAnimationFrame(tick)
-    }, 200)
+    let kick = 0
+    loadRigs().then(() => {
+      if (ended) return
+      kick = window.setTimeout(() => {
+        sfx('whoosh')
+        raf = requestAnimationFrame(tick)
+      }, 150)
+    })
 
     const skip = () => {
       if (ended) return
@@ -132,6 +221,7 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
     return () => {
       clearTimeout(kick)
       cancelAnimationFrame(raf)
+      removeEventListener('resize', fit)
       el.removeEventListener('pointerdown', skip)
       removeEventListener('keydown', skip)
     }
@@ -141,21 +231,16 @@ export function Intro({ onReveal, onDone }: { onReveal: () => void; onDone: () =
   return (
     <div ref={root} className="fixed inset-0 z-[400] overflow-hidden bg-[#efeeea]" style={{ clipPath: 'inset(0% 0 0 0)' }} role="status" aria-label="Loading">
       {/* what the wall uncovers */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-5">
-        <div className="serif-caps text-center text-[clamp(44px,11vh,120px)] leading-[0.86] tracking-[-0.01em] text-accent">
-          Jahongir
-          <span className="block">Jaloliddinov</span>
-        </div>
+      <div className="absolute inset-0 flex items-center justify-center px-5">
+        <p className="text-center font-[family-name:var(--font-display)] text-[clamp(72px,22vh,240px)] leading-none tracking-[-0.02em] text-accent">{INTRO_WORD}</p>
       </div>
       <div className="grain-overlay pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {/* the wall */}
-      <div ref={wall} className="absolute inset-y-0 left-0 w-[140vw] bg-black" style={{ transform: 'translateX(0px)' }} aria-hidden="true">
+      <div ref={wall} className="absolute inset-y-0 left-0 w-[140vw] bg-black" style={{ transform: 'translateX(0px)' }} aria-hidden="true" />
 
-      </div>
-
-      {/* the boy (sprites cut from the character sheet) */}
-      <img ref={boy} src={boySrc('push')} alt="" draggable={false} className="pointer-events-none absolute left-0 top-0 origin-bottom-right select-none will-change-transform" style={{ transform: 'translate(-600px, 0)' }} aria-hidden="true" />
+      {/* the boy, drawn as a cut-out puppet */}
+      <canvas ref={canvas} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />
 
       <button type="button" className="micro absolute bottom-5 right-5 z-10 text-[#8a8a86] hover:text-accent">
         {t.skipIntro} →

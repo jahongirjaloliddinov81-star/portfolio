@@ -365,14 +365,4 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .boy-idle { animation: none; }
 }
-/* the boy strolling across the "next project" screen */
-.boy-walk-across {
-  animation: boy-walk-across 8s linear infinite;
-}
-@keyframes boy-walk-across {
-  from { left: -110px; }
-  to { left: 100%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .boy-walk-across { animation: none; left: 30%; }
-}
+

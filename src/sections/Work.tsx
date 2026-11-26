@@ -45,8 +45,8 @@ const KEYS_FEW: [number, Pose][] = [
   [-2, { x: 1.05, y: -1.1, z: -620, rx: 34, ry: -40, rz: -6, s: 0.5 }],
   [-1, { x: 0.66, y: -0.66, z: -340, rx: 22, ry: -30, rz: -4, s: 0.66 }],
   [0, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 }],
-  [1, { x: -0.64, y: 0.6, z: -300, rx: -20, ry: 28, rz: 4, s: 0.68 }],
-  [2, { x: -1.0, y: 1.05, z: -560, rx: -30, ry: 38, rz: 6, s: 0.52 }],
+  [1, { x: -0.72, y: 0.34, z: -340, rx: -18, ry: 28, rz: 4, s: 0.62 }],
+  [2, { x: -1.1, y: 0.7, z: -620, rx: -28, ry: 38, rz: 6, s: 0.48 }],
 ]
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 function poseAt(d: number, keys = KEYS): Pose {

@@ -7,8 +7,11 @@ import { useI18n } from '../lib/i18n'
 import { navigate } from '../lib/router'
 import { sfx } from '../lib/sound'
 
+/** The projects on the first page, one homepage picture each. Everything else lives on the case pages. */
+const WORK_IDS = ['soliha-cooking', 'spetion-school']
+
 /** Scroll distance per screen, as a share of the viewport height. */
-const STEP = 0.42
+const STEP = 0.9
 
 /**
  * Where a screen sits on the ribbon, by its distance from the current one (d).
@@ -34,13 +37,24 @@ const KEYS: [number, Pose][] = [
   [2, { x: -1.1, y: 1.55, z: 120, rx: -74, ry: 10, rz: 9, s: 1.2 }],
   [3, { x: -1.4, y: 2.1, z: 160, rx: -84, ry: 12, rz: 10, s: 1.25 }],
 ]
+/**
+ * With only a couple of screens the ribbon does not loop: the one you are on lies flat and whole in the
+ * middle, the other leans back behind it (up and right once seen, down and left still to come), still readable.
+ */
+const KEYS_FEW: [number, Pose][] = [
+  [-2, { x: 1.05, y: -1.1, z: -620, rx: 34, ry: -40, rz: -6, s: 0.5 }],
+  [-1, { x: 0.66, y: -0.66, z: -340, rx: 22, ry: -30, rz: -4, s: 0.66 }],
+  [0, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 }],
+  [1, { x: -0.64, y: 0.6, z: -300, rx: -20, ry: 28, rz: 4, s: 0.68 }],
+  [2, { x: -1.0, y: 1.05, z: -560, rx: -30, ry: 38, rz: 6, s: 0.52 }],
+]
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-function poseAt(d: number): Pose {
-  const c = Math.max(KEYS[0][0], Math.min(KEYS[KEYS.length - 1][0], d))
+function poseAt(d: number, keys = KEYS): Pose {
+  const c = Math.max(keys[0][0], Math.min(keys[keys.length - 1][0], d))
   let i = 0
-  while (i < KEYS.length - 2 && KEYS[i + 1][0] < c) i++
-  const [d0, p0] = KEYS[i]
-  const [d1, p1] = KEYS[i + 1]
+  while (i < keys.length - 2 && keys[i + 1][0] < c) i++
+  const [d0, p0] = keys[i]
+  const [d1, p1] = keys[i + 1]
   const t = (c - d0) / (d1 - d0)
   const e = t * t * (3 - 2 * t) * 0.35 + t * 0.65
   return {
@@ -60,14 +74,10 @@ function poseAt(d: number): Pose {
  */
 export function Work({ ready }: { ready: boolean }) {
   const { t } = useI18n()
-  const entries = useEntries()
-  const cards = useMemo(
-    () =>
-      entries.flatMap((e, ei) =>
-        (e.project ? e.shots.filter((s) => !s.src.includes('mobile')).slice(0, 6) : e.shots).map((shot, si) => ({ e, ei, shot, si })),
-      ),
-    [entries],
-  )
+  const all = useEntries()
+  const entries = useMemo(() => WORK_IDS.map((id) => all.find((e) => e.id === id)).filter((e): e is NonNullable<typeof e> => !!e), [all])
+  // one screen per project: its homepage, whole
+  const cards = useMemo(() => entries.map((e, ei) => ({ e, ei, shot: e.project?.preview ? { ...e.shots[0], src: e.project.preview.src, caption: e.project.preview.alt } : e.shots[0], si: 0 })), [entries])
   const firstCardOf = useMemo(() => entries.map((e) => cards.findIndex((c) => c.e.id === e.id)), [entries, cards])
 
   const section = useRef<HTMLElement>(null)
@@ -88,6 +98,7 @@ export function Work({ ready }: { ready: boolean }) {
     if (!sec) return
     const reduced = prefersReducedMotion()
     const n = cards.length
+    const few = n <= 3
     let pos = 0
     let raf = 0
     let last = -1
@@ -108,15 +119,15 @@ export function Work({ ready }: { ready: boolean }) {
       items.current.forEach((el, i) => {
         if (!el || i >= n) return
         // the ribbon is a loop: the last screens wait above the first one
-        let d = (((i - pos) % n) + n) % n
-        if (d > n / 2) d -= n
-        const visible = open < 1 ? Math.abs(d) <= 6.5 : d >= -4.2 && d <= 3
+        let d = few ? i - pos : (((i - pos) % n) + n) % n
+        if (!few && d > n / 2) d -= n
+        const visible = open < 1 ? Math.abs(d) <= 6.5 : few || (d >= -4.2 && d <= 3)
         if (!visible) {
           el.style.visibility = 'hidden'
           return
         }
         el.style.visibility = 'visible'
-        const p = poseAt(d)
+        const p = poseAt(d, few ? KEYS_FEW : KEYS)
         const k = 1 - open
         const x = lerp(p.x, -d * 0.11, k)
         const y = lerp(p.y, d * 0.26 - 0.35, k)
@@ -208,7 +219,7 @@ export function Work({ ready }: { ready: boolean }) {
       </h1>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {/* Ribbon: centred on the screen */}
-        <div className="absolute inset-x-0 top-[4%] bottom-[34%] [perspective:1100px] [perspective-origin:50%_45%] lg:inset-0">
+        <div className="absolute inset-x-0 top-[16%] bottom-[28%] [perspective:1100px] [perspective-origin:50%_45%] lg:inset-0">
           <div className="absolute left-1/2 top-1/2 h-0 w-0 [transform-style:preserve-3d] lg:top-[50.5%]">
             {cards.map((c, i) => (
               <button
@@ -220,10 +231,10 @@ export function Work({ ready }: { ready: boolean }) {
                 onClick={() => open(i)}
                 data-cursor={i === current ? 'open' : undefined}
                 aria-label={`${c.e.title}: ${c.shot.label}`}
-                className="absolute left-0 top-0 block aspect-[5/4] w-[58vw] overflow-hidden bg-navy outline-offset-8 will-change-transform sm:w-[40vw] lg:w-[clamp(260px,23.5vw,420px)]"
+                className="absolute left-0 top-0 block aspect-[16/10] w-[86vw] overflow-hidden border border-white/10 bg-navy outline-offset-8 will-change-transform sm:w-[64vw] lg:w-[clamp(340px,36vw,720px)]"
                 style={{ visibility: 'hidden', opacity: 0 }}
               >
-                <img src={c.shot.src} alt={c.shot.caption} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="h-full w-full object-cover object-top" />
+                <img src={c.shot.src} alt={c.shot.caption} loading={i < 6 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="h-full w-full object-contain" />
                 <span className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: 0 }} />
               </button>
             ))}
@@ -231,8 +242,8 @@ export function Work({ ready }: { ready: boolean }) {
         </div>
 
         {/* Facts of the current entry, at mid height (desktop) */}
-        <div className={`micro absolute left-5 top-[43.5%] hidden w-[min(34vw,470px)] lg:block ${after}`}>
-          <dl key={e.id} className="blur-in grid grid-cols-[clamp(120px,12.4vw,180px)_1fr] gap-y-[52px]">
+        <div className={`micro absolute left-5 top-[43.5%] hidden w-[min(28vw,420px)] lg:block ${after}`}>
+          <dl key={e.id} className="blur-in grid grid-cols-1 gap-y-[34px]">
             {facts.map(([k, v], i) => (
               <div key={k} className={`grid grid-cols-[clamp(50px,4.6vw,66px)_1fr] ${i % 2 ? '' : ''}`}>
                 <dt className="text-snow/45">{k}</dt>

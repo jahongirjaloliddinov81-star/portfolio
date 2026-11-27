@@ -118,7 +118,7 @@ function BeyondScreen() {
       <Reveal key={lang} as="p" className="serif-caps max-w-[900px] text-[clamp(40px,5.6vw,96px)] leading-[0.9] text-accent">
         {l.title}
       </Reveal>
-      <div className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+      <div className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-2 lg:grid-cols-4">
         {l.cards.map((c, i) => (
           <FadeIn key={c.k} delay={i * 0.08}>
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">

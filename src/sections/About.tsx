@@ -107,6 +107,50 @@ function AboutHero() {
   )
 }
 
+/** School, olympiads and football: who is behind the work, with the certificate and photos. */
+function BeyondScreen() {
+  const { t, lang } = useI18n()
+  const l = t.about.life
+  const pics = collections.flatMap((c) => c.items.map((it) => ({ ...it, cid: c.id })))
+  return (
+    <div className="mt-28">
+      <Head index="03" label={l.label} />
+      <Reveal key={lang} as="p" className="serif-caps max-w-[900px] text-[clamp(40px,5.6vw,96px)] leading-[0.9] text-accent">
+        {l.title}
+      </Reveal>
+      <div className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+        {l.cards.map((c, i) => (
+          <FadeIn key={c.k} delay={i * 0.08}>
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-accent">
+              0{i + 1} / {c.k}
+            </p>
+            <p className="serif-caps mt-4 text-[26px] leading-[1.02] text-snow">{c.h}</p>
+            <p className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-snow/70">{c.t}</p>
+          </FadeIn>
+        ))}
+      </div>
+      {pics.length > 0 && (
+        <div className="mt-14 grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {pics.map((p, i) => (
+            <FadeIn key={p.src} delay={i * 0.08}>
+              <figure>
+                <button type="button" onClick={() => navigate({ page: 'case', id: p.cid })} className="group block w-full overflow-hidden border border-line bg-navy" data-cursor="open" aria-label={`${p.title}: ${l.all}`}>
+                  <img src={p.src} alt={p.caption[lang] ?? p.caption.en} loading="lazy" decoding="async" className="block h-auto w-full transition-transform duration-700 group-hover:scale-[1.02]" />
+                </button>
+                <figcaption className="micro mt-2">
+                  <span className="text-snow">{p.title}</span>
+                  {p.issuer && <span className="text-snow/45"> · {p.issuer}</span>}
+                  <span className="mt-0.5 block text-snow/50">{p.caption[lang] ?? p.caption.en}</span>
+                </figcaption>
+              </figure>
+            </FadeIn>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function About() {
   const { t, lang } = useI18n()
   const a = t.about
@@ -140,9 +184,11 @@ export function About() {
         ))}
       </dl>
 
+      <BeyondScreen />
+
       <div className="mt-28 grid gap-16 lg:grid-cols-2">
         <div>
-          <Head index="03" label={a.toolkit} />
+          <Head index="04" label={a.toolkit} />
           <div className="grid grid-cols-3 gap-6">
             {groups.map((g) => (
               <div key={g}>
@@ -162,7 +208,7 @@ export function About() {
         </div>
 
         <div>
-          <Head index="04" label={a.process} />
+          <Head index="05" label={a.process} />
           <ol>
             {a.steps.map((s, i) => (
               <li key={s.t} className="group grid grid-cols-[40px_1fr] items-baseline gap-x-4 border-b border-line py-4 first:border-t sm:grid-cols-[40px_180px_1fr]">

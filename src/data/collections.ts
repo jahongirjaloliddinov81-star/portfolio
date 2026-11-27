@@ -40,7 +40,19 @@ export const collections: Collection[] = [
       uz: 'Yo‘l davomidagi kurslar, tanlovlar va e’tiroflar.',
       ru: 'Курсы, конкурсы и награды на этом пути.',
     },
-    items: [],
+    items: [
+      {
+        src: '/collections/certificates/economics-olympiad-2026.jpg',
+        title: 'Uzbek Economics Olympiad',
+        caption: {
+          en: 'Certificate of participation, school round of the 2025–2026 Uzbek Economics Olympiad. Score 22 / 25 (88%).',
+          uz: '2025–2026 O‘zbekiston iqtisodiyot olimpiadasi maktab bosqichi ishtirokchisi sertifikati. Natija 22 / 25 (88%).',
+          ru: 'Сертификат участника школьного этапа Узбекской олимпиады по экономике 2025–2026. Результат 22 / 25 (88%).',
+        },
+        issuer: 'School round · 88%',
+        date: '2025–2026',
+      },
+    ],
   },
   {
     id: 'moments',
@@ -51,6 +63,25 @@ export const collections: Collection[] = [
       uz: 'Ekran ortida: tadbirlar, jamoalar va ish bo‘ladigan joylar.',
       ru: 'За экраном: события, команды и места, где делается работа.',
     },
-    items: [],
+    items: [
+      {
+        src: '/collections/moments/football-1.jpg',
+        title: 'Football',
+        caption: {
+          en: 'On the pitch at school: football is my favourite thing away from the screen.',
+          uz: 'Maktab maydonida: ekrandan tashqarida eng yoqtirgan mashg‘ulotim futbol.',
+          ru: 'На школьном поле: футбол — моё любимое занятие вдали от экрана.',
+        },
+      },
+      {
+        src: '/collections/moments/football-2.jpg',
+        title: 'Match day',
+        caption: {
+          en: 'A free kick during a school match.',
+          uz: 'Maktab o‘yinida jarima zarbasi.',
+          ru: 'Штрафной удар во время школьного матча.',
+        },
+      },
+    ],
   },
 ]

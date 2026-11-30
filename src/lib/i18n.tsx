@@ -119,6 +119,13 @@ const dict = {
         about:
           'Spetion Private School needed one place for the whole school day: a public website plus a secure portal where students, teachers, parents, the director and administrators each get their own tools.',
       },
+      'medora-ai': {
+        kind: 'AI health companion',
+        role: 'Design & full-stack',
+        blurb: 'An AI health companion that helps people understand their symptoms and know when to see a doctor.',
+        about:
+          'Medora AI lets people point to where it hurts on a 3D body, answer a few questions and get a careful summary of next steps. It also keeps a health journal, official medicine information, nearby care and family profiles. It never diagnoses, and emergency warning signs are checked before any AI answer.',
+      },
       'soliha-telegram': {
         kind: 'Telegram bot & Mini App',
         role: 'Bot & backend',
@@ -297,6 +304,13 @@ const dict = {
         about:
           'Spetion xususiy maktabiga butun o‘quv kuni uchun yagona joy kerak edi: ochiq sayt va o‘quvchilar, o‘qituvchilar, ota-onalar, direktor va administratorlar uchun himoyalangan portal.',
       },
+      'medora-ai': {
+        kind: 'AI sog‘liq yordamchisi',
+        role: 'Dizayn va full-stack',
+        blurb: 'Simptomlarni tushunishga va qachon shifokorga borish kerakligini bilishga yordam beradigan AI sog‘liq yordamchisi.',
+        about:
+          'Medora AI’da foydalanuvchi 3D tanada og‘riyotgan joyni ko‘rsatadi, bir nechta savolga javob beradi va keyingi qadamlar haqida ehtiyotkor xulosa oladi. Unda sog‘liq kundaligi, rasmiy dori ma’lumotlari, yaqin atrofdagi shifoxonalar va oila profillari ham bor. U tashxis qo‘ymaydi, xavfli belgilar esa har qanday AI javobidan oldin tekshiriladi.',
+      },
       'soliha-telegram': {
         kind: 'Telegram bot va Mini App',
         role: 'Bot va backend',
@@ -474,6 +488,13 @@ const dict = {
         blurb: 'Сайт школы и платформа управления для учеников, учителей, родителей и сотрудников.',
         about:
           'Частной школе Spetion нужно было одно место для всего учебного дня: публичный сайт и защищённый портал, где у учеников, учителей, родителей, директора и администраторов свои инструменты.',
+      },
+      'medora-ai': {
+        kind: 'AI-помощник по здоровью',
+        role: 'Дизайн и full-stack',
+        blurb: 'AI-помощник, который помогает понять симптомы и вовремя обратиться к врачу.',
+        about:
+          'В Medora AI можно показать на 3D-модели тела, где болит, ответить на несколько вопросов и получить осторожное резюме следующих шагов. Также есть дневник здоровья, официальная информация о лекарствах, ближайшие клиники и семейные профили. Приложение не ставит диагнозы, а тревожные признаки проверяются до любого ответа AI.',
       },
       'soliha-telegram': {
         kind: 'Telegram-бот и Mini App',

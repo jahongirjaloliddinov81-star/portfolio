@@ -4,7 +4,6 @@ import { useI18n } from '../lib/i18n'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
 import { collections } from '../data/collections'
-import { HeadPortrait } from '../components/HeadPortrait'
 import { navigate } from '../lib/router'
 
 const groups: ToolGroup[] = ['FRONTEND', 'BACKEND', 'TOOLS']
@@ -45,8 +44,8 @@ function AboutHero() {
 
         {/* portrait */}
         <div className="order-1 flex flex-col items-center lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center">
-          <HeadPortrait className="h-[clamp(320px,62vh,540px)] w-[min(78vw,420px)] cursor-pointer lg:w-full" boyH={typeof innerHeight === 'undefined' ? 460 : Math.min(520, Math.max(300, innerHeight * 0.6))} />
-          <p className="micro mt-2 text-snow/35">{h.hint}</p>
+          {/* the portrait was removed; the space is kept for the new picture */}
+          <div className="hidden h-[clamp(320px,62vh,540px)] w-full lg:block" aria-hidden="true" />
         </div>
 
         <p className="cond-caps order-3 hidden self-center text-[clamp(24px,3.6vh,36px)] text-accent lg:order-none lg:col-start-3 lg:row-start-2 lg:block">{h.and}</p>

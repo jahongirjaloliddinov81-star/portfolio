@@ -356,18 +356,6 @@ html.lenis body {
   animation: lightbox-in 0.6s var(--ease-cine) both;
 }
 
-/* Jahongir's character: a slow breathing sway when he stands still */
-.boy-idle {
-  animation: boy-breathe 3.4s ease-in-out infinite;
-}
-@keyframes boy-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.006, 1.014); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .boy-idle { animation: none; }
-}
-
 
 /* Intro: the name, letter by letter, rising out of a mask from tilted and blurred to sharp */
 @keyframes intro-letter {

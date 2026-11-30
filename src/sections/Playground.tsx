@@ -1,4 +1,3 @@
-import { Boy } from '../components/Boy'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, X } from 'lucide-react'
 import { useEntries, type Entry, type Shot } from '../data/entries'
@@ -76,7 +75,6 @@ export function Playground() {
 
   const [open, setOpen] = useState<number | null>(null)
 
-  const scrolled = useScrolled(240)
   return (
     <>
       <section aria-label={t.playground.label} className="relative">
@@ -85,10 +83,6 @@ export function Playground() {
           <p aria-label={`${tiles.length}`} className="text-[clamp(120px,40vw,200px)] font-normal leading-[0.8] tracking-[-0.07em] text-snow/[0.12] tabular-nums lg:absolute lg:left-4 lg:top-1/2 lg:-translate-y-1/2 lg:text-[clamp(160px,15vw,260px)]">
             {count}
           </p>
-          {/* he crouches on top of the counter, and sits down to watch once you start scrolling */}
-          <div className="absolute bottom-[calc(50%+clamp(60px,5.6vw,98px))] left-8 hidden lg:block">
-            <Boy pose={scrolled ? 'sit' : 'crouch'} poses={['crouch', 'sit']} height={210} />
-          </div>
           <p className="micro mt-4 max-w-[240px] text-snow/60 lg:absolute lg:bottom-16 lg:left-[68px] lg:mt-0 lg:max-w-[calc(var(--rail)-80px)]">{t.play.desc}</p>
         </div>
 
@@ -137,17 +131,6 @@ export function Playground() {
       {open !== null && <Lightbox tiles={tiles} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
     </>
   )
-}
-
-function useScrolled(px: number) {
-  const [v, setV] = useState(false)
-  useEffect(() => {
-    const on = () => setV(scrollY > px)
-    on()
-    addEventListener('scroll', on, { passive: true })
-    return () => removeEventListener('scroll', on)
-  }, [px])
-  return v
 }
 
 function hash(s: string) {

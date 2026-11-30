@@ -8,7 +8,7 @@ import { navigate } from '../lib/router'
 import { sfx } from '../lib/sound'
 
 /** The projects on the first page, one homepage picture each. Everything else lives on the case pages. */
-const WORK_IDS = ['soliha-cooking', 'spetion-school']
+const WORK_IDS = ['soliha-cooking', 'spetion-school', 'medora-ai']
 
 /** Scroll distance per screen, as a share of the viewport height. */
 const STEP = 0.9

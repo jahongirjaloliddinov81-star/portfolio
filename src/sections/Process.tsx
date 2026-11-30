@@ -50,7 +50,7 @@ export function Process() {
               </span>
               <p data-a className="section-index pt-4">{s.n} —</p>
               <div>
-                <h3 data-a className="font-display font-medium tracking-[-0.04em] text-[clamp(56px,9vw,136px)] leading-[0.95] text-snow/30 transition-colors duration-700 group-[.is-active]:text-snow">
+                <h3 data-a className="font-display font-medium tracking-[-0.04em] text-[clamp(56px,9vw,136px)] leading-[0.95] text-snow/50 transition-colors duration-700 group-[.is-active]:text-snow">
                   {s.title}
                 </h3>
                 <p data-a className="mt-3 max-w-md text-[17px] leading-relaxed text-mute">{s.text}</p>

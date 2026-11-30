@@ -29,7 +29,7 @@ export function Contact() {
 
   return (
     <section id="contact" aria-label={c.label} className="with-rail relative flex min-h-[100svh] flex-col pr-5 pt-24 lg:pr-10 lg:pt-28">
-      <div className="micro mb-10 flex items-center gap-3 text-snow/45">
+      <div className="micro mb-10 flex items-center gap-3 text-snow/55">
         <span className="font-mono text-[10px] text-accent">06</span>
         <span>({c.label})</span>
         <span className="h-px flex-1 bg-line" />
@@ -45,7 +45,7 @@ export function Contact() {
           {site.contact.email && (
             <button type="button" onClick={copyEmail} className="group mt-10 flex items-center gap-3 text-[clamp(20px,2vw,28px)] text-snow underline decoration-line underline-offset-8 hover:decoration-accent">
               {site.contact.email}
-              <span className="micro flex items-center gap-1 text-snow/45">
+              <span className="micro flex items-center gap-1 text-snow/55">
                 {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy'}
               </span>
             </button>
@@ -61,7 +61,7 @@ export function Contact() {
                   data-cursor="open"
                   className="group flex items-center justify-between border-t border-line py-4 last:border-b"
                 >
-                  <span className="micro text-snow/45">{l.label}</span>
+                  <span className="micro text-snow/55">{l.label}</span>
                   <span className="flex items-center gap-2 text-[17px] text-snow transition-colors group-hover:text-accent">
                     {l.value} <ArrowUpRight size={15} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
@@ -74,7 +74,7 @@ export function Contact() {
         <ContactForm />
       </div>
 
-      <footer className="micro mt-24 grid gap-6 border-t border-line py-6 text-snow/45 sm:grid-cols-2 lg:grid-cols-4">
+      <footer className="micro mt-24 grid gap-6 border-t border-line py-6 text-snow/55 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="text-snow">{site.name}</p>
           <p>© {new Date().getFullYear()}</p>
@@ -128,7 +128,7 @@ function ContactForm() {
   return (
     <form onSubmit={submit} noValidate className="self-start border border-line bg-abyss p-6 sm:p-8" aria-label={c.label}>
       <div className="mb-6 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em]">
-        <span className="text-snow/45">$ send --message</span>
+        <span className="text-snow/55">$ send --message</span>
         <span className={`flex items-center gap-2 ${endpoint ? 'text-emerald-300' : 'text-amber-300'}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${endpoint ? 'bg-emerald-400' : 'bg-amber-400'}`} />
           {endpoint ? 'online' : 'offline'}
@@ -153,7 +153,7 @@ function ContactForm() {
           )}
           <button
             type="submit"
-            className="micro mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-snow px-6 py-3.5 text-void transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:bg-snow/15 disabled:text-snow/40"
+            className="micro mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-snow px-6 py-3.5 text-void transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:bg-snow/15 disabled:text-snow/55"
           >
             {status === 'sending' && <Loader2 size={14} className="animate-spin" />}
             {status === 'sending' ? c.sending : c.send}
@@ -174,7 +174,7 @@ function Field({ name, label, type = 'text', textarea, error, autoComplete }: { 
       ) : (
         <input id={id} name={name} type={type} autoComplete={autoComplete} className={cls} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} />
       )}
-      <label htmlFor={id} className="micro pointer-events-none absolute left-0 top-0 text-snow/45">
+      <label htmlFor={id} className="micro pointer-events-none absolute left-0 top-0 text-snow/55">
         {label}
       </label>
       {error && (

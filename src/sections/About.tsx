@@ -10,7 +10,7 @@ const groups: ToolGroup[] = ['FRONTEND', 'BACKEND', 'TOOLS']
 
 function Head({ index, label }: { index: string; label: string }) {
   return (
-    <div className="micro mb-10 flex items-center gap-3 text-snow/45">
+    <div className="micro mb-10 flex items-center gap-3 text-snow/55">
       <span className="font-mono text-[10px] text-accent">{index}</span>
       <span>({label})</span>
       <span className="h-px flex-1 bg-line" />
@@ -27,7 +27,8 @@ function AboutHero() {
   const [n1, n2] = site.heroNumbers
   const col = 'micro'
   return (
-    <section aria-label={t.about.label} className="relative min-h-[100svh] overflow-hidden px-5 pb-8 pt-24 lg:px-5 lg:pt-5">
+    <section aria-label={site.name} className="relative min-h-[100svh] overflow-hidden px-5 pb-8 pt-24 lg:px-5 lg:pt-5">
+      <h1 className="sr-only">{site.name}</h1>
       {/* giant numbers */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[30%] flex justify-between px-2 text-[clamp(150px,30vw,470px)] font-bold leading-[0.75] tracking-[-0.075em] text-snow/[0.075] lg:top-[35.5%] lg:px-[1.2vw] lg:text-[min(37vh,24vw)]">
         <span>{n1}</span>
@@ -58,13 +59,13 @@ function AboutHero() {
         {/* four columns */}
         <div className="order-5 grid grid-cols-2 gap-x-6 gap-y-8 lg:order-none lg:col-span-2 lg:col-start-1 lg:row-start-3 lg:grid-cols-4 lg:pr-8">
           <div className={col}>
-            <p className="mb-3 text-snow/45">{h.cols.certs}</p>
+            <p className="mb-3 text-snow/55">{h.cols.certs}</p>
             {certs.length ? (
               <ul className="space-y-1">
                 {certs.map((c) => (
                   <li key={c.src}>
                     {c.title}
-                    {c.issuer && <span className="text-snow/45"> · {c.issuer}</span>}
+                    {c.issuer && <span className="text-snow/55"> · {c.issuer}</span>}
                   </li>
                 ))}
               </ul>
@@ -73,20 +74,20 @@ function AboutHero() {
             )}
           </div>
           <div className={col}>
-            <p className="mb-3 text-snow/45">{h.cols.projects}</p>
+            <p className="mb-3 text-snow/55">{h.cols.projects}</p>
             <ul className="space-y-1">
               {projects.map((p) => (
                 <li key={p.id}>
                   <button type="button" onClick={() => navigate({ page: 'case', id: p.id })} className="underline decoration-snow/30 underline-offset-2 hover:text-accent">
                     {p.title}
                   </button>
-                  <span className="text-snow/45"> · {p.year}</span>
+                  <span className="text-snow/55"> · {p.year}</span>
                 </li>
               ))}
             </ul>
           </div>
           <div className={col}>
-            <p className="mb-3 text-snow/45">{h.cols.capabilities}</p>
+            <p className="mb-3 text-snow/55">{h.cols.capabilities}</p>
             <ul className="space-y-1">
               {h.capabilities.map((c) => (
                 <li key={c}>{c}</li>
@@ -94,7 +95,7 @@ function AboutHero() {
             </ul>
           </div>
           <div className={col}>
-            <p className="mb-3 text-snow/45">{h.cols.trusted}</p>
+            <p className="mb-3 text-snow/55">{h.cols.trusted}</p>
             <ul className="space-y-1">
               <li>Soliha Cooking</li>
               <li>Spetion Private School</li>
@@ -138,7 +139,7 @@ function BeyondScreen() {
                 </button>
                 <figcaption className="micro mt-2">
                   <span className="text-snow">{p.title}</span>
-                  {p.issuer && <span className="text-snow/45"> · {p.issuer}</span>}
+                  {p.issuer && <span className="text-snow/55"> · {p.issuer}</span>}
                   <span className="mt-0.5 block text-snow/50">{p.caption[lang] ?? p.caption.en}</span>
                 </figcaption>
               </figure>
@@ -191,7 +192,7 @@ export function About() {
           <div className="grid grid-cols-3 gap-6">
             {groups.map((g) => (
               <div key={g}>
-                <p className="font-mono text-[10px] tracking-[0.16em] text-snow/40">{g}</p>
+                <p className="font-mono text-[10px] tracking-[0.16em] text-snow/55">{g}</p>
                 <ul className="mt-4 space-y-1.5">
                   {tools
                     .filter((tool) => tool.group === g)
@@ -211,7 +212,7 @@ export function About() {
           <ol>
             {a.steps.map((s, i) => (
               <li key={s.t} className="group grid grid-cols-[40px_1fr] items-baseline gap-x-4 border-b border-line py-4 first:border-t sm:grid-cols-[40px_180px_1fr]">
-                <span className="font-mono text-[10px] text-snow/40">0{i + 1}</span>
+                <span className="font-mono text-[10px] text-snow/55">0{i + 1}</span>
                 <span className={`serif-caps text-[26px] transition-colors group-hover:text-accent ${i === 3 ? 'text-accent' : ''}`}>{s.t}</span>
                 <span className="col-start-2 text-[14px] text-snow/60 sm:col-start-3">{s.d}</span>
               </li>

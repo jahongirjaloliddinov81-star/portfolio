@@ -111,20 +111,20 @@ export function CaseStudy({ id }: { id: string }) {
   return (
     <article aria-labelledby="case-title" className="relative">
       {/* Left facts column (fixed on desktop) */}
-      <aside style={at(0.5)} className={`case-enter-facts case-fixed micro z-30 px-5 pt-24 lg:fixed lg:left-5 lg:top-[37%] lg:w-[min(22vw,300px)] lg:p-0 ${away ? 'is-away' : ''}`}>
+      <div style={at(0.5)} className={`case-enter-facts case-fixed micro z-30 px-5 pt-24 lg:fixed lg:left-5 lg:top-[37%] lg:w-[min(22vw,300px)] lg:p-0 ${away ? 'is-away' : ''}`}>
         <button type="button" onClick={() => navigate({ page: 'work' })} className="mb-8 inline-flex items-center gap-1.5 text-snow/55 hover:text-snow lg:hidden">
           <ArrowLeft size={12} /> {c.back}
         </button>
-        <h1 id="case-title" className="serif-caps text-[clamp(48px,12vw,72px)] text-accent lg:hidden">
+        <h1 id="case-title" className="serif-caps text-[clamp(48px,12vw,72px)] text-accent lg:sr-only">
           {e.title}
         </h1>
         <p className="mt-1 text-snow/50 lg:hidden">{e.kind}</p>
         <div className="mt-6 grid grid-cols-[66px_1fr] gap-x-3 gap-y-4 lg:mt-0">
-          <span className="text-snow/45">{c.about}</span>
+          <span className="text-snow/55">{c.about}</span>
           <p className="max-w-[230px] text-snow/90">{e.about}</p>
           {facts.map(([k, v]) => (
             <div key={k} className="contents">
-              <span className="text-snow/45">{k}</span>
+              <span className="text-snow/55">{k}</span>
               <span className="text-snow">{v}</span>
             </div>
           ))}
@@ -134,7 +134,7 @@ export function CaseStudy({ id }: { id: string }) {
             {c.visit} <ArrowRight size={14} />
           </a>
         )}
-      </aside>
+      </div>
 
       {/* Screens */}
       <div style={at(0.95)} className="case-enter-shots relative z-10 px-5 pb-24 pt-10 lg:pl-[27.5vw] lg:pr-0 lg:pt-[47vh]">
@@ -157,7 +157,7 @@ export function CaseStudy({ id }: { id: string }) {
                   <span className="font-mono text-[10px] text-accent">{String(i + 1).padStart(2, '0')}</span>
                   <span>
                     <span className="text-snow">{s.label}</span>
-                    {s.meta && <span className="text-snow/45"> · {s.meta}</span>}
+                    {s.meta && <span className="text-snow/55"> · {s.meta}</span>}
                     <span className="mt-0.5 block text-snow/50">{s.caption}</span>
                     {s.url && (
                       <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-snow underline underline-offset-4">
@@ -172,7 +172,7 @@ export function CaseStudy({ id }: { id: string }) {
 
           {e.project && (
             <section aria-label={c.features} className="mt-24 border-t border-line pt-10">
-              <p className="micro text-snow/45">({c.features})</p>
+              <h2 className="micro text-snow/55">({c.features})</h2>
               <div className="mt-8 grid gap-10 sm:grid-cols-2">
                 {e.project.featureGroups.map((g) => (
                   <div key={g.title}>
@@ -203,7 +203,7 @@ export function CaseStudy({ id }: { id: string }) {
             className="group mt-[40vh] flex min-h-[60svh] w-full flex-col items-center justify-end pb-[3vh] text-center"
           >
             <span className="micro text-snow/55">{c.next}</span>
-            <span className="serif-caps mt-4 text-[clamp(48px,13vh,150px)] leading-[0.9] text-accent transition-transform duration-500 group-hover:scale-[1.03]">{next.title}</span>
+            <span className="serif-caps mt-4 max-w-full px-5 text-[clamp(40px,min(13vh,12vw),150px)] leading-[0.9] [overflow-wrap:anywhere] text-accent transition-transform duration-500 group-hover:scale-[1.03]">{next.title}</span>
           </button>
         )}
       </div>

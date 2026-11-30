@@ -77,7 +77,8 @@ export function Playground() {
 
   return (
     <>
-      <section aria-label={t.playground.label} className="relative">
+      <section aria-label={t.playground.title} className="relative">
+        <h1 className="sr-only">{t.playground.label}</h1>
         {/* big counter and description, pinned on the left */}
         <div className="pointer-events-none px-5 pt-24 lg:fixed lg:inset-y-0 lg:left-0 lg:z-0 lg:w-[var(--rail)] lg:px-0 lg:pt-0">
           <p aria-label={`${tiles.length}`} className="text-[clamp(120px,40vw,200px)] font-normal leading-[0.8] tracking-[-0.07em] text-snow/[0.12] tabular-nums lg:absolute lg:left-4 lg:top-1/2 lg:-translate-y-1/2 lg:text-[clamp(160px,15vw,260px)]">

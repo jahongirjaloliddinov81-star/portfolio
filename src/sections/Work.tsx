@@ -246,7 +246,7 @@ export function Work({ ready }: { ready: boolean }) {
           <dl key={e.id} className="blur-in grid grid-cols-1 gap-y-[34px]">
             {facts.map(([k, v], i) => (
               <div key={k} className={`grid grid-cols-[clamp(50px,4.6vw,66px)_1fr] ${i % 2 ? '' : ''}`}>
-                <dt className="text-snow/45">{k}</dt>
+                <dt className="text-snow/55">{k}</dt>
                 <dd className="text-snow">{v}</dd>
               </div>
             ))}
@@ -256,7 +256,7 @@ export function Work({ ready }: { ready: boolean }) {
         {/* Counter, bottom left (desktop) */}
         <div className={`pointer-events-none absolute bottom-0 left-[clamp(170px,13.4vw,200px)] z-[150] hidden lg:block ${after}`}>
           <div className="relative">
-            <p className="micro absolute -left-[0px] top-[2px] -translate-x-full pr-4 text-snow/45">{t.work.selected}</p>
+            <p className="micro absolute -left-[0px] top-[2px] -translate-x-full pr-4 text-snow/55">{t.work.selected}</p>
             <p key={current} className="blur-in text-[clamp(130px,12.5vw,190px)] font-normal leading-[0.74] tracking-[-0.06em] text-snow tabular-nums [margin-bottom:-0.06em]">
               {pad(current + 1)}
             </p>

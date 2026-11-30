@@ -43,7 +43,7 @@ export function ContactCards() {
   const ease = 'cubic-bezier(.2,1,.3,1)'
   const narrow = typeof innerWidth !== 'undefined' && innerWidth < 640
   return (
-    <div className={`fixed inset-0 z-[170] ${isOpen ? '' : 'pointer-events-none'}`} aria-hidden={!isOpen}>
+    <div className={`fixed inset-0 z-[170] overflow-hidden ${isOpen ? '' : 'pointer-events-none'}`} aria-hidden={!isOpen}>
       <button type="button" tabIndex={-1} aria-label={c.close} onClick={() => setContactOpen(false)} className={`absolute inset-0 cursor-default bg-black transition-opacity duration-500 ${isOpen ? 'opacity-10' : 'opacity-0'}`} />
 
       {/* Credits card (behind) */}
@@ -79,7 +79,7 @@ export function ContactCards() {
         <p className="serif-caps text-[clamp(30px,2.6vw,40px)] leading-none">{c.hi}</p>
         <div className="micro mt-7 grid grid-cols-2 gap-x-6 gap-y-6">
           <div>
-            <p className="text-snow/45">{c.line}</p>
+            <p className="text-snow/55">{c.line}</p>
             {site.contact.email ? (
               <a href={`mailto:${site.contact.email}`} tabIndex={isOpen ? 0 : -1} className="mt-1 block text-snow hover:text-accent">
                 {site.contact.email}
@@ -89,13 +89,13 @@ export function ContactCards() {
             )}
           </div>
           <div>
-            <p className="text-snow/45">{c.code}</p>
+            <p className="text-snow/55">{c.code}</p>
             <a href={site.contact.github} target="_blank" rel="noopener noreferrer" tabIndex={isOpen ? 0 : -1} className="mt-1 block text-snow hover:text-accent">
               GitHub
             </a>
           </div>
           <div>
-            <p className="text-snow/45">{c.social}</p>
+            <p className="text-snow/55">{c.social}</p>
             {social.length ? (
               social.map((l) => (
                 <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" tabIndex={isOpen ? 0 : -1} className="mt-1 block text-snow hover:text-accent">
@@ -107,7 +107,7 @@ export function ContactCards() {
             )}
           </div>
           <div>
-            <p className="text-snow/45">{c.where}</p>
+            <p className="text-snow/55">{c.where}</p>
             <p className="mt-1 text-snow">{c.whereV}</p>
           </div>
         </div>

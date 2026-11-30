@@ -17,7 +17,7 @@ export function Lab() {
   const { t } = useI18n()
   return (
     <section id="playground" className="with-rail relative pr-5 py-24 lg:pr-10 lg:py-32" aria-label={t.playground.label}>
-      <div className="micro mb-10 flex items-center gap-3 text-snow/45">
+      <div className="micro mb-10 flex items-center gap-3 text-snow/55">
         <span className="font-mono text-[10px] text-accent">05</span>
         <span>({t.playground.label})</span>
         <span className="h-px flex-1 bg-line" />

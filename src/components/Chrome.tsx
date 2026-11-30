@@ -55,7 +55,7 @@ function ScrambleLink({ label, active, onClick, onHover, className = '' }: { lab
       <span className={`inline-block overflow-hidden transition-[width] duration-500 ease-[var(--ease-cine)] ${active ? 'w-[1.1em]' : 'w-0'}`} aria-hidden="true">
         →
       </span>
-      <span ref={ref} className={active ? 'text-snow' : 'text-snow/45 transition-colors group-hover:text-snow'}>
+      <span ref={ref} className={active ? 'text-snow' : 'text-snow/55 transition-colors group-hover:text-snow'}>
         {label}
       </span>
     </button>
@@ -77,7 +77,7 @@ function SoundSwitch() {
     }
   }, [])
   return (
-    <button type="button" onClick={() => setSound(!on)} aria-pressed={on} className="flex items-center gap-1.5 text-snow/45 hover:text-snow">
+    <button type="button" onClick={() => setSound(!on)} aria-pressed={on} className="flex items-center gap-1.5 text-snow/55 hover:text-snow">
       {t.sound} <span className="text-snow">{on ? t.on : t.off}</span>
       <span className="flex h-2.5 items-end gap-[2px]" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
@@ -114,7 +114,7 @@ function LangSwitch({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
-          className={`uppercase transition-colors ${lang === l ? 'text-snow underline decoration-accent underline-offset-4' : 'text-snow/40 hover:text-snow'}`}
+          className={`uppercase transition-colors ${lang === l ? 'text-snow underline decoration-accent underline-offset-4' : 'text-snow/55 hover:text-snow'}`}
         >
           {l}
         </button>
@@ -175,20 +175,22 @@ export function Chrome({ ready }: { ready: boolean }) {
   return (
     <>
       {/* Vertical wordmark (desktop) */}
-      <a
-        href="#/work"
-        onClick={(e) => {
-          e.preventDefault()
-          replayIntro()
-        }}
-        aria-label={`${site.name}, back to the start`}
-        className={`fixed left-5 top-5 z-[61] hidden transition-opacity duration-700 lg:block ${show}`}
-      >
-        <LogoBox showFace={faceOn || scrolled || active !== 'work' || isCase} spinKey={routeKey} />
-      </a>
+      <nav aria-label="Home" className={`fixed left-5 top-5 z-[61] hidden transition-opacity duration-700 lg:block ${show}`}>
+        <a
+          href="#/work"
+          onClick={(e) => {
+            e.preventDefault()
+            replayIntro()
+          }}
+          aria-label={`${site.name}, back to the start`}
+          className="block"
+        >
+          <LogoBox showFace={faceOn || scrolled || active !== 'work' || isCase} spinKey={routeKey} />
+        </a>
+      </nav>
 
       {/* Soft fade so content scrolling under the top bar stays out of the way */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-20 bg-gradient-to-b from-void via-void/90 to-transparent lg:h-24" aria-hidden="true" />
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-20 bg-gradient-to-b from-void via-void/90 to-transparent lg:h-[170px] lg:via-void/95 lg:via-65%" aria-hidden="true" />
 
       {/* Top bar */}
       <header className={`micro pointer-events-none fixed inset-x-0 top-0 z-[60] px-5 pt-5 transition-opacity duration-700 ${show}`}>
@@ -214,7 +216,7 @@ export function Chrome({ ready }: { ready: boolean }) {
         {/* Desktop: columns placed across the width */}
         <div className="relative hidden lg:block">
           <div className="pointer-events-auto absolute left-[clamp(170px,13.5vw,200px)] top-0">
-            <p className="text-snow/45">{t.menu}</p>
+            <p className="text-snow/55">{t.menu}</p>
             <nav aria-label="Main" className="mt-3 flex flex-col">
               {sections.map((id) => (
                 <ScrambleLink key={id} label={t.nav[id]} active={active === id} onClick={() => go(id)} onHover={() => sfx('tick')} className="menu-item text-[22px] leading-[1.02]" />
@@ -225,7 +227,7 @@ export function Chrome({ ready }: { ready: boolean }) {
             <SoundSwitch />
           </div>
           <div className="absolute left-[50.5%] top-0 leading-[1.35]">
-            <p className="text-snow/45">{t.worldwide}</p>
+            <p className="text-snow/55">{t.worldwide}</p>
             <p className="text-snow">
               <Clock />
             </p>
@@ -236,7 +238,7 @@ export function Chrome({ ready }: { ready: boolean }) {
               {ai ? t.closeAi : t.askAi}
             </button>
             <div className="text-right leading-[1.35]">
-              <p className="text-snow/45">{t.inquiries}</p>
+              <p className="text-snow/55">{t.inquiries}</p>
               {site.contact.email ? (
                 <a href={`mailto:${site.contact.email}`} className="text-snow hover:text-accent">
                   {site.contact.email}
@@ -255,7 +257,7 @@ export function Chrome({ ready }: { ready: boolean }) {
       <button
         type="button"
         onClick={() => (progress > 95 ? navigate({ page: 'work' }) : undefined)}
-        className={`micro fixed bottom-5 z-50 hidden items-center gap-3 text-snow/45 transition-opacity duration-700 ${active === 'work' && !isCase ? '' : 'lg:flex'} ${show}`}
+        className={`micro fixed bottom-5 z-50 hidden items-center gap-3 text-snow/55 transition-opacity duration-700 ${active === 'work' && !isCase ? '' : 'lg:flex'} ${show}`}
         style={{ left: 'calc(20px + 48px)' }}
         aria-label={progress > 95 ? t.backTop : t.scroll}
         tabIndex={progress > 95 ? 0 : -1}
@@ -264,7 +266,7 @@ export function Chrome({ ready }: { ready: boolean }) {
           <span className="absolute inset-x-0 top-0 h-1/2 bg-snow [animation:scroll-line_2s_ease-in-out_infinite]" />
         </span>
         <span>{progress > 95 ? t.backTop : t.scroll}</span>
-        <span className="font-mono text-[10px] tabular-nums text-snow/30">{String(progress).padStart(3, '0')}%</span>
+        <span className="font-mono text-[10px] tabular-nums text-snow/50">{String(progress).padStart(3, '0')}%</span>
       </button>
 
       {/* Mobile menu */}
@@ -276,7 +278,7 @@ export function Chrome({ ready }: { ready: boolean }) {
       >
         <div className="micro flex items-center justify-between">
           <span className="text-[20px] font-bold uppercase leading-none tracking-[-0.03em]">
-            Jahongir<sup className="ml-0.5 text-[9px] text-accent">®</sup>
+            Jahongir<sup className="ml-0.5 text-[9px] text-accent">©</sup>
           </span>
           <button type="button" onClick={() => setMenu(false)} tabIndex={menu ? 0 : -1} className="text-snow">
             {t.close}
@@ -289,7 +291,7 @@ export function Chrome({ ready }: { ready: boolean }) {
               type="button"
               tabIndex={menu ? 0 : -1}
               onClick={() => go(id)}
-              className={`menu-item flex items-baseline gap-3 text-left text-[clamp(44px,13vw,72px)] transition-all duration-700 ease-[var(--ease-cine)] ${menu ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'} ${active === id ? 'text-snow' : 'text-snow/45'}`}
+              className={`menu-item flex items-baseline gap-3 text-left text-[clamp(44px,13vw,72px)] transition-all duration-700 ease-[var(--ease-cine)] ${menu ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'} ${active === id ? 'text-snow' : 'text-snow/55'}`}
               style={{ transitionDelay: menu ? `${120 + i * 60}ms` : '0ms' }}
             >
               <span className="font-mono text-[11px] font-normal text-accent">0{i + 1}</span>

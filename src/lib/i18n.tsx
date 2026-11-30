@@ -42,7 +42,7 @@ const dict = {
       title: 'Credits',
       rows: [
         ['Design & development', 'Jahongir Jaloliddinov'],
-        ['Illustration', 'Character sheet by Jahongir'],
+        ['Character', 'Original, animated in code'],
         ['Type', 'Inter, Oranienbaum, JetBrains Mono'],
         ['Built with', 'React, TypeScript, GSAP, Lenis, Vite'],
         ['Hosting', 'Vercel'],
@@ -227,7 +227,7 @@ const dict = {
       title: 'Mualliflar',
       rows: [
         ['Dizayn va dasturlash', 'Jahongir Jaloliddinov'],
-        ['Illyustratsiya', 'Jahongirning personaj eskizi'],
+        ['Personaj', 'Original, kod bilan jonlantirilgan'],
         ['Shriftlar', 'Inter, Oranienbaum, JetBrains Mono'],
         ['Texnologiyalar', 'React, TypeScript, GSAP, Lenis, Vite'],
         ['Xosting', 'Vercel'],
@@ -412,7 +412,7 @@ const dict = {
       title: 'Авторы',
       rows: [
         ['Дизайн и разработка', 'Джахонгир Жалолиддинов'],
-        ['Иллюстрация', 'Скетч персонажа от Жахонгира'],
+        ['Персонаж', 'Оригинальный, анимирован кодом'],
         ['Шрифты', 'Inter, Oranienbaum, JetBrains Mono'],
         ['Технологии', 'React, TypeScript, GSAP, Lenis, Vite'],
         ['Хостинг', 'Vercel'],

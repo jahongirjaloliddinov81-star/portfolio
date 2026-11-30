@@ -190,7 +190,7 @@ export function Chrome({ ready }: { ready: boolean }) {
       </nav>
 
       {/* Soft fade so content scrolling under the top bar stays out of the way */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-20 bg-gradient-to-b from-void via-void/90 to-transparent lg:h-[170px] lg:via-void/95 lg:via-65%" aria-hidden="true" />
+      <div className={`pointer-events-none fixed inset-x-0 top-0 z-[55] h-20 bg-gradient-to-b from-void via-void/90 to-transparent transition-[height] duration-500 lg:via-void/95 lg:via-65% ${scrolled ? 'lg:h-[170px]' : 'lg:h-24'}`} aria-hidden="true" />
 
       {/* Top bar */}
       <header className={`micro pointer-events-none fixed inset-x-0 top-0 z-[60] px-5 pt-5 transition-opacity duration-700 ${show}`}>

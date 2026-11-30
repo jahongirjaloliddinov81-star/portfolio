@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { X } from 'lucide-react'
 import { site } from '../data/site'
+import { Boy } from './Boy'
 import { useI18n } from '../lib/i18n'
 import { sfx } from '../lib/sound'
 
@@ -63,6 +64,10 @@ export function ContactCards() {
             </div>
           ))}
         </dl>
+        {/* he sits on the top edge of the card */}
+        <div className="pointer-events-none absolute bottom-[calc(100%-4px)] left-3">
+          <Boy pose="sit" height={150} />
+        </div>
       </div>
 
       {/* Come say hi (front) */}

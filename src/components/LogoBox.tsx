@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '../lib/env'
 import { useI18n } from '../lib/i18n'
+import { BoyBust } from './Boy'
 
 /**
  * The logo is a tall box, like a carton standing on the corner of the page.
@@ -88,6 +89,9 @@ export function LogoBox({ showFace, spinKey }: { showFace: boolean; spinKey: str
   const portrait = (
     <div className={face} style={{ width: W, height: H }}>
       <p className="border-b border-snow/80 py-[3px] text-center text-[8px] font-bold uppercase leading-none tracking-[0.02em] text-snow">Jahongir</p>
+      <div className="absolute inset-x-0 bottom-0 top-[15px] overflow-hidden">
+        <BoyBust className="absolute inset-0 h-full w-full" />
+      </div>
     </div>
   )
   const wordmark = (

@@ -126,6 +126,13 @@ const dict = {
         about:
           'Medora AI lets people point to where it hurts on a 3D body, answer a few questions and get a careful summary of next steps. It also keeps a health journal, official medicine information, nearby care and family profiles. It never diagnoses, and emergency warning signs are checked before any AI answer.',
       },
+      'atmosphere': {
+        kind: 'Living 3D Earth',
+        role: 'Design & full-stack',
+        blurb: 'A living 3D Earth with real weather, ocean, earthquake, climate and space data.',
+        about:
+          'Atmosphere puts the whole planet in the browser. Turn the globe, click any point and see its weather, sea, climate and natural events, or move through time. The data comes from 35 real datasets by providers such as NOAA, NASA and USGS, and values show their source and age.',
+      },
       'soliha-telegram': {
         kind: 'Telegram bot & Mini App',
         role: 'Bot & backend',
@@ -144,7 +151,7 @@ const dict = {
         { k: 'Security', t: 'Row-level security, strict headers and permission tests. I think like the person trying to get in.' },
       ],
       numbers: [
-        { n: '3', l: 'Products live' },
+        { n: '5', l: 'Products live' },
         { n: '137', l: 'Permission tests on one platform' },
         { n: '88%', l: 'Economics Olympiad, school round' },
         { n: '3', l: 'Languages shipped' },
@@ -311,6 +318,13 @@ const dict = {
         about:
           'Medora AI’da foydalanuvchi 3D tanada og‘riyotgan joyni ko‘rsatadi, bir nechta savolga javob beradi va keyingi qadamlar haqida ehtiyotkor xulosa oladi. Unda sog‘liq kundaligi, rasmiy dori ma’lumotlari, yaqin atrofdagi shifoxonalar va oila profillari ham bor. U tashxis qo‘ymaydi, xavfli belgilar esa har qanday AI javobidan oldin tekshiriladi.',
       },
+      'atmosphere': {
+        kind: 'Jonli 3D Yer',
+        role: 'Dizayn va full-stack',
+        blurb: 'Haqiqiy ob-havo, okean, zilzila, iqlim va kosmos ma’lumotlari bilan jonli 3D Yer.',
+        about:
+          'Atmosphere butun sayyorani brauzerga olib kiradi. Globusni aylantiring, istalgan nuqtani bosing va uning ob-havosi, dengizi, iqlimi va tabiiy hodisalarini ko‘ring yoki vaqt bo‘ylab harakatlaning. Ma’lumotlar NOAA, NASA va USGS kabi manbalarning 35 ta haqiqiy to‘plamidan olinadi, qiymatlar manbasi va yangiligi bilan ko‘rsatiladi.',
+      },
       'soliha-telegram': {
         kind: 'Telegram bot va Mini App',
         role: 'Bot va backend',
@@ -329,7 +343,7 @@ const dict = {
         { k: 'Xavfsizlik', t: 'Qatorlar darajasidagi himoya, qat’iy sarlavhalar va ruxsat testlari. Ichkariga kirmoqchi bo‘lgan odamdek fikrlayman.' },
       ],
       numbers: [
-        { n: '3', l: 'Ishlayotgan mahsulot' },
+        { n: '5', l: 'Ishlayotgan mahsulot' },
         { n: '137', l: 'Bitta platformadagi ruxsat testlari' },
         { n: '88%', l: 'Iqtisodiyot olimpiadasi, maktab bosqichi' },
         { n: '3', l: 'Til' },
@@ -496,6 +510,13 @@ const dict = {
         about:
           'В Medora AI можно показать на 3D-модели тела, где болит, ответить на несколько вопросов и получить осторожное резюме следующих шагов. Также есть дневник здоровья, официальная информация о лекарствах, ближайшие клиники и семейные профили. Приложение не ставит диагнозы, а тревожные признаки проверяются до любого ответа AI.',
       },
+      'atmosphere': {
+        kind: 'Живая 3D-Земля',
+        role: 'Дизайн и full-stack',
+        blurb: 'Живая 3D-Земля с реальными данными о погоде, океане, землетрясениях, климате и космосе.',
+        about:
+          'Atmosphere помещает всю планету в браузер. Вращайте глобус, нажмите на любую точку и узнайте её погоду, море, климат и природные события или перемещайтесь во времени. Данные берутся из 35 реальных наборов от NOAA, NASA, USGS и других источников, а у значений указаны источник и давность.',
+      },
       'soliha-telegram': {
         kind: 'Telegram-бот и Mini App',
         role: 'Бот и бэкенд',
@@ -514,7 +535,7 @@ const dict = {
         { k: 'Безопасность', t: 'Row-level security, строгие заголовки и тесты прав доступа. Думаю как тот, кто пытается взломать.' },
       ],
       numbers: [
-        { n: '3', l: 'Работающих продукта' },
+        { n: '5', l: 'Работающих продуктов' },
         { n: '137', l: 'Тестов прав доступа в одной платформе' },
         { n: '88%', l: 'Олимпиада по экономике, школьный этап' },
         { n: '3', l: 'Языка' },

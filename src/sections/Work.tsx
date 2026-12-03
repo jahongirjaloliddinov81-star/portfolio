@@ -8,7 +8,7 @@ import { navigate } from '../lib/router'
 import { sfx } from '../lib/sound'
 
 /** The projects on the first page, one homepage picture each. Everything else lives on the case pages. */
-const WORK_IDS = ['soliha-cooking', 'spetion-school', 'medora-ai']
+const WORK_IDS = ['soliha-cooking', 'spetion-school', 'medora-ai', 'atmosphere']
 
 /** Scroll distance per screen, as a share of the viewport height. */
 const STEP = 0.9
@@ -42,11 +42,13 @@ const KEYS: [number, Pose][] = [
  * middle, the other leans back behind it (up and right once seen, down and left still to come), still readable.
  */
 const KEYS_FEW: [number, Pose][] = [
+  [-3, { x: 1.36, y: -1.5, z: -860, rx: 42, ry: -46, rz: -8, s: 0.4 }],
   [-2, { x: 1.05, y: -1.1, z: -620, rx: 34, ry: -40, rz: -6, s: 0.5 }],
   [-1, { x: 0.66, y: -0.66, z: -340, rx: 22, ry: -30, rz: -4, s: 0.66 }],
   [0, { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 }],
   [1, { x: -0.72, y: 0.34, z: -340, rx: -18, ry: 28, rz: 4, s: 0.62 }],
   [2, { x: -1.1, y: 0.7, z: -620, rx: -28, ry: 38, rz: 6, s: 0.48 }],
+  [3, { x: -1.4, y: 1.02, z: -860, rx: -36, ry: 46, rz: 8, s: 0.36 }],
 ]
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 function poseAt(d: number, keys = KEYS): Pose {
@@ -98,7 +100,7 @@ export function Work({ ready }: { ready: boolean }) {
     if (!sec) return
     const reduced = prefersReducedMotion()
     const n = cards.length
-    const few = n <= 3
+    const few = n <= 4
     let pos = 0
     let raf = 0
     let last = -1
